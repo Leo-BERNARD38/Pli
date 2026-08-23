@@ -219,6 +219,21 @@ for (const chemin of aRegarder) {
     if (ext === '.ts' && /documentElement\.style\.setProperty/.test(ligne))
       refus(f, n, 'fluidité — jamais une variable CSS sur `:root` : recalcul du style de tout l’arbre pour deux éléments')
   })
+
+  /* le clavier de l’atelier (docs/appareils.md#les-réglages-de-page) */
+  // Le réglage vivait sur l’entrée de l’atelier, et la fusion des deux documents l’a
+  // emporté avec elle : pendant quatre jours, prendre une ligne de saisie faisait glisser
+  // l’atelier hors de l’écran par le haut. Il n’y a plus qu’un document — il n’y a donc
+  // plus qu’un endroit où ce réglage peut tomber, et c’est celui-ci qu’on garde.
+  if (f === 'index.html') {
+    const meta = lignesBrutes.findIndex((l) => /name="viewport"/.test(l))
+    if (meta >= 0 && !/interactive-widget=resizes-content/.test(lignesBrutes[meta]))
+      refus(
+        f,
+        meta + 1,
+        'appareils — le meta viewport doit porter `interactive-widget=resizes-content` : sans lui le clavier pousse la page hors de l’écran',
+      )
+  }
 }
 
 /* ── le socle : zéro dépendance au runtime ──────────────────────────────────── */

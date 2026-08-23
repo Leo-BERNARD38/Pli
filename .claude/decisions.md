@@ -670,3 +670,22 @@ n'était visible dans un diff, aucun relecteur ne les avait vues, et `npm run ve
   documents. Elle emprunte `--ouvre` et `--courbe` au dépliage : le produit n'a qu'une durée
   de déplacement et une courbe. Elle n'a pas de repli : là où le navigateur ne sait pas
   faire, le changement se fait quand même, sans glissement.
+
+### Le clavier de l'atelier — 23/08/2026
+
+- **23/08/2026 — le réglage du clavier redescend sur la page unique, et une garde le
+  retient.** Prendre une ligne de saisie à l'atelier faisait glisser l'écran entier hors de
+  l'écran par le haut : la question et l'action arrivaient sous la barre d'état, et les deux
+  tiers du bas étaient un aplat de papier vide. Rien n'était cassé dans l'atelier — le
+  `interactive-widget=resizes-content` décidé le 19/08/2026 pour l'entrée de l'atelier était
+  parti avec cette entrée, le jour même, dans la fusion des deux documents. Sans lui, le
+  navigateur découvre la ligne en **déplaçant la vue** ; `vue.ts` rétrécit l'écran juste
+  après, et la vue reste déplacée sur du vide. Les deux réglages ne se remplacent donc pas :
+  l'un empêche le déplacement, l'autre donne sa hauteur à l'écran, et il faut les deux.
+  Le meta est écrit une fois, sur le seul document du produit ; chez elle il ne se voit
+  jamais, aucun clavier n'y monte. `scripts/verifie.mjs` refuse maintenant un `index.html`
+  qui ne le porte pas — c'est le genre de ligne qui tombe dans un déménagement sans qu'un
+  test s'en aperçoive, et elle est déjà tombée une fois.
+  Ce qui **n'est pas** réparé, et qui est nommé : Safari ne connaît pas `interactive-widget`,
+  et `--vue-h` seule n'y rattrape pas le déplacement. L'atelier ne se voit que sur mon
+  Android, et le manque ne se mesure pas d'ici.

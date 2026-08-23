@@ -2,7 +2,15 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <!-- `interactive-widget=resizes-content` : le clavier RÉDUIT la vue au lieu de pousser
+         la page (docs/appareils.md#les-réglages-de-page). Il vivait sur l'entrée de
+         l'atelier, et la page unique l'a emporté avec elle le 19/08/2026 — depuis, ouvrir
+         une ligne de saisie faisait glisser l'atelier entier hors de l'écran par le haut :
+         le navigateur découvrait la ligne en déplaçant la vue, `vue.ts` rétrécissait
+         l'écran juste après, et la vue restait déplacée sur du vide. Sur la page unique il
+         est écrit une fois, pour les deux côtés : chez elle aucun clavier ne monte, la
+         valeur ne se voit donc jamais. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#E9E2D2" />
     <meta name="color-scheme" content="light" />
     <title>Pli</title>

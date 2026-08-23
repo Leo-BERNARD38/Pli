@@ -3,10 +3,18 @@
 //
 // C'est le seul écran avec un clavier. Quand il monte, le viewport de disposition ne bouge
 // pas : le navigateur découvre la ligne en cours en **faisant remonter la page**, et
-// l'action collée en bas part sous le clavier. Le meta viewport de l'atelier demande
-// `interactive-widget=resizes-content`, qui rétrécit le viewport au lieu de pousser la page
-// — mais il n'existe que sur Chrome. Ce module est ce qui tient sur Safari, et il donne le
-// même nombre sur Chrome : les deux ne se battent pas.
+// l'action collée en bas part sous le clavier.
+//
+// Deux réglages tiennent ça, et il faut les deux. `interactive-widget=resizes-content`, sur
+// le meta viewport du document (index.html), empêche le déplacement : le navigateur
+// rétrécit le viewport au lieu de pousser la page. Ce module-ci, lui, ne fait que donner
+// sa hauteur à l'écran. Le second sans le premier ne suffit pas, et on l'a vu : l'atelier
+// rétrécissait bien, mais sur une vue déjà déplacée, et il partait hors de l'écran par le
+// haut (23/08/2026). Ils donnent le même nombre, ils ne se battent pas.
+//
+// `interactive-widget` n'existe que sur Chrome — mon téléphone, le seul qui voie l'atelier
+// (.claude/decisions.md, 19/08/2026). Sur Safari, `--vue-h` dimensionne l'écran mais rien ne
+// rattrape le déplacement de la vue : c'est un manque connu, et il ne se mesure pas d'ici.
 //
 // Il écrit sur les écrans, jamais sur la racine : une variable de racine recalcule le style
 // de tout l'arbre pour quelques éléments, et docs/fluidite.md#ce-qui-a-le-droit-de-bouger ne
