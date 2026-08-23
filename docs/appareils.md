@@ -60,22 +60,25 @@ partout.
 
 ## Les réglages de page
 
-Chez elle :
+Un seul document depuis le 19/08/2026 ([architecture.md](architecture.md#une-seule-page)),
+donc un seul jeu de réglages, pour les deux côtés :
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,
-      user-scalable=no, viewport-fit=cover">
+      user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#E9E2D2">
 ```
 
-À l'atelier, la même, plus `interactive-widget=resizes-content` — c'est le seul écran avec
-un clavier.
+`interactive-widget` ne sert que l'atelier — c'est le seul écran avec un clavier — et chez
+elle il ne se voit jamais : aucun clavier n'y monte. Il vivait sur l'entrée de l'atelier, et
+la fusion des deux documents l'a emporté avec elle ; `scripts/verifie.mjs` le redemande
+maintenant à chaque relecture, parce qu'il n'y a plus qu'un endroit où il peut tomber.
 
 | Réglage | Rôle |
 |---|---|
 | `viewport-fit=cover` + `env(safe-area-inset-*)` | encoche et barre d'accueil — portés par **la tête, le corps et l'invite du volet**, les seuls à toucher un bord. Quatre jetons dans `tokens.css`, remis à zéro dans `.mini` |
 | `maximum-scale=1, user-scalable=no` | le produit n'a pas d'usage du zoom. Honoré par Chrome ; **iOS l'ignore depuis iOS 10** — chez elle c'est le `touch-action: none` du cadre, qui couvre maintenant tout l'écran, qui fait le travail |
-| `interactive-widget=resizes-content` (atelier seul) | le clavier **réduit la vue** au lieu de pousser la page. Chrome ≥ 108 ; `--vue-h` est le repli pour Safari |
+| `interactive-widget=resizes-content` (pour l'atelier, écrit une fois) | le clavier **réduit la vue** au lieu de pousser la page. Chrome ≥ 108. `--vue-h` donne sa hauteur à l'écran, mais **ne rattrape pas** le déplacement de la vue : les deux vont ensemble, aucun ne remplace l'autre |
 | `100dvh` et jamais `100vh` | `dvh` est la hauteur visible. Le pli ne défile jamais, donc la barre d'URL ne se rétracte pas et la valeur ne bouge pas — **à confirmer sur les deux téléphones**, navigateur intégré de WhatsApp compris : c'est une déduction, pas une mesure |
 | `-webkit-text-size-adjust: 100%` | iOS regrossit le texte à la rotation sans ça |
 | `-webkit-tap-highlight-color: transparent` | le rectangle gris au tap n'existe pas dans ce produit |
@@ -96,10 +99,14 @@ C'est le seul endroit avec un clavier, donc le seul avec des pièges de saisie.
   qu'elle fait.
 - `autocapitalize="sentences"`, `autocorrect` laissé actif : j'écris du français.
 - **Le clavier réduit la vue**, il ne remonte pas la page. `interactive-widget=resizes-content`
-  le fait sur Chrome ; `src/atelier/vue.ts` suit `visualViewport` et écrit `--vue-h` sur les
-  écrans pour Safari, qui ne connaît pas le réglage. L'écran défile sous une action collée en
-  bas : une action qu'on ne voit pas n'existe pas. C'est le seul cas du produit où la hauteur
-  visible n'est pas la hauteur de la fenêtre.
+  l'empêche de remonter ; `src/atelier/vue.ts` suit `visualViewport` et écrit `--vue-h` sur
+  les écrans, ce qui leur donne la hauteur qui reste. **Il faut les deux, et dans cet
+  ordre** : la hauteur seule rétrécit l'écran sur une vue déjà déplacée, et l'atelier part
+  alors hors de l'écran par le haut — mesuré le 23/08/2026, sur Android, à la première ligne
+  prise. L'écran défile sous une action collée en bas : une action qu'on ne voit pas n'existe
+  pas. C'est le seul cas du produit où la hauteur visible n'est pas la hauteur de la fenêtre.
+- **Safari ne connaît pas `interactive-widget`**, et `--vue-h` seule ne suffit donc pas là-bas.
+  L'atelier ne se voit que sur mon Android : le manque est nommé, pas réparé.
 - Aucun `autocomplete` : rien de ce que j'écris ne ressemble à un formulaire.
 
 ## Le bureau

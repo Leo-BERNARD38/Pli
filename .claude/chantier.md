@@ -753,6 +753,29 @@ Ce que la passe a **regardé sans y toucher** :
       un état, pas un mouvement — à rouvrir seulement si le choix du type paraît sourd sur
       le téléphone
 
+## Le clavier de l'atelier — 23/08/2026
+
+Trouvé sur le téléphone, en déposant : prendre une ligne de saisie faisait glisser l'atelier
+entier hors de l'écran par le haut. La question était coupée par la barre d'état, l'action
+carmin flottait dans le premier tiers, et les deux tiers du bas étaient du papier vide
+au-dessus du clavier.
+
+- [x] **le meta viewport reprend `interactive-widget=resizes-content`.** Il avait été décidé
+      le 19/08/2026 pour l'entrée de l'atelier, et il est parti avec elle le jour même quand
+      les deux documents ont fusionné. `--vue-h` ne le remplace pas : sans le meta, le
+      navigateur déplace la vue pour découvrir la ligne, `vue.ts` rétrécit l'écran juste
+      après, et la vue reste déplacée sur du vide. Il faut les deux
+      ([docs/appareils.md](../docs/appareils.md#les-réglages-de-page))
+- [x] **`scripts/verifie.mjs` refuse un `index.html` sans ce réglage.** Une ligne de meta ne
+      casse aucun test en tombant ; celle-ci est tombée une fois, elle ne retombera pas en
+      silence
+- [ ] **à regarder sur le téléphone** : déposer une invitation de bout en bout, clavier
+      ouvert, et vérifier que « déposer » reste collé en bas et que la question ne bouge pas.
+      C'est le seul écran du produit avec un clavier — aucun émulateur ne le dit
+- [ ] **Safari n'est pas réparé, et c'est nommé.** `interactive-widget` n'y existe pas, et
+      `--vue-h` seule n'y rattrape pas le déplacement de la vue. L'atelier ne se voit que sur
+      mon Android ; le manque ne se mesure pas d'ici
+
 ## Ce qui reste ouvert
 
 - **Un vrai domaine, plus tard ?** L'adresse ne se gèle qu'au **premier pli envoyé**. Tant
