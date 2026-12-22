@@ -13,14 +13,6 @@
 import '../styles/tokens.css'
 import '../styles/pli.css'
 
-// L'ATELIER EST DANS CETTE PAGE, ET SON CODE NE TOURNE PAS TANT QU'ON N'Y VA PAS.
-//
-// L'import est statique : une seule page, un seul fichier, aucune requête de plus
-// (docs/architecture.md#une-seule-page). Ce qui reste paresseux, c'est l'EXÉCUTION — le
-// module ne fait rien à l'import, il attend `tenirLAtelier()`. Sans cette porte, ouvrir un
-// pli sur son téléphone à elle armerait six écrans, poserait un observateur de vue et
-// lirait mon tiroir dans `localStorage`, sur le chemin critique du texte qu'elle attend.
-import { refermerLAtelier, tenirLAtelier } from '../atelier/main.ts'
 import { decoder, type Pli } from '../lib/codec.ts'
 import {
   empreinte,
@@ -32,7 +24,7 @@ import {
 } from '../lib/journal.ts'
 import { lire, suivre, type Route } from '../lib/routeur.ts'
 import { ecrire, ETIQUETTES } from './a1.ts'
-import { preparer } from './fond.ts'
+import { FEUILLES, preparer, rechargerUneFois } from './fond.ts'
 import { armer, type Geste } from './geste.ts'
 import { chemin, journal, rappel, rappeler, refermer } from './plis.ts'
 
@@ -397,7 +389,7 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
           noter: (mot) => noterLaReponse(h, payload, mot),
         })
       } else {
-        quoi.armerLaFermeture({ cadre, dessous, etiquette: ETIQUETTES[pli.t] })
+        quoi.armerLaFermeture({ cadre, dessous, etiquette: ETIQUETTES[pli.t], n: pli.n })
       }
     })
   }
@@ -452,6 +444,33 @@ async function montrerLeJournal(): Promise<void> {
   const mienne = generation
   const ecran = await journal(cadre)
   if (mienne === generation) montrer(ecran)
+  // Le journal est la seule porte de l'atelier : on le demande pendant qu'on lit la liste,
+  // pour que la traversée parte au doigt et non au réseau.
+  demanderLAtelier().catch(() => {})
+}
+
+// ── l'atelier ────────────────────────────────────────────────────────────────────────
+//
+// La même page et le même routeur, mais son code arrive À LA VOLÉE : balisage, feuille et
+// module ensemble. Rien de lui n'est dans le document qu'elle attend
+// (docs/architecture.md#une-seule-page).
+
+let demande: Promise<typeof import('../atelier/main.ts')> | null = null
+function demanderLAtelier(): Promise<typeof import('../atelier/main.ts')> {
+  demande ??= import('../atelier/main.ts')
+  // Un réseau coupé ne condamne pas l'atelier pour toute la session : on redemandera.
+  demande.catch(() => {
+    demande = null
+  })
+  return demande
+}
+
+/** Ses écrans sortent de la vue et du clavier, sans rien oublier de là où j'en étais. */
+function montrerLAtelier(vu: boolean): void {
+  const atelier = document.querySelector<HTMLElement>('#atelier')
+  if (!atelier) return
+  atelier.hidden = !vu
+  atelier.inert = !vu
 }
 
 /**
@@ -588,15 +607,32 @@ suivre((route) => {
   // L'ATELIER · l'autre côté de la même page. Il n'a ni pli ni geste : le cadre s'en va
   // entier, et ses six écrans prennent l'écran (docs/parcours.md#latelier).
   if (route.ecran === 'atelier') {
-    ++generation
+    const mienne = ++generation
     rangerAuJournal()
     retirerLesCouchesQuiMontent()
-    cote = 'atelier'
-    traverser('aller', () => {
-      montrer(null)
-      if (cadre) cadre.hidden = true
-      tenirLAtelier()
-    })
+    // À froid — l'icône de l'atelier, un rechargement — A1 est dans le document, sans aucun
+    // pli derrière : il s'efface tout de suite. Depuis le journal, la liste reste à l'écran
+    // jusqu'à ce que la traversée puisse partir.
+    if (chargement && cadre) cadre.hidden = true
+    demanderLAtelier().then(
+      (atelier) => {
+        if (mienne !== generation) return
+        cote = 'atelier'
+        const changer = (): void => {
+          montrer(null)
+          if (cadre) cadre.hidden = true
+          atelier.tenirLAtelier((type) => FEUILLES[type]())
+          montrerLAtelier(true)
+        }
+        if (chargement) changer()
+        else traverser('aller', changer)
+      },
+      () => {
+        if (mienne !== generation) return
+        rechargerUneFois()
+        montrer(horsLigne)
+      },
+    )
     return
   }
 
@@ -606,12 +642,11 @@ suivre((route) => {
   if (cote === 'atelier') {
     cote = 'lecteur'
     traverser('retour', () => {
-      refermerLAtelier()
+      montrerLAtelier(false)
       return afficherLeLecteur(route)
     })
     return
   }
 
-  refermerLAtelier()
   void afficherLeLecteur(route)
 })

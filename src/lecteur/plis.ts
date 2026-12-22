@@ -144,11 +144,17 @@ function ligne(entree: Entree, pli: Pli, maintenant: Date): HTMLElement {
   const le = quand(entree, maintenant)
   const mot = entree.reponse ? ` · tu as répondu ${entree.reponse.mot.toLowerCase()}` : ''
 
-  lien.append(
+  // La vignette dit le type d'un coup d'œil ; son nom reste écrit, la couleur seule ne dit rien
+  // à qui ne la voit pas.
+  const vignette = element('span', 'vignette')
+  vignette.dataset['type'] = pli.t
+  const texte = element('span', 'ligne__texte')
+  texte.append(
     element('span', 'etiquette', `nº ${numero(pli.n)} · ${ETIQUETTES[pli.t]}`),
     element('span', 'voix voix--corps', nommer(pli)),
     element('span', 'etiquette etiquette--fine', `${le}${mot}`),
   )
+  lien.append(vignette, texte)
   item.append(lien)
   return item
 }

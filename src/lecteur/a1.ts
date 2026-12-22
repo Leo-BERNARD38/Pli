@@ -49,19 +49,22 @@ export function numero(n: number): string {
   return String(n).padStart(3, '0')
 }
 
-function poser(selecteur: string, texte: string): void {
-  const place = ecran?.querySelector<HTMLElement>(selecteur)
+function poser(ou: ParentNode | null, selecteur: string, texte: string): void {
+  const place = ou?.querySelector<HTMLElement>(selecteur)
   if (place) place.textContent = texte
 }
 
 /**
  * Écrit sur A1 ce que le lien apporte. Cinq emplacements, une seule frame, et rien à
  * charger : c'est tout ce que cet écran fait.
+ *
+ * L'atelier s'en sert aussi, sur sa propre feuille pliée : ce que je vois partir est
+ * exactement ce qu'elle trouvera (src/atelier/feuille.ts).
  */
-export function ecrire(pli: Pli): void {
-  poser('[data-type]', ETIQUETTES[pli.t])
-  poser('[data-promesse]', PROMESSES[pli.t])
-  poser('[data-numero]', `nº ${numero(pli.n)} — pour toi seule`)
-  poser('[data-signature]', `déposé par ${pli.s}`)
-  poser('[data-cachet]', numero(pli.n))
+export function ecrire(pli: Pli, ou: ParentNode | null = ecran): void {
+  poser(ou, '[data-type]', ETIQUETTES[pli.t])
+  poser(ou, '[data-promesse]', PROMESSES[pli.t])
+  poser(ou, '[data-numero]', `nº ${numero(pli.n)} — pour toi seule`)
+  poser(ou, '[data-signature]', `déposé par ${pli.s}`)
+  poser(ou, '[data-cachet]', numero(pli.n))
 }

@@ -20,11 +20,12 @@
 import { horodate } from './dates.ts'
 import type { Type } from './codec.ts'
 
-/** Les quatre clés, chacune avec sa version (docs/donnees.md#5-mon-historique). */
+/** Les cinq clés, chacune avec sa version (docs/donnees.md#5-mon-historique). */
 const SEUIL = 'pli.v1.seuil'
 const REGLAGES = 'pli.v1.reglages'
 const COMPTEUR = 'pli.v1.compteur'
 const DEPOSES = 'pli.v1.deposes'
+const BROUILLON = 'pli.v1.brouillon'
 
 /** Ce que le préfixe du seuil hache avec la saisie (docs/architecture.md#le-seuil-de-latelier). */
 const PREFIXE = 'pli.seuil.'
@@ -35,6 +36,15 @@ export interface Reglages {
   w: string
   /** la signature, « a. » */
   s: string
+}
+
+/** Ce qui est sur le papier et n'est pas encore parti. Il n'y en a qu'un, sans nom. */
+export interface Brouillon {
+  t: Type
+  ti: string
+  b: string
+  quand: string
+  ou: string
 }
 
 /** Un pli déposé, gardé pour le relire et le renvoyer. */
@@ -113,6 +123,32 @@ export function reglages(): Reglages {
 /** Ce qui est écrit est gardé — il n'y a rien à valider (docs/parcours.md#d4--le-tiroir). */
 export function noterLesReglages(quoi: Reglages): void {
   ranger(REGLAGES, { w: quoi.w, s: quoi.s })
+}
+
+/**
+ * Un numéro écrit comme on le dit devient celui que WhatsApp attend : l'indicatif, sans zéro
+ * ni signe. « 06 … » tapé tel quel partait dans le lien d'une invitation, et la réponse
+ * n'arrivait nulle part, sans un mot. Trop court pour être un numéro : rien.
+ */
+export function numeroDeReponse(saisie: string): string {
+  const chiffres = saisie.replace(/\D/g, '').replace(/^00/, '')
+  const entier = /^0\d{9}$/.test(chiffres) ? `33${chiffres.slice(1)}` : chiffres
+  return entier.length >= 10 && !entier.startsWith('0') ? entier : ''
+}
+
+/** Ce que j'étais en train d'écrire. Un appel, un onglet repris : rien ne se perd. */
+export function brouillon(): Brouillon | null {
+  const relu = lire(BROUILLON)
+  if (typeof relu !== 'object' || relu === null) return null
+  const r = relu as Partial<Record<keyof Brouillon, unknown>>
+  const texte = (quoi: unknown): string => (typeof quoi === 'string' ? quoi : '')
+  if (r.t !== 'inv' && r.t !== 'pen' && r.t !== 'sou' && r.t !== 'poe') return null
+  return { t: r.t, ti: texte(r.ti), b: texte(r.b), quand: texte(r.quand), ou: texte(r.ou) }
+}
+
+/** Garde ce qui est écrit, ou l'oublie quand le pli est parti. */
+export function noterLeBrouillon(quoi: Brouillon | null): void {
+  ranger(BROUILLON, quoi)
 }
 
 /**

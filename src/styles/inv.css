@@ -14,6 +14,23 @@
    crème, et **20 %** la hauteur qu'occupe la tête dans le bandeau. Après elle, le voile
    reprend exactement les arrêts de `.image__fondu` — il finit sur le papier, comme le veut
    docs/design-system.md#les-images. */
+[data-type='inv'] .image--haute {
+  /* Deux pixels de moins que le cadre : 46 % tombe rarement sur un pixel entier, et l'aplat
+     dépassait du voile d'un filet rose. */
+  background: linear-gradient(#944850, #904a53) 0 0 / 100% calc(100% - 2px) no-repeat;
+  /* Le bandeau cède avant les mots : sur un petit téléphone, une invitation longue lui
+     reprend jusqu'au tiers de la page plutôt que de réduire le titre. */
+  flex: 0 1 46%;
+  height: auto;
+  min-height: 32%;
+}
+
+[data-type='inv'] .corps {
+  flex: 1 0 auto;
+  max-height: 68%;
+  padding-top: 14px;
+}
+
 [data-type='inv'] .image--haute .image__fondu {
   background: linear-gradient(
     180deg,
@@ -53,7 +70,7 @@
    pas dans une chaîne de texte libre, et une invitation à un seul fait tomberait sur une
    composition qui n'a pas été dessinée pour elle.
 
-   14px et .3em sont ceux de `.etiquette--forte` ; l'écart de 6px est celui de `.ligne`. */
+   14px est celui de `.etiquette--forte` ; l'écart de 6px est celui de `.ligne`. */
 [data-type='inv'] .faits {
   display: flex;
   flex-direction: column;
@@ -64,7 +81,7 @@
   font-family: var(--mono);
   font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.14em;   /* « samedi 26 décembre · 20h00 » tient sur une ligne à 360 */
   text-transform: uppercase;
 }
 

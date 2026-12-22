@@ -1,0 +1,127 @@
+<!-- L'ATELIER — quatre écrans, et un seul où l'on travaille : l'établi.
+     Ce balisage arrive avec le code de l'atelier (src/atelier/main.ts), jamais avec la page
+     qu'elle ouvre. Tout est `hidden` d'office : c'est `montrer()` qui en choisit un. -->
+
+<!-- D0 · le seuil. Une question, une ligne, une seule fois. -->
+<section class="ecran ecran--calme" id="d0" hidden>
+  <div class="entete">
+    <a class="marque" href="#/">Pli</a>
+  </div>
+  <div class="propos">
+    <h1 class="question">Depuis quand ?</h1>
+    <input class="date" id="seuil" type="text" inputmode="numeric" autocomplete="off"
+      spellcheck="false" placeholder="jj/mm/aaaa" aria-label="Depuis quand, jour mois année"
+      aria-describedby="seuil-dit" />
+    <p class="aide" id="seuil-dit" role="status">Notre date, en chiffres.</p>
+  </div>
+</section>
+
+<!-- L'ÉTABLI — D1, D2, D2p et D3 en un seul écran (docs/parcours.md#létabli).
+     Le papier est au milieu, et il ne s'en va jamais : on le choisit, on écrit dessus, il se
+     plie. Seul le bas change, et sa hauteur ne bouge pas. -->
+<section class="ecran" id="etabli" data-etat="ecrit" hidden>
+  <header class="barre">
+    <a class="chemin" href="#/" data-retour="recus">← reçus</a>
+    <button class="chemin" type="button" data-retour="defaire" hidden></button>
+    <span class="barre__droite">
+      <button class="chemin" type="button" data-va="d5">déposés</button>
+      <button class="chemin" type="button" data-va="d4">réglages</button>
+    </span>
+  </header>
+
+  <div class="table">
+    <div class="feuille" id="feuille"></div>
+  </div>
+
+  <footer class="bas">
+    <!-- 1 · choisir le papier, puis déposer -->
+    <div class="pan pan--choix">
+      <p class="guide" role="status" data-guide></p>
+      <div class="papiers" role="group" aria-label="Quel pli">
+        <button class="papier" type="button" data-type="inv">
+          <span class="vignette" data-type="inv"></span>invitation
+        </button>
+        <button class="papier" type="button" data-type="pen">
+          <span class="vignette" data-type="pen"></span>pensée
+        </button>
+        <button class="papier" type="button" data-type="sou">
+          <span class="vignette" data-type="sou"></span>souvenir
+        </button>
+        <button class="papier" type="button" data-type="poe">
+          <span class="vignette" data-type="poe"></span>poème
+        </button>
+      </div>
+      <button class="bouton" type="button" data-deposer>
+        <span>déposer</span>
+        <svg class="fleche" aria-hidden="true" focusable="false"><use href="#fleche-haut" /></svg>
+      </button>
+    </div>
+
+    <!-- 2 · pendant qu'on écrit : où l'on est, ce qui reste, la ligne d'après -->
+    <div class="pan pan--plume" inert>
+      <div class="propositions" data-propositions hidden></div>
+      <div class="plume">
+        <p class="plume__nom"><span data-nom></span> <span class="plume__reste" data-reste></span></p>
+        <button class="chemin chemin--fort" type="button" data-suivante>suivant →</button>
+      </div>
+    </div>
+
+    <!-- 3 · il est plié : il ne reste qu'à l'envoyer -->
+    <div class="pan pan--envoi" inert>
+      <p class="guide" role="status" data-plie></p>
+      <div class="pan__suite">
+        <button class="chemin" type="button" data-copier>copier le lien</button>
+        <button class="chemin" type="button" data-autre hidden>en écrire un autre</button>
+      </div>
+      <button class="bouton" type="button" data-envoyer>
+        <span>envoyer</span>
+        <svg class="fleche" aria-hidden="true" focusable="false"><use href="#fleche-droite" /></svg>
+      </button>
+    </div>
+  </footer>
+</section>
+
+<!-- D4 · les réglages. Trois lignes, gardées à mesure : il n'y a rien à enregistrer. -->
+<section class="ecran ecran--calme" id="d4" hidden>
+  <header class="barre">
+    <button class="chemin" type="button" data-va="etabli">← l’établi</button>
+  </header>
+  <div class="propos">
+    <h1 class="question">Une fois pour toutes.</h1>
+    <p class="aide">Gardé sur ce téléphone seul, à mesure que tu écris.</p>
+    <label class="reglage">
+      <span class="reglage__nom">Ton numéro WhatsApp</span>
+      <input id="w" type="tel" inputmode="tel" autocomplete="tel" placeholder="06 00 00 00 00"
+        aria-describedby="w-dit" />
+      <span class="aide" id="w-dit"></span>
+    </label>
+    <label class="reglage">
+      <span class="reglage__nom">Ta signature</span>
+      <input id="s" type="text" autocomplete="off" placeholder="a." aria-describedby="s-dit" />
+      <span class="aide" id="s-dit"></span>
+    </label>
+    <label class="reglage reglage--discret">
+      <span class="reglage__nom">Le prochain numéro</span>
+      <input id="n" type="text" inputmode="numeric" autocomplete="off" aria-describedby="n-dit" />
+      <span class="aide" id="n-dit">Il avance tout seul.</span>
+    </label>
+  </div>
+  <button class="bouton" type="button" data-va="etabli">
+    <span>c’est bon</span>
+    <svg class="fleche" aria-hidden="true" focusable="false"><use href="#fleche-droite" /></svg>
+  </button>
+</section>
+
+<!-- D5 · les plis déposés. -->
+<section class="ecran ecran--calme" id="d5" hidden>
+  <header class="barre">
+    <button class="chemin" type="button" data-va="etabli">← l’établi</button>
+  </header>
+  <div class="propos">
+    <h1 class="question">Ce que tu as déposé.</h1>
+    <p class="aide" data-deposes="aide">Touche-en un pour le renvoyer, tel quel.</p>
+    <p class="aide" data-deposes="rien" hidden>Rien encore. Le premier restera ici.</p>
+    <ul class="deposes" data-deposes="liste" hidden></ul>
+    <button class="chemin chemin--vider" type="button" data-vider hidden>vider l’historique</button>
+  </div>
+</section>

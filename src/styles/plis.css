@@ -1,3 +1,5 @@
+@import './vignette.css';
+
 /* C1 · le journal, C2 · le rappel, C3 · le pli refermé.
    ==========================================================================
 
@@ -30,12 +32,19 @@
    est écrit, puis depuis quand. Le filet les sépare, comme les faits d'une invitation. */
 .ligne {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px 0;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0;
   border-bottom: 1px solid var(--trait);
   color: inherit;
   text-decoration: none;
+}
+
+.ligne__texte {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .plis li:first-child .ligne {
@@ -53,6 +62,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  max-width: none;
 }
 
 /* Le journal vide porte le papier froissé — la seule fois où le produit se montre
@@ -68,7 +78,7 @@
    Un écran de synthèse, pas le pli réaffiché (design/canevas/, écran C2). Il n'emprunte
    rien à la feuille de l'invitation : celle-là est une vague 3, chargée par le type, et
    C2 s'ouvre sans elle. Les valeurs des faits sont donc reprises telles quelles — mêmes
-   14px, même .3em, même premier fait en carmin ; les recopier est le prix de l'ordre de
+   14px, même interlettrage, même premier fait en carmin ; les recopier est le prix de l'ordre de
    chargement, et c'est le même arbitrage que `reponse.ts` face à `a2.ts`
    (docs/chargement.md#les-trois-vagues). */
 
@@ -93,7 +103,7 @@
   font-family: var(--mono);
   font-weight: 700;
   font-size: 14px;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.14em;   /* « samedi 26 décembre · 20h00 » tient sur une ligne à 360 */
   text-transform: uppercase;
 }
 

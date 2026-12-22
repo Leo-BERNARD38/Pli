@@ -20,9 +20,10 @@
     180deg,
     rgba(14, 12, 11, 0.85) 0%,
     rgba(14, 12, 11, 0.85) 32%,
-    rgba(14, 12, 11, 0) 46%,
-    rgba(247, 242, 232, 0.05) 72%,
-    var(--creme) 100%
+    rgba(14, 12, 11, 0) 44%,
+    rgba(247, 242, 232, 0) 52%,
+    rgba(247, 242, 232, 0.86) 66%,
+    var(--creme) 84%
   );
 }
 
@@ -46,8 +47,27 @@
   color: var(--creme);
 }
 
+/* La voix descend jusqu'à l'action, sur le papier revenu : au milieu, elle se posait sur le
+   trait sombre de la toile et s'y perdait. */
 [data-type='sou'] .voix {
+  margin-top: auto;
+  position: relative;
   font-size: 23px;
   line-height: 1.32;
-  max-width: 18ch;
+  max-width: 24ch;
+}
+
+/* Le papier monte avec les mots. Un souvenir d'une ligne laisse la toile nue ; un long
+   remonte jusqu'au trait sombre, et c'est le papier qui le suit, pas l'encre qui s'y perd. */
+[data-type='sou'] .corps {
+  isolation: isolate;
+}
+
+[data-type='sou'] .voix::before {
+  content: '';
+  position: absolute;
+  inset: -56px -50vw -80px -40px;
+  z-index: -1;
+  background: linear-gradient(rgba(247, 242, 232, 0), rgba(247, 242, 232, 0.88) 56px);
+  pointer-events: none;
 }

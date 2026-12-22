@@ -349,7 +349,7 @@ a:not(.marque, .action):hover {
   font-weight: 800;
   text-transform: uppercase;
   font-size: 56px;
-  line-height: 0.9;
+  line-height: 1.04;         /* « déjà déplié » : à .9, l'accent du bas touchait le J du haut */
   letter-spacing: -0.035em;
   color: var(--carmin);
 }
@@ -378,6 +378,14 @@ a:not(.marque, .action):hover {
   line-height: 1.28;
   max-width: 15ch;
   text-wrap: pretty;
+}
+
+/* La phrase d'A1. C'est la première chose qu'elle lit, et la seule : elle prend la place. */
+.voix--ample {
+  font-size: 48px;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  max-width: 10ch;
 }
 
 .voix--corps {
@@ -435,13 +443,20 @@ a:not(.marque, .action):hover {
 /* ==========================================================================
    4. LA PLIURE — le volet fermé, la pastille, le trait d'action.
    ========================================================================== */
-.volet {                     /* bande carmin, bas de l'écran d'attente */
+/* Le volet est un pan de papier, pas un aplat : le grain, et l'ombre qui le creuse vers le
+   bas. On assombrit seulement, jamais l'inverse — crème sur carmin vaut 5,1:1, et une
+   lumière le ferait passer sous le seuil. */
+.volet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: var(--pliure);
-  background: var(--carmin);
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgba(20, 16, 14, 0.2) 0, rgba(20, 16, 14, 0) 12px),
+    linear-gradient(180deg, rgba(20, 16, 14, 0) 40%, rgba(20, 16, 14, 0.2) 100%),
+    var(--carmin);
   color: var(--creme);
 }
 
@@ -450,30 +465,68 @@ a:not(.marque, .action):hover {
   left: 0;
   right: 0;
   bottom: var(--pliure);
-  height: 18px;
-  background: linear-gradient(0deg, rgba(20, 16, 14, 0.13), rgba(20, 16, 14, 0));
+  height: 34px;
+  background: linear-gradient(0deg, rgba(20, 16, 14, 0.16), rgba(20, 16, 14, 0));
   pointer-events: none;
 }
 
-.cachet {                    /* le numéro, à cheval sur la pliure */
+/* Le bord de la feuille qu'on tire porte son ombre sur la page qu'elle découvre. Il fait
+   partie de la couche : il bouge avec elle, sans rien coûter de plus au geste. */
+#a1::after {
+  content: '';
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--pliure) - (var(--cachet) / 2));
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 40px;
+  background: linear-gradient(180deg, rgba(20, 16, 14, 0.34), rgba(20, 16, 14, 0));
+  pointer-events: none;
+}
+
+/* LE CACHET — de la cire, et un numéro gravé dedans. Une seule lumière, d'en haut à gauche.
+   Le contour n'est pas tout à fait rond : de la cire coulée ne l'est jamais. */
+.cachet {
   width: var(--cachet);
   height: var(--cachet);
-  border-radius: 50%;
-  background: var(--creme);
-  border: 1.5px solid rgba(200, 30, 51, 0.6);
+  border-radius: 51% 49% 47% 53% / 48% 52% 49% 51%;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(247, 242, 232, 0.3), rgba(247, 242, 232, 0) 34%),
+    radial-gradient(circle, var(--cire) 54%, rgba(20, 16, 14, 0.26) 57%, rgba(20, 16, 14, 0) 62%),
+    var(--cire);
+  box-shadow:
+    inset 0 2px 2px rgba(247, 242, 232, 0.26),
+    inset 0 -4px 7px rgba(20, 16, 14, 0.4),
+    0 2px 3px rgba(20, 16, 14, 0.4),
+    0 12px 20px -5px rgba(20, 16, 14, 0.46);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--mono);
   font-weight: 700;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--carmin);
+  font-size: calc(var(--cachet) * 0.2);
+  letter-spacing: 0.04em;
+  text-shadow: 0 -1px 1px rgba(20, 16, 14, 0.5);
+  color: var(--creme);
+}
+
+/* Le numéro arrive avec le décodage : un cachet vierge sauterait en se gravant. */
+.cachet:empty {
+  visibility: hidden;
+}
+
+/* Sur A1 il tient la pliure fermée. */
+.volet__ombre ~ .cachet,
+.cachet:has(~ .volet) {
+  position: absolute;
+  left: calc(50% - var(--cachet) / 2);
+  bottom: calc(var(--pliure) - var(--cachet) / 2);
   z-index: 3;
+}
+
+/* Sur A4 et A5 il est seul au milieu : c'est la fin, et c'est lui qui la dit. */
+.cachet--seul {
+  --cachet: 148px;
+  align-self: center;
 }
 
 .action {                    /* « répondre », « déplier », « déposer » */
@@ -538,26 +591,36 @@ button.action {
    reprend les 34px de la tête — le gabarit ne nomme pas d'autre écart vertical en haut,
    et en inventer un second serait un chiffre de plus à ne pouvoir citer. */
 .volet .invite {
-  padding: 34px var(--marge-droite) 0 var(--marge-gauche);
+  height: 100%;
+  padding: calc(var(--cachet) / 2 + 10px) var(--marge-droite) calc(18px + var(--encoche-bas))
+    var(--marge-gauche);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 /* L'alternative au geste, toujours présente : elle pose p = 1 directement
    (docs/design-system.md#accessibilité). C'est un vrai bouton, pas une zone tapable. */
 .deplier {
   all: unset;
+  padding: 8px 28px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   cursor: pointer;
   touch-action: manipulation;
-  /* `all: unset` laisse le bouton sans retrait, et le filet de focus de 2px se poserait
-     sous la première lettre. Une marge négative l'en écarte sans déplacer le texte : la
-     seule marge du pli reste 26px, portée par le volet. */
-  padding-left: 10px;
-  margin-left: -10px;
+}
+
+.deplier .fleche {
+  font-size: 26px;
+}
+
+/* `.3em` d'interlettrage après la dernière lettre : centré, le mot penchait à gauche. */
+.deplier .etiquette {
+  margin-right: -0.3em;
 }
 
 /* ==========================================================================
@@ -756,14 +819,12 @@ button.action {
 .oui {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin: 0 var(--marge);
 }
 
 .oui a,
 .oui button {
   all: unset;
-  padding: 18px 0;
+  padding: 20px 0;
   border-top: 1px solid var(--trait);
   display: flex;
   align-items: center;
@@ -835,6 +896,12 @@ button.action {
   font-size: 52px;
 }
 
+/* À 78px sur deux lignes, le circonflexe de « PEUT-ÊTRE » se faisait couper par le trait
+   d'union du dessus. */
+#a4 .titre {
+  line-height: 1.02;
+}
+
 /* ==========================================================================
    CE QUI SE TOUCHE RÉPOND AU DOIGT.
 
@@ -891,6 +958,24 @@ a.ligne:active {
 .volet :focus-visible,
 .bouton:focus-visible {
   box-shadow: inset 2px 0 0 var(--creme);
+}
+
+/* ==========================================================================
+   AU BUREAU — le pli redevient une feuille posée. Étiré à 1440 de large, ce n'était plus un
+   papier, c'était une page web. Le gabarit d'E1 reste à dessiner ; ceci n'en est que le socle.
+   ========================================================================== */
+@media (min-width: 700px) {
+  html,
+  body {
+    background: var(--sable);
+  }
+
+  .pli {
+    width: min(420px, 100vw);
+    height: min(100dvh, 860px);
+    margin: max(0px, (100dvh - 860px) / 2) auto 0;
+    box-shadow: var(--ombre);
+  }
 }
 
 /* ==========================================================================

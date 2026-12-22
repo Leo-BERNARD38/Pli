@@ -21,26 +21,28 @@
 // change pas de raison parce qu'on change d'entrée. C'est déjà ce que faisait plateau.ts —
 // écrire sur le seul consommateur — et scripts/verifie.mjs refuse l'autre écriture.
 
-/** Suit la hauteur visible et l'écrit en `--vue-h` sur chaque écran, qui la consomme. */
-export function suivreLaVue(ecrans: Iterable<HTMLElement>): void {
+/** Suit la hauteur visible et l'écrit en `--vue-h` sur le conteneur de l'atelier. */
+export function suivreLaVue(atelier: HTMLElement): void {
   const vue = window.visualViewport
   // Sans visualViewport, `.ecran` retombe sur son `100dvh` de secours, et c'est très bien.
   if (!vue) return
 
-  const cibles = [...ecrans]
   let posee = 0
   let demande = 0
 
   const regler = (): void => {
     demande = 0
+    // Là où `interactive-widget` n'existe pas, le navigateur a déplacé la page pour montrer
+    // la ligne. L'écran tient déjà dans ce qui reste : la page revient à sa place.
+    window.scrollTo(0, 0)
     const hauteur = Math.round(vue.height)
     if (hauteur === posee) return
     posee = hauteur
-    for (const ecran of cibles) ecran.style.setProperty('--vue-h', `${hauteur}px`)
+    atelier.style.setProperty('--vue-h', `${hauteur}px`)
   }
 
   // Le clavier envoie une volée d'événements pendant qu'il monte. Une image, une écriture,
-  // et seulement si le nombre a changé — le garde-fou que plateau.ts avait déjà.
+  // et seulement si le nombre a changé.
   const demander = (): void => {
     if (!demande) demande = requestAnimationFrame(regler)
   }

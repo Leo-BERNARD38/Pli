@@ -33,21 +33,14 @@ const ENTREE = 'lecteur'
 /**
  * Le plafond de la vague 1, en octets gzip (docs/chargement.md#le-plafond-de-la-vague-1).
  *
- * **Il valait 14 336 et il portait le lecteur seul.** La page unique du 19/08/2026 y fait
- * entrer l'atelier : un seul document, un seul routeur, une seule requête — le retour du
- * navigateur ne tombe plus entre deux pages, et les écrans peuvent glisser les uns sur les
- * autres. Le prix est ici, en clair, et il se paie sur le premier texte qu'elle voit.
+ * L'atelier est entré dans le document le 19/08/2026 et l'avait porté à 23 662 octets ; il
+ * en est ressorti le 22/12/2026, chargé à la demande. Mesuré depuis : **15,7 ko**. Le
+ * plafond est juste au-dessus, et pas plus haut : un plafond qui ne serre jamais ne tient
+ * rien.
  *
- * Mesuré le 19/08/2026, une fois la fusion faite : **22 756 octets**, contre 13 945 la
- * veille — l'atelier pèse près de 9 ko sur le premier écran d'A1. Le plafond est posé juste
- * au-dessus, à 24 ko, et pas plus haut : un plafond qui ne serre jamais ne tient rien.
- *
- * Ce qui n'a PAS bougé, et qui compte autant : les quatre feuilles des types restent en
- * vague 3. La fusion n'a pas le droit de changer ce qu'elle télécharge ni quand — l'atelier
- * les importait statiquement pour son aperçu, et elles seraient entrées dans le document
- * sans que personne le demande (src/atelier/main.ts).
+ * Ce qui n'a PAS bougé : les quatre feuilles des types restent en vague 3.
  */
-const VAGUE_1 = 24 * 1024
+const VAGUE_1 = 17 * 1024
 
 /** Ce qu'il faut échapper pour qu'un nom de fichier empreinté redevienne un motif littéral. */
 function litteral(texte: string): string {
@@ -109,6 +102,31 @@ function prechargerLaVague2(): Plugin {
 
         return polices
       },
+    },
+  }
+}
+
+/**
+ * L'atelier garde SA copie de ce qu'il partage avec le lecteur.
+ *
+ * Il est demandé à la volée (`import()`, src/lecteur/main.ts). Un module commun — le codec,
+ * les dates, la composition d'A2 — resterait dans le chunk d'entrée, qui est inliné dans le
+ * document puis supprimé : l'atelier attendrait un fichier qui n'existe plus. On suffixe donc
+ * tout ce qu'il importe, et le build en fait des modules distincts. Le prix est de quelques
+ * kilo-octets dans SON fichier, et zéro dans le document qui part chez elle
+ * (docs/architecture.md#une-seule-page).
+ */
+function donnerSaCopieALAtelier(): Plugin {
+  const COPIE = '?atelier'
+  return {
+    name: 'pli-donner-sa-copie-a-l-atelier',
+    apply: 'build',
+    enforce: 'pre',
+    async resolveId(source, depuis) {
+      if (!depuis || !(depuis.includes('/src/atelier/') || depuis.endsWith(COPIE))) return null
+      if (!/\.(ts|webp)$/.test(source)) return null
+      const trouve = await this.resolve(source, depuis.replace(COPIE, ''), { skipSelf: true })
+      return trouve && !trouve.external ? trouve.id + COPIE : null
     },
   }
 }
@@ -302,7 +320,7 @@ function inlinerLeDocument(): Plugin {
 export default defineConfig(() => ({
   base: BASE,
   publicDir: 'public',
-  plugins: [prechargerLaVague2(), inlinerLeDocument()],
+  plugins: [donnerSaCopieALAtelier(), prechargerLaVague2(), inlinerLeDocument()],
   build: {
     // Deux appareils connus, iOS 26 et Android 16 : aucun préfixe, aucun polyfill, pas
     // même celui que Vite injecte pour modulepreload (docs/architecture.md#compatibilité).

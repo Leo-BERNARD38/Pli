@@ -1,68 +1,52 @@
-// D4 · le tiroir — le numéro de réponse, la signature, le prochain numéro.
+// D4 · les réglages — le numéro de réponse, la signature, le prochain numéro.
 //
-// « Trois lignes, la même écriture que D2, la même absence de valider : ce qui est écrit
-// est gardé » (docs/parcours.md#d4--le-tiroir). D'où l'écriture à chaque signe, et aucune
-// action pour la déclencher.
+// Ce qui est écrit est gardé, à chaque signe : il n'y a rien à enregistrer. Chaque ligne dit
+// à quoi elle sert, et ce qu'elle attend encore.
 //
-// Rien de ce tiroir n'entre dans le dépôt : le numéro de réponse ne connaît que deux
-// endroits, ce téléphone et un lien déjà envoyé (docs/donnees.md#5-mon-historique).
+// Rien d'ici n'entre dans le dépôt : le numéro ne connaît que deux endroits, ce téléphone et
+// un lien déjà envoyé (docs/donnees.md#5-mon-historique).
 
 import {
   fixerLeProchainNumero,
   noterLesReglages,
+  numeroDeReponse,
   prochainNumero,
   reglages,
 } from '../lib/tiroir.ts'
 
-/** Les trois lignes de l'écran, une fois trouvées. */
-interface Lignes {
-  w: HTMLInputElement
-  s: HTMLInputElement
-  n: HTMLInputElement
-}
+export function tenirLesReglages(ecran: HTMLElement): (manque?: 'w' | 's') => void {
+  const w = ecran.querySelector('#w') as HTMLInputElement
+  const s = ecran.querySelector('#s') as HTMLInputElement
+  const n = ecran.querySelector('#n') as HTMLInputElement
+  const ditW = ecran.querySelector('#w-dit') as HTMLElement
+  const ditS = ecran.querySelector('#s-dit') as HTMLElement
 
-function lignes(ecran: HTMLElement): Lignes | null {
-  const w = ecran.querySelector<HTMLInputElement>('#w')
-  const s = ecran.querySelector<HTMLInputElement>('#s')
-  const n = ecran.querySelector<HTMLInputElement>('#n')
-  return w && s && n ? { w, s, n } : null
-}
-
-/**
- * Remplit le tiroir et le garde à jour.
- *
- * Le prochain numéro est une ligne comme les deux autres : il s'affiche, et il se reprend
- * à la main le jour où le bac a été vidé (docs/roadmap.md#ce-qui-reste). Une ligne vidée
- * ne remet pas le compteur à zéro — elle attend le nombre suivant.
- */
-export function tenirLeTiroir(ecran: HTMLElement): void {
-  const trois = lignes(ecran)
-  if (!trois) return
-
-  const garde = reglages()
-  trois.w.value = garde.w
-  trois.s.value = garde.s
-  trois.n.value = String(prochainNumero())
-
-  const noter = (): void => {
-    noterLesReglages({ w: trois.w.value.trim(), s: trois.s.value.trim() })
+  const dire = (): void => {
+    ditW.textContent =
+      w.value.trim() && !numeroDeReponse(w.value)
+        ? 'Il manque des chiffres.'
+        : 'C’est là qu’arrive sa réponse à une invitation.'
+    ditS.textContent = `Elle lira « déposé par ${s.value.trim() || 'a.'} »`
   }
-  trois.w.addEventListener('input', noter)
-  trois.s.addEventListener('input', noter)
-
-  trois.n.addEventListener('input', () => {
-    const nombre = Number(trois.n.value.replace(/\D/g, ''))
+  const noter = (): void => {
+    noterLesReglages({ w: numeroDeReponse(w.value), s: s.value.trim() })
+    dire()
+  }
+  w.addEventListener('input', noter)
+  s.addEventListener('input', noter)
+  n.addEventListener('input', () => {
+    const nombre = Number(n.value.replace(/\D/g, ''))
     if (nombre >= 1) fixerLeProchainNumero(nombre)
   })
-}
 
-/**
- * Le numéro de réponse est-il là ?
- *
- * « Tant que le numéro de réponse est vide, D1 propose les trois autres types et grise
- * l'invitation » — elle est le seul type qui appelle une réponse
- * (docs/parcours.md#d4--le-tiroir).
- */
-export function laReponseEstPossible(): boolean {
-  return reglages().w !== ''
+  /** Se rejoue à chaque passage : le numéro a pu avancer. Mène à la ligne qui manque. */
+  return (manque) => {
+    const garde = reglages()
+    const numero = numeroDeReponse(garde.w)
+    w.value = numero && `+${numero}`
+    s.value = garde.s
+    n.value = String(prochainNumero())
+    dire()
+    if (manque) (manque === 'w' ? w : s).focus()
+  }
 }

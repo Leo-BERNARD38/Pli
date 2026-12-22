@@ -14,7 +14,7 @@ import { construire, toileDe } from './a2.ts'
 
 // Un pli n'a qu'un type : une seule de ces quatre feuilles est jamais demandée. Elles sont
 // écrites en clair, une par une — un `import()` calculé n'est pas analysable au build.
-const FEUILLES: Record<Type, () => Promise<unknown>> = {
+export const FEUILLES: Record<Type, () => Promise<unknown>> = {
   inv: () => import('../styles/inv.css'),
   pen: () => import('../styles/pen.css'),
   poe: () => import('../styles/poe.css'),
@@ -34,7 +34,7 @@ const DRAPEAU = 'pli.v1.recharge'
  * même document depuis le cache — et **le fragment est recopié tel quel**, sinon on
  * recharge sur un journal vide au lieu du pli.
  */
-function rechargerUneFois(): void {
+export function rechargerUneFois(): void {
   try {
     if (sessionStorage.getItem(DRAPEAU)) return
     sessionStorage.setItem(DRAPEAU, '1')

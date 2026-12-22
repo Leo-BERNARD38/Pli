@@ -53,6 +53,11 @@ function fleche(): SVGSVGElement {
   return svg
 }
 
+/** Le cachet d'A1, seul et grand : il fermait le pli, il ferme maintenant l'histoire. */
+function cachet(n: number): HTMLElement {
+  return element('p', 'cachet cachet--seul', String(n).padStart(3, '0'))
+}
+
 /** Ce qu'un mot porte : ce qu'elle tape, ce qui est noté, ce qui part dans la conversation. */
 interface Mot {
   /** noté au journal et peint en 78px sur A4 */
@@ -78,6 +83,8 @@ export interface Fermeture {
   dessous: HTMLElement | null
   /** l'étiquette du type, celle de la tête d'A2 (src/lecteur/a1.ts) */
   etiquette: string
+  /** le numéro du cachet */
+  n: number
 }
 
 /** Ce dont la réponse a besoin pour vivre. Le retour de WhatsApp par rechargement ne passe
@@ -207,7 +214,7 @@ export function armerLaReponse(a: Attaches): void {
   for (const m of MOTS) {
     const lien = document.createElement('a')
     lien.href = adresse(a.pli.w, m.message)
-    lien.append(element('span', 'etiquette', m.etiquette), fleche())
+    lien.append(element('span', 'voix', m.etiquette), fleche())
     lien.addEventListener('click', () => {
       // L'ordre, et il ne change pas : noter, puis A4, puis la sortie — que le navigateur
       // fait tout seul en suivant le lien, une fois cet écouteur revenu.
@@ -217,8 +224,9 @@ export function armerLaReponse(a: Attaches): void {
     trois.append(lien)
   }
 
-  corps3.append(
-    haut3,
+  // Les trois mots et leur note tiennent ensemble, en bas : c'est là qu'est le pouce.
+  const bas3 = element('div', 'groupe')
+  bas3.append(
     trois,
     element(
       'p',
@@ -226,6 +234,7 @@ export function armerLaReponse(a: Attaches): void {
       'un mot suffit · le reste, tu l’écriras toi-même',
     ),
   )
+  corps3.append(haut3, bas3)
   a3.append(tete('la réponse'), corps3)
 
   // A4 · le mot. Elle affiche ce qu'elle a choisi et **n'affirme rien de plus** : rien ne
@@ -240,7 +249,7 @@ export function armerLaReponse(a: Attaches): void {
   // pourtant depuis le 19/08/2026 — mais il passe par la liste, un tap plus loin : c'est
   // là qu'est la ligne vers l'atelier, et A4 n'a qu'une action
   // (docs/integration.md, docs/parcours.md#le-journal).
-  corps4.append(haut4, versLesPlis())
+  corps4.append(haut4, cachet(a.pli.n), versLesPlis())
   a4.append(tete('ton mot'), corps4)
 
   a.cadre.append(a3, a4)
@@ -287,7 +296,7 @@ export function armerLaFermeture(a: Fermeture): void {
     element('h1', 'titre', 'refermé'),
     element('p', 'voix voix--corps', 'Il est à toi maintenant.'),
   )
-  corps.append(haut, versLesPlis())
+  corps.append(haut, cachet(a.n), versLesPlis())
   // L'étiquette de la tête est CELLE DU TYPE, comme sur C3 : elle continue A2 au lieu de
   // répéter le titre en petit — la tête écrivait « refermé » à dix centimètres d'un
   // « REFERMÉ » de 56px. Sur carmin, `.carmin` se repeint en crème (pli.css).

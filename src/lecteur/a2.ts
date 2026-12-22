@@ -102,6 +102,50 @@ function tete(etiquette: string): HTMLElement {
 }
 
 /**
+ * LE TITRE TIENT TOUJOURS. Bodoni en capitales est large : à 64px, « NOVEMBRE » ou
+ * « ANNIVERSAIRE » demandent plus que la colonne, et le mot sortait de l'écran par la droite.
+ * Un mot ne se coupe pas ; c'est la taille qui cède, juste ce qu'il faut.
+ *
+ * Une lecture de géométrie, pendant qu'elle regarde le volet — jamais pendant le geste.
+ */
+export function ajusterLeTitre(titre: HTMLElement, texte: string): void {
+  titre.style.fontSize = ''
+  const mots = element('span', '', texte.trim().split(/\s+/).join('\n'))
+  mots.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'
+  titre.append(mots)
+  // Deux tours : l'axe optique de Bodoni change le dessin avec la taille, donc la largeur
+  // ne suit pas tout à fait la règle de trois.
+  for (let tour = 0; tour < 2; tour += 1) {
+    const place = titre.clientWidth
+    const demande = mots.offsetWidth
+    if (!place || demande <= place) break
+    const taille = Number.parseFloat(getComputedStyle(titre).fontSize)
+    titre.style.fontSize = `${Math.floor((taille * place) / demande)}px`
+  }
+  mots.remove()
+
+  // Et en hauteur : trois lignes de capitales sous un bandeau, plus deux faits, dépassent le
+  // corps — qui coupe chez lui, donc la première ligne disparaissait sans un mot. Le titre
+  // cède encore, par petits crans. Le poème défile : rien ne le borne.
+  const corps = titre.closest<HTMLElement>('.corps')
+  if (!corps || corps.hasAttribute('role')) return
+  // Sur un corps réparti, le titre est écrit sur le voile : il ne descend pas sous lui.
+  const voile = corps.classList.contains('corps--reparti')
+    ? corps.parentElement!.clientHeight * 0.35 - corps.offsetTop
+    : Infinity
+  for (let cran = 0; cran < 10; cran += 1) {
+    const taille = Number.parseFloat(getComputedStyle(titre).fontSize)
+    // Un cinquième de plus au-dessus : l'accent d'une capitale dépasse de sa ligne.
+    const deborde =
+      titre.offsetTop < taille / 5 ||
+      titre.offsetTop + titre.offsetHeight > voile ||
+      corps.scrollHeight > corps.clientHeight + 1
+    if (!deborde || taille <= 28) break
+    titre.style.fontSize = `${taille - 4}px`
+  }
+}
+
+/**
  * Construit A2 dans la couche du dessous, à partir d'une peinture **déjà décodée** : un
  * décodage coûte 30 à 60 ms de fil principal, et il n'a pas le droit de les prendre pendant
  * le geste (docs/ressources.md#ce-quune-grande-image-coûte).
@@ -119,12 +163,16 @@ export function construire(
   dessous.dataset.type = pli.t
   const morceaux: HTMLElement[] = []
 
-  if (c.toile && peinture) {
+  if (c.toile) {
+    // Le cadre se pose même quand la peinture manque : c'est lui qui porte la tête d'une
+    // invitation. Sans lui, un réseau capricieux rendait un pli sans marque ni étiquette.
     const image = element('div', `image image--${c.toile.forme}`)
-    peinture.style.objectPosition = c.toile.cadrage
-    peinture.alt = ''
-    peinture.setAttribute('data-peinte', '')
-    image.append(peinture)
+    if (peinture) {
+      peinture.style.objectPosition = c.toile.cadrage
+      peinture.alt = ''
+      peinture.setAttribute('data-peinte', '')
+      image.append(peinture)
+    }
     image.append(
       element('div', c.toile.fondu === 'encre' ? 'image__fondu image__fondu--encre' : 'image__fondu'),
     )
@@ -202,4 +250,7 @@ export function construire(
   morceaux.push(corps)
   dessous.replaceChildren(...morceaux)
   dessous.hidden = false
+
+  const titre = corps.querySelector<HTMLElement>('.titre')
+  if (titre) ajusterLeTitre(titre, pli.ti)
 }
