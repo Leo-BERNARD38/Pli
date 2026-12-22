@@ -109,6 +109,50 @@ function versLatelier(): HTMLElement {
   return vers
 }
 
+/**
+ * L'ENVELOPPE, côté adresse : son prénom, le mien, et l'aquarelle du pli en guise de timbre.
+ * Elle dit « c'est refermé » partout où un pli l'est — A4, A5, C3 —, et sans nom ni timbre,
+ * « il s'est perdu » sur C4. Un seul dessin pour les quatre (docs/design-system.md).
+ */
+export function lettre(pli: Pli | null): HTMLElement {
+  const e = element('div', 'lettre')
+  e.setAttribute('aria-hidden', 'true')
+  if (!pli) return e
+  const nom = element('p', 'adresse', pli.d ?? 'pour toi')
+  nom.toggleAttribute('data-long', (pli.d ?? '').length > 11)
+  const timbre = element('span', 'timbre')
+  const image = element('span', 'vignette')
+  image.dataset['type'] = pli.t
+  timbre.append(image)
+  e.append(
+    element('span', 'etiquette etiquette--fine', pli.s && `de ${pli.s}`),
+    timbre,
+    nom,
+  )
+  return e
+}
+
+/** L'enveloppe nue des écrans que le document porte lui-même. Sans sa feuille, elle ne vient
+ * pas : le mot suffit. */
+export function perdre(ecran: HTMLElement | null): void {
+  const corps = ecran?.querySelector('.corps')
+  if (!corps || corps.querySelector('.lettre')) return
+  composer().then(() => corps.prepend(lettre(null)), () => {})
+}
+
+/**
+ * Un poème est un fichier public : il ne porte pas son prénom. Il le prend au dernier pli
+ * qu'elle a reçu — rien ne sort de son téléphone (docs/donnees.md#1-le-pli).
+ */
+export async function adresser(pli: Pli): Promise<Pli> {
+  if (pli.t !== 'poe' || pli.d) return pli
+  for (const { c } of entrees()) {
+    const d = (await decoder(c).catch(() => null))?.d
+    if (d) return { ...pli, d }
+  }
+  return pli
+}
+
 /** La feuille du journal, demandée à la volée : le premier texte ne l'attend jamais. */
 let feuille: Promise<unknown> | null = null
 function composer(): Promise<unknown> {
@@ -151,7 +195,7 @@ function ligne(entree: Entree, pli: Pli, maintenant: Date): HTMLElement {
   texte.append(
     element('span', 'etiquette', `nº ${numero(pli.n)} · ${ETIQUETTES[pli.t]}`),
     element('span', 'voix voix--corps', nommer(pli)),
-    element('span', 'etiquette etiquette--fine', `${le}${mot}`),
+    element('span', 'etiquette etiquette--fine', `${le}${pli.s && ` · de ${pli.s}`}${mot}`),
   )
   lien.append(vignette, texte)
   item.append(lien)
@@ -236,6 +280,7 @@ export async function refermer(cadre: HTMLElement, pli: Pli): Promise<HTMLElemen
   vers.href = '#/'
   vers.append(element('span', 'etiquette etiquette--forte', 'tes plis'), fleche())
   corps.append(
+    lettre(pli),
     element('h1', 'titre', 'déjà déplié'),
     element('p', 'voix voix--corps', 'Il est rangé, avec les autres.'),
     vers,

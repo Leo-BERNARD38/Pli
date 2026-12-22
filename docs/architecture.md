@@ -256,7 +256,6 @@ src/
     routeur.ts             les routes par hash
     dates.ts               formats français
     poeme.ts               le format du poème et de son index — isomorphe, comme le codec
-  fleches.html             les deux tracés, inline dans chaque document qui s'en sert
   styles/
     tokens.css             extrait de design/handoff/pli.css
     pli.css                le gabarit et les classes — inline dans le document
@@ -275,7 +274,6 @@ plis-source/               les poèmes en clair — GITIGNORÉ
 polices-source/            les quatre familles, avec leurs OFL — jamais servies
 scripts/plier.mjs          la moulinette
 scripts/polices.py         les sous-ensembles — regénère src/fonts/
-scripts/fleches.py         les deux flèches — regénère src/fleches.html
 scripts/icones.mjs         la planche des icônes — regénère public/icones/
 scripts/peintures.mjs      les aquarelles — regénère src/textures/
 scripts/verifie.mjs        la relecture déterministe — lexique, encres, invariants

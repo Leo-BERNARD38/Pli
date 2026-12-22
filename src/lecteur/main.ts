@@ -29,7 +29,7 @@ import { fleurir } from './bouquet.ts'
 import type { Petales } from './petales.ts'
 import { vivre } from './vivant.ts'
 import { armer, type Geste } from './geste.ts'
-import { chemin, journal, rappel, rappeler, refermer } from './plis.ts'
+import { adresser, lettre, perdre, chemin, journal, rappel, rappeler, refermer } from './plis.ts'
 
 // Ordre imposé par docs/chargement.md : si le hash est un #p=, le fetch part en TOUTE
 // première instruction, avant qu'on décode quoi que ce soit. C'est la seule requête que le
@@ -122,6 +122,7 @@ function montrer(ecran: HTMLElement | null): void {
   for (const couche of cadre?.querySelectorAll<HTMLElement>('.pli__dessus') ?? []) {
     couche.hidden = couche !== ecran
   }
+  if (ecran && (ecran === c4 || ecran === horsLigne)) perdre(ecran)
   if (ecran && ecran !== avant) poser(ecran)
   // La couche du dessous ne se montre que pour elle-même — la relecture, qui n'a pas de
   // couche du dessus. Le geste, lui, la découvre en tirant : il ne passe pas par ici.
@@ -250,7 +251,7 @@ async function pliDe(route: Route): Promise<Apport> {
       throw new ReseauCoupe('pas de réseau', { cause })
     }
     const payload = texte.trim()
-    return { pli: await decoder(payload), payload }
+    return { pli: await adresser(await decoder(payload)), payload }
   }
 
   throw new Error('lien abîmé')
@@ -301,8 +302,8 @@ document.addEventListener('visibilitychange', () => {
 // ── les pétales ──────────────────────────────────────────────────────────────────────
 
 let petales: Petales | null = null
-/** Le cachet se pose : une bouffée part de dessous. Des cœurs, quand elle dit oui. */
-const feter = (coeurs: boolean): void => petales?.envol(0.62, coeurs ? 44 : 22, coeurs)
+/** Le timbre se pose : une bouffée part de dessous, plus large quand elle dit oui. */
+const feter = (oui: boolean): void => petales?.envol(0.45, oui ? 30 : 12)
 /** Un canevas pour toute la session. Sans lui, il manque des pétales et rien d'autre. */
 async function lesPetales(): Promise<Petales | null> {
   if (!petales && cadre) {
@@ -377,7 +378,7 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
   // est peinte, il ne reste rien à disputer au réseau ni au fil principal.
   fleurir(a1)
   void lesPetales().then((p) => {
-    if (mienne === generation && a1 && !a1.hidden && !a1.inert) p?.flaner(7)
+    if (mienne === generation && a1 && !a1.hidden && !a1.inert) p?.flaner(4)
   })
 
   geste ??= armer({
@@ -393,7 +394,7 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
       // L'enveloppe cède : ce qui attendait dedans éclôt, et des pétales s'en échappent.
       vivre(dessous)
       petales?.laisser()
-      petales?.envol(0.7)
+      petales?.envol(0.7, 20)
     },
     // Le pli est déplié : l'entrée s'écrit, et le poème reprend son doigt. A1 n'a plus
     // de peinture à rendre depuis qu'il n'en porte plus (src/lecteur/a1.ts).
@@ -414,11 +415,12 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
           cadre,
           dessous,
           pli,
+          lettre: lettre(pli),
           noter: (mot) => noterLaReponse(h, payload, mot),
           feter,
         })
       } else {
-        quoi.armerLaFermeture({ cadre, dessous, etiquette: ETIQUETTES[pli.t], feter })
+        quoi.armerLaFermeture({ cadre, dessous, pli, etiquette: ETIQUETTES[pli.t], lettre: lettre(pli), feter })
       }
     })
   }
@@ -574,7 +576,7 @@ function afficherLeLecteur(route: Route): Promise<unknown> | void {
       montrer(c4)
       return
     }
-    return decoder(entree.c).then(
+    return decoder(entree.c).then(adresser).then(
       (pli) => {
         if (mienne !== generation) return
         // Une invitation déjà répondue arrive sur C2, le rappel ; tout le reste est le pli

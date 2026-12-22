@@ -707,3 +707,13 @@ n'était visible dans un diff, aucun relecteur ne les avait vues, et `npm run ve
 - **Deux sources de polices restent sans être servies** : les flèches s'y mesurent.
 - **L'aperçu du lien passe en JPEG et change de nom** : `og.png` devient `og.jpg`. Un aperçu déjà
   affiché dans une conversation est gardé par WhatsApp.
+
+### Les prénoms, et moins de kitsch — 22/12/2026
+
+- **22/12/2026 — le pli porte les deux prénoms.** Une clé optionnelle `d`, `v` inchangé : les vieux
+  liens restent lisibles. Un poème n'en porte pas, son fichier est public.
+- **22/12/2026 — le cœur de cire et les cœurs volants sont retirés.** Le relief et le symbole
+  faisaient kitsch. À la place : un sceau plat à l'initiale de qui écrit, et une enveloppe à son nom.
+- **22/12/2026 — les flèches didones sont remplacées** par un trait à la main, et `fleches.py`,
+  Bodoni et Space Mono quittent le dépôt.
+- **22/12/2026 — `vivant.css` passe en vague 3.** Rien d'A1 n'en dépend.

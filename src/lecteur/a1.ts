@@ -44,7 +44,7 @@ export const PROMESSES: Record<Type, string> = {
 
 const ecran = document.querySelector<HTMLElement>('#a1')
 
-/** Le numéro du cachet, sur trois chiffres — le nombre seul (docs/donnees.md#1-le-pli). */
+/** Le numéro du pli, sur trois chiffres — le nombre seul (docs/donnees.md#1-le-pli). */
 export function numero(n: number): string {
   return String(n).padStart(3, '0')
 }
@@ -62,8 +62,12 @@ function poser(ou: ParentNode | null, selecteur: string, texte: string): void {
  * exactement ce qu'elle trouvera (src/atelier/feuille.ts).
  */
 export function ecrire(pli: Pli, ou: ParentNode | null = ecran): void {
-  poser(ou, '[data-type]', ETIQUETTES[pli.t])
+  poser(ou, '[data-type]', `${ETIQUETTES[pli.t]} · nº ${numero(pli.n)}`)
   poser(ou, '[data-promesse]', PROMESSES[pli.t])
-  poser(ou, '[data-numero]', `nº ${numero(pli.n)} — pour toi seule`)
-  poser(ou, '[data-signature]', `déposé par ${pli.s}`)
+  // Un pli d'avant les prénoms n'en porte pas : il reste pour elle seule.
+  poser(ou, '[data-pour]', pli.d ? `${pli.d},` : 'pour toi seule')
+  // Un long prénom tient sur sa ligne : il s'écrit plus petit, il ne se coupe pas.
+  ou?.querySelector('[data-pour]')?.toggleAttribute('data-long', (pli.d ?? '').length > 11)
+  poser(ou, '[data-signature]', pli.s)
+  poser(ou, '[data-sceau]', ([...pli.s][0] ?? '').toUpperCase())
 }

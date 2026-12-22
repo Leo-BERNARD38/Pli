@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <title>Pli</title>
-  <defs><linearGradient id="a" x2="0.4" y2="1"><stop stop-color="#ffdccb"/><stop offset="1" stop-color="#e2d3ee"/></linearGradient></defs>
-  <rect width="64" height="64" fill="url(#a)"/>
-  <g transform="translate(32 33) scale(1.08) translate(-32 -33)">
-    <rect x="13" y="11" width="38" height="34" rx="3" fill="#fffaf5"/>
-    <path fill="#f39fa9" d="M7 25.500C7 23.600 8.800 22.600 10.500 23.500L29.800 34.800C31.200 35.600 32.800 35.600 34.200 34.800L53.500 23.500C55.200 22.600 57 23.600 57 25.500V50.500C57 53 55 55 52.500 55H11.500C9 55 7 53 7 50.500Z"/>
-    <g transform="translate(32 37)"><circle r="11.500" fill="#b52b50"/><path transform="scale(.125) translate(-50 -50)" fill="#fffaf5" d="M50 91C16 67 5 49 7 31C9 13 32 6 44 19C47 22 49 26 51 30C53 25 57 20 62 17C76 8 95 18 94 36C93 55 77 71 50 91Z"/></g>
-  </g>
+  <rect width="64" height="64" fill="#fffaf5"/>
+  <path fill="#f3a9ad" d="M0 14L29 34.5Q32 36.6 35 34.5L64 14V20L35 40H29L0 20Z" opacity=".45"/>
+  <path fill="#f7b7b8" d="M0 16L29 36.5Q32 38.6 35 36.5L64 16V64H0Z"/>
+  <path fill="none" stroke="#e79ba2" stroke-width=".7" d="M0 64L25 40M64 64L39 40"/>
+  <g transform="translate(32 37) scale(0.3) rotate(-5) translate(-50 -50)"><path fill="#c43f60" d="M51 3C66 2 80 8 89 20C97 31 98 47 95 62C91 78 81 90 66 95C51 99 34 98 21 89C8 80 2 65 3 49C4 34 11 20 23 11C31 5 41 4 51 3Z"/><circle cx="50" cy="50" r="37" fill="none" stroke="#fffaf5" stroke-width="2.6" opacity=".5"/></g>
 </svg>

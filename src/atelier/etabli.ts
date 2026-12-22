@@ -49,9 +49,9 @@ type Etat = 'ecrit' | 'plume' | 'plie'
 
 export function tenirLEtabli(
   ecran: HTMLElement,
-  aller: { reglages(manque: 'w' | 's'): void; deposes(): void },
+  aller: { reglages(manque: 'w' | 's' | 'd'): void; deposes(): void },
   feuilleDuType: (type: Type) => Promise<unknown>,
-): { poser(): void; renvoyer(quoi: Depose): Promise<void> } {
+): { poser(): void; relire(): void; renvoyer(quoi: Depose): Promise<void> } {
   const un = <E extends HTMLElement = HTMLElement>(quoi: string): E =>
     ecran.querySelector<E>(quoi) as E
   const guide = un('[data-guide]')
@@ -89,6 +89,7 @@ export function tenirLEtabli(
       papier.cadrer()
     },
     suivante: () => avancer(),
+    noms: () => aller.reglages(reglages().d ? 's' : 'd'),
   })
 
   function passer(etat: Etat): void {
@@ -104,7 +105,7 @@ export function tenirLEtabli(
 
   function guider(): void {
     if (ecrit.t === 'poe') {
-      guide.textContent = 'Touche un poème, il est prêt.'
+      guide.textContent = 'Un poème se choisit, il est déjà écrit.'
       return
     }
     const vide = ORDRE.every((quelle) => !PAPIERS[ecrit.t][quelle] || ecrit[quelle].trim() === '')
@@ -130,7 +131,7 @@ export function tenirLEtabli(
 
   function preparerLaPlume(quelle: Ligne): void {
     nom.textContent = PAPIERS[ecrit.t][quelle]?.nom ?? ''
-    suivante.textContent = apres(quelle) ? 'suivant →' : 'voilà'
+    suivante.toggleAttribute('data-fin', !apres(quelle))
     propositions.hidden = quelle !== 'quand'
     if (quelle === 'quand') proposer()
     compter()
@@ -188,7 +189,7 @@ export function tenirLEtabli(
     // Un second toucher est passé devant pendant que la feuille de style arrivait.
     if (ecrit.t !== type || plie) return
     if (type === 'poe') void poserLesPoemes(papier.dessous, plierLePoeme)
-    else papier.composer(ecrit)
+    else papier.composer(ecrit, reglages())
     papier.cadrer()
   }
 
@@ -208,7 +209,7 @@ export function tenirLEtabli(
     relevee = false
     papier.plier(pli)
     passer('plie')
-    defaire.textContent = quoi.retour.dit
+    un('[data-retour="defaire"] span').textContent = quoi.retour.dit
     copie.textContent = 'copier le lien'
     raconter()
     papier.cadrer()
@@ -238,36 +239,36 @@ export function tenirLEtabli(
       return
     }
     const garde = reglages()
-    const s = garde.s
-    const w = numeroDeReponse(garde.w)
-    // Sans signature, « déposé par » resterait en suspens ; sans numéro, une invitation
-    // n'aurait nulle part où recevoir sa réponse. Ça se dit au moment où ça compte.
-    if (!s || (ecrit.t === 'inv' && !w)) {
-      aller.reglages(s ? 'w' : 's')
+    const qui = { ...garde, w: numeroDeReponse(garde.w) }
+    // Une lettre sans prénom n'est à personne ; sans numéro, une invitation n'aurait nulle
+    // part où recevoir sa réponse. Ça se dit au moment où ça compte.
+    const absent = !qui.d ? 'd' : !qui.s ? 's' : ecrit.t === 'inv' && !qui.w ? 'w' : null
+    if (absent) {
+      aller.reglages(absent)
       return
     }
-    const cle = JSON.stringify([ecrit, w, s])
+    const cle = JSON.stringify([ecrit, qui])
     const memes = dernier?.cle === cle ? dernier : null
     const n = memes?.n ?? prochainNumero()
     dernier = memes ?? { cle, n, parti: false }
-    const pli = fabriquer(ecrit, n, s, w)
+    const pli = fabriquer(ecrit, n, qui)
     const c = await encoder(pli)
     replier(pli, {
       adresse: adresseDuPayload(c),
       n,
       depot: { n, t: pli.t, ti: pli.ti, c },
-      retour: { dit: '← modifier', va: revenir },
+      retour: { dit: 'modifier', va: revenir },
       parti: dernier.parti,
     })
   })
 
   function plierLePoeme(quoi: { n: number; ti: string }, nomDuPoeme: string): void {
-    const pli: Pli = { v: 1, t: 'poe', n: quoi.n, ti: quoi.ti, b: '', s: reglages().s }
+    const pli: Pli = { v: 1, t: 'poe', n: quoi.n, ti: quoi.ti, b: '', s: reglages().s, d: reglages().d }
     const mien: Plie = {
       adresse: adresseDuPoeme(nomDuPoeme),
       n: quoi.n,
       retour: {
-        dit: '← les poèmes',
+        dit: 'les poèmes',
         va: () => {
           revenir()
           void choisir('poe')
@@ -279,8 +280,9 @@ export function tenirLEtabli(
     // Le texte arrive derrière la feuille déjà pliée : on n'attend pas le réseau pour plier.
     void lirePoeme(nomDuPoeme).then((entier) => {
       if (!entier || plie !== mien) return
-      papier.montrer(entier)
-      papier.plier(entier)
+      const adresse = { ...entier, d: reglages().d }
+      papier.montrer(adresse)
+      papier.plier(adresse)
     })
   }
 
@@ -353,6 +355,10 @@ export function tenirLEtabli(
   defaire.addEventListener('click', () => plie?.retour.va())
 
   return {
+    /** De retour des réglages : les prénoms ont pu changer sur le papier. */
+    relire() {
+      if (!plie) void choisir(ecrit.t)
+    },
     poser() {
       passer('ecrit')
       void choisir(ecrit.t)
@@ -369,7 +375,7 @@ export function tenirLEtabli(
         adresse: adresseDuPayload(quoi.c),
         n: quoi.n,
         retour: {
-          dit: '← déposés',
+          dit: 'déposés',
           va: () => {
             revenir()
             void choisir(ecrit.t)

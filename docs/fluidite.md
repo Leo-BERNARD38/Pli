@@ -62,9 +62,9 @@ pointeur sont coalescés, leur cadence n'est pas celle de l'écran, et le régla
 La dernière mérite d'être dite en clair : le geste écrit `style.transform` **directement sur
 les deux couches**, jamais une `--variable` que l'arbre entier consommerait.
 
-L'ombre du gabarit (`--ombre`) et le grain (`--grain`) ne sont pas interdits — ils sont
-peints **une fois** dans la couche et voyagent avec elle. Ce qui est interdit, c'est de les
-animer, et de faire changer la **taille** d'une couche qui les porte : elle serait
+L'ombre du gabarit (`--ombre`) n'est pas interdite — elle est peinte **une fois** dans la
+couche et voyage avec elle. Ce qui est interdit, c'est de
+l'animer, et de faire changer la **taille** d'une couche qui la porte : elle serait
 re-rastérisée à chaque image.
 
 ## Les couches, et ce qu'elles coûtent

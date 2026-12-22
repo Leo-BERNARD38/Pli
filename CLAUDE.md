@@ -49,7 +49,7 @@ npm test           # les six modules de src/lib/ — ce qu'un lien parti ne pard
 
 Et ce qui tourne à côté, quand on y touche : `scripts/polices.py` (les trois familles),
 `scripts/peintures.mjs` (les aquarelles),
-`scripts/fleches.py` (les deux tracés), `scripts/icones.mjs` (la planche). Chacun regénère son
+`scripts/icones.mjs` (la planche). Chacun regénère son
 dossier en entier — on ne retouche jamais leur sortie à la main. Le détail est dans
 [docs/ressources.md](docs/ressources.md).
 

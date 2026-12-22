@@ -162,8 +162,12 @@ export function ajusterLeTitre(titre: HTMLElement, texte: string): void {
   for (let cran = 0; cran < 10; cran += 1) {
     const taille = Number.parseFloat(getComputedStyle(titre).fontSize)
     // Un cinquième de plus au-dessus : l'accent d'une capitale dépasse de sa ligne.
+    // Le prénom est au-dessus du titre : c'est lui qui sortirait le premier.
+    const tete = corps.firstElementChild as HTMLElement
+    const page = corps.parentElement as HTMLElement
     const deborde =
-      titre.offsetTop < taille / 5 ||
+      (tete === titre ? titre.offsetTop < taille / 5 : tete.offsetTop < 4) ||
+      corps.offsetTop + corps.offsetHeight > page.clientHeight + 1 ||
       corps.scrollHeight > corps.clientHeight + 1
     if (!deborde || taille <= 28) break
     titre.style.fontSize = `${taille - 4}px`
@@ -226,6 +230,16 @@ export function construire(dessous: HTMLElement, pli: Pli, etiquette: string): v
 
   const corps = element('div', 'corps')
 
+  // UNE LETTRE COMMENCE PAR UN PRÉNOM ET FINIT PAR UN AUTRE. Sur la photo, les deux sont au
+  // dos du souvenir : dans la marge du tirage, là où l'on écrit d'habitude.
+  const photo = c.tableau.forme === 'photo'
+  if (photo) {
+    const legende = element('p', 'legende', [pli.d, pli.s].filter(Boolean).join(' & '))
+    legende.toggleAttribute('data-long', (legende.textContent ?? '').length > 22)
+    tableau.append(legende)
+  }
+  if (!photo && pli.d) corps.append(element('p', 'adresse', `${pli.d},`))
+
   // Un titre, une griffe — un seul de chaque par pli. Ils voyagent ensemble : sur un corps
   // réparti, c'est ce groupe qui monte en haut. La pensée n'en montre aucun, et son titre
   // n'est pas rendu plutôt que rendu puis masqué : masqué, il resterait dans l'arbre
@@ -252,6 +266,7 @@ export function construire(dessous: HTMLElement, pli: Pli, etiquette: string): v
     voix.append(element('p', '', strophe))
   }
   corps.append(voix)
+  if (!photo && pli.s) corps.append(element('p', 'griffe signature', pli.s))
 
   // Jusqu'à trois faits — au-delà, c'est un autre type de pli. Composition uniforme : une
   // ligne par fait, le premier en carmin. La hiérarchie de la maquette (trois compositions

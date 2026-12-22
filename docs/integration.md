@@ -47,7 +47,7 @@ Deux choses à retirer au passage :
 | Élément | Dans `pli.css` | À écrire | Pourquoi |
 |---|---|---|---|
 | `--sortie` | `--sortie` | **`--courbe`** | Le jeton nomme une courbe, pas une sortie |
-| `.etiquette--fine` | `opacity: .5` | **`.62`** | 3,5:1 → 5,1:1 ; elle porte « déposé par a. » |
+| `.etiquette--fine` | `opacity: .5` | **`.62`** | 3,5:1 → 5,1:1 ; elle porte « de a. » |
 | `.pli--plein` | une classe de papier | **supprimée** | C'est `.pli--encre` + `.image--pleine` |
 | `.image--pleine` | absente | **à ajouter** | Le pendant de `.image--haute` |
 
@@ -312,7 +312,7 @@ Avant de considérer un écran fini :
 5. Le texte tient-il **aux deux extrêmes** — quatre mots et le maximum autorisé ?
 6. Les étiquettes sont-elles **en minuscules dans le code** ?
 7. Le lexique est-il respecté — aucun « valider », « champ », « erreur », « créer » ?
-8. Aucune icône, aucun SVG — **sauf les deux flèches et le cœur du cachet**, devenus des tracés inline pour
+8. Aucune icône, aucun SVG — **sauf les deux flèches et le sceau**, devenus des tracés inline pour
    retirer Bodoni du premier écran ([ressources.md](ressources.md#les-deux-flèches)). Le
    dessin ne change pas, le moyen change. C'est l'unique exception, et elle est fermée.
 

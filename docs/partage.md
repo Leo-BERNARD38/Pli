@@ -45,7 +45,7 @@ contenu.
 
 ## L'image d'aperçu
 
-Le ciel, le bouquet, l'enveloppe et son cœur, et « Un pli t'attend. » dans la voix du produit.
+Le ciel, le bouquet, l'enveloppe et son sceau, et « Un pli t'attend. » dans la voix du produit.
 
 | Réglage | Valeur |
 |---|---|

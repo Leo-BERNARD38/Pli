@@ -4,7 +4,7 @@
 // vrai pli déplié. Ils ne s'estiment pas, et c'est l'atelier qui les tient.
 
 import type { Pli, Type } from '../lib/codec.ts'
-import type { Brouillon } from '../lib/tiroir.ts'
+import type { Brouillon, Reglages } from '../lib/tiroir.ts'
 
 /** Les lignes qu'on écrit à même le papier, dans l'ordre où on les traverse. */
 export type Ligne = 'ti' | 'b' | 'quand' | 'ou'
@@ -66,12 +66,13 @@ export function ceQuiManque(quoi: Brouillon): { ligne: Ligne; dit: string } | nu
  * est restée écrite d'un autre papier. Les clés absentes sont omises, jamais mises à `null`
  * (docs/donnees.md#1-le-pli).
  */
-export function fabriquer(quoi: Brouillon, n: number, s: string, w: string): Pli {
+export function fabriquer(quoi: Brouillon, n: number, qui: Reglages): Pli {
   const papier = PAPIERS[quoi.t]
   const dire = (ligne: Ligne): string => (papier[ligne] ? quoi[ligne].trim() : '')
-  const pli: Pli = { v: 1, t: quoi.t, n, ti: dire('ti'), b: dire('b'), s }
+  const pli: Pli = { v: 1, t: quoi.t, n, ti: dire('ti'), b: dire('b'), s: qui.s }
+  if (qui.d) pli.d = qui.d
   const faits = [dire('quand'), dire('ou')].filter(Boolean)
   if (faits.length) pli.f = faits
-  if (quoi.t === 'inv' && w) pli.w = w
+  if (quoi.t === 'inv' && qui.w) pli.w = qui.w
   return pli
 }

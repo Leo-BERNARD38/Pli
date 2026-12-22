@@ -45,7 +45,7 @@ vers des adresses qui doivent rester valables.
 
 ## L'aperçu du lien et les icônes
 
-`node scripts/icones.mjs` écrit `public/icones/` en entier : l'enveloppe et son cœur, en SVG,
+`node scripts/icones.mjs` écrit `public/icones/` en entier : l'enveloppe et son sceau, en SVG,
 tirés à chaque taille ; et l'aperçu du lien, qui y ajoute le ciel, le bouquet et la phrase.
 
 | Fichier | Poids |
@@ -68,30 +68,13 @@ Trois familles, une seule coupe chacune, sous-ensemblées par `python3 scripts/p
 
 ## Les deux flèches
 
-Elles ne sont plus des caractères. `↑` et `→` sont **deux tracés SVG inline**, définis une
-fois par document et appelés par `<use>` — zéro requête, zéro dépendance à une police.
-Mesuré au jalon 1 : le fragment fait **912 octets bruts**, et **219 octets gzip** dans le
-document construit. Les deux tracés voyagent ensemble partout, même là où un seul sert :
-une seule chose à recopier, une seule à comparer.
+`↑` et `→` sont **deux tracés SVG inline**, définis une fois dans `index.html` et appelés par
+`<use>` : zéro requête. Un trait fin aux bouts ronds, un peu irrégulier, **de la même main que les
+étiquettes qu'il suit**. Les flèches didones, mesurées sur Bodoni jusqu'au 22/12/2026, pesaient trop
+à côté de Caveat ; leur script et leurs deux polices sources sont partis avec elles.
 
-Bodoni et Space Mono ne sont plus servies, mais leurs sources restent dans `polices-source/` :
-c'est sur elles que les flèches se mesurent.
-
-**Bodoni Moda n'a ni `↑` ni `→`** — vérifié au jalon 1, dans la source d'origine comme dans
-les sous-ensembles `math` et `symbols` que Google sert. Le `↑` des maquettes était donc
-tracé par la police de secours du système : il n'y avait aucun dessin d'origine à reprendre.
-Les deux flèches sont dessinées par [`scripts/fleches.py`](../scripts/fleches.py), **à la
-manière didone, sans qu'aucun chiffre soit estimé** — les épaisseurs sont mesurées sur
-Bodoni Moda à la coupe où la flèche vit (graisse 700, `opsz` 22), les proportions sur le
-`↑` de Space Mono Bold, la seule vraie flèche des polices du produit.
-
-Contraintes de tracé, pour que ça reste le produit et pas une icône :
-
-- **Les épaisseurs sont celles de Bodoni** — hampe, délié, empattement plat non ramifié.
-  Le contraste mesuré est de 15,6 : 1. On remplace le moyen, pas l'esprit.
-- **Le `→` est le `↑` tourné d'un quart de tour** : même dessin, littéralement.
-- `fill: currentColor`, aucune dimension en dur : la flèche prend la couleur et la taille du
-  texte qui l'entoure.
+- `stroke: currentColor`, épaisseur 1,8 sur une grille de 24, la taille vient du texte.
+- La gauche est la droite en miroir (`.fleche--gauche`, dans l'atelier). Jamais un caractère fléché.
 - `aria-hidden="true"` : elle décore une étiquette qui dit déjà ce qu'elle fait.
-- **Deux tracés, pas un de plus.** L'exception au « pas de SVG » est nommée et fermée
-  ([design-system.md](design-system.md#ton-et-vocabulaire)).
+- `public/404.html` en porte une copie, à tenir à la main.
+- **Deux tracés, pas un de plus** ([design-system.md](design-system.md#ton-et-vocabulaire)).

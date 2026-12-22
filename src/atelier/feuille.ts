@@ -28,14 +28,20 @@ const HAUTEUR = 780
 const AIR = 20
 const AIR_PLUME = 10
 
+/** Les deux prénoms, vides tant qu'ils ne sont pas dits. */
+export interface Noms {
+  s: string
+  d: string
+}
+
 export interface Feuille {
   /** Pose un papier vierge ou déjà écrit, prêt pour la plume. */
-  composer(quoi: Brouillon): void
+  composer(quoi: Brouillon, noms: Noms): void
   /** Pose un pli fini, qu'on ne retouche pas. */
   montrer(pli: Pli): void
   /** La couche du dessous, pour la liste des poèmes. */
   dessous: HTMLElement
-  /** Il est parti : des pétales et des cœurs. */
+  /** Il est parti : quelques pétales. */
   feter(): void
   /** Replie la feuille sur ce pli. */
   plier(pli: Pli): void
@@ -63,6 +69,8 @@ export function poserLaFeuille(
     ecrit(ligne: Ligne, texte: string): void
     /** la plume se pose sur une ligne, ou quitte le papier (`null`) */
     plume(ligne: Ligne | null): void
+    /** on a touché un prénom : il s'écrit dans les réglages, une fois pour toutes */
+    noms(): void
     /** la ligne d'après, demandée au clavier */
     suivante(): void
   },
@@ -102,11 +110,13 @@ export function poserLaFeuille(
     active = null
   }
 
-  function composer(quoi: Brouillon): void {
+  function composer(quoi: Brouillon, noms: Noms): void {
     dessous.inert = false
     const papier = PAPIERS[quoi.t]
     // Les faits se composent même vides : leur place est celle où l'on va écrire.
-    poserLePli({ v: 1, t: quoi.t, n: 0, ti: '', b: '', s: '', ...(papier.quand ? { f: ['', ''] } : {}) })
+    poserLePli({ v: 1, t: quoi.t, n: 0, ti: '', b: '', s: noms.s || 'ton prénom', d: noms.d || 'son prénom', ...(papier.quand ? { f: ['', ''] } : {}) })
+    if (!noms.d) dessous.querySelector('.adresse, .legende')?.setAttribute('data-vide', '')
+    if (!noms.s) dessous.querySelector('.signature, .legende')?.setAttribute('data-vide', '')
     for (const ligne of ORDRE) {
       const consigne = papier[ligne]
       const place = dessous.querySelector<HTMLElement>(PLACES[ligne])
@@ -183,6 +193,10 @@ export function poserLaFeuille(
   // cette échelle, viser un texte de dix pixels n'est pas une chose à demander.
   dessous.addEventListener('click', (e) => {
     if (!lignes.size || e.target instanceof HTMLTextAreaElement) return
+    if ((e.target as Element).closest('.adresse, .signature, .legende')) {
+      dire.noms()
+      return
+    }
     const loin = (p: HTMLElement): number => {
       const b = p.getBoundingClientRect()
       return Math.max(b.top - e.clientY, e.clientY - b.bottom, 0)
@@ -202,7 +216,7 @@ export function poserLaFeuille(
   return {
     feter() {
       petales ??= semer(table)
-      petales.envol(0.6, 40, true)
+      petales.envol(0.6, 20)
     },
     composer,
     montrer: poserLePli,

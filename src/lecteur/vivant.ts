@@ -32,7 +32,7 @@ export function attendre(dessous: HTMLElement, mots = true): void {
   delete dessous.dataset['vit']
   if (CALME.matches) return
   let rang = 0
-  if (mots) for (const e of dessous.querySelectorAll<HTMLElement>('.titre, .griffe, .voix p')) rang = enMots(e, rang)
+  if (mots) for (const e of dessous.querySelectorAll<HTMLElement>('.adresse, .titre, .griffe, .voix p')) rang = enMots(e, rang)
   dessous.dataset['attend'] = ''
 }
 

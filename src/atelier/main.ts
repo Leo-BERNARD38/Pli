@@ -99,7 +99,10 @@ export function tenirLAtelier(feuilleDuType: (type: Type) => Promise<unknown>): 
       relireLesReglages()
       montrer('d4')
     }
-    if (va === 'etabli') montrer('etabli')
+    if (va === 'etabli') {
+      etabli.relire()
+      montrer('etabli')
+    }
   })
 
   etabli.poser()
@@ -110,7 +113,7 @@ export function tenirLAtelier(feuilleDuType: (type: Type) => Promise<unknown>): 
   montrer('d0')
   tenirLeSeuil(ecran('d0'), () => {
     // La première fois, on dit d'abord qui l'on est : après, l'établi ne demande plus rien.
-    if (reglages().s) {
+    if (reglages().s && reglages().d) {
       montrer('etabli')
       return
     }

@@ -25,7 +25,7 @@ export sérieux du journal.
 
 ## Le manifeste et les icônes
 
-Le dessin est **l'enveloppe rose et son cœur de cire** — le premier écran, en petit. Les fichiers
+Le dessin est **l'enveloppe rose et son sceau** — le premier écran, en petit. Les fichiers
 sont dans `public/icones/`, regénérés par [`scripts/icones.mjs`](../scripts/icones.mjs).
 
 | Fichier | Emploi | Poids |

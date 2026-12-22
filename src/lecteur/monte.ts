@@ -41,29 +41,16 @@ function element(nom: string, classe: string, texte?: string): HTMLElement {
   return e
 }
 
-/** Un tracé déjà dans le document — un `<use>`, zéro requête. */
-function trace(lequel: '#fleche-haut' | '#coeur'): SVGSVGElement {
+/** La flèche du document — un `<use>`, zéro requête. */
+function fleche(): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('class', 'fleche carmin')
   svg.setAttribute('aria-hidden', 'true')
   svg.setAttribute('focusable', 'false')
   const use = document.createElementNS('http://www.w3.org/2000/svg', 'use')
-  use.setAttribute('href', lequel)
+  use.setAttribute('href', '#fleche-haut')
   svg.append(use)
   return svg
-}
-
-function fleche(): SVGSVGElement {
-  const svg = trace('#fleche-haut')
-  svg.setAttribute('class', 'fleche carmin')
-  return svg
-}
-
-/** Le cachet d'A1, seul et grand : il fermait le pli, il ferme maintenant l'histoire. */
-function cachet(): HTMLElement {
-  const cire = element('div', 'cachet cachet--seul')
-  cire.setAttribute('aria-hidden', 'true')
-  cire.append(trace('#coeur'))
-  return cire
 }
 
 /** Ce qu'un mot porte : ce qu'elle tape, ce qui est noté, ce qui part dans la conversation. */
@@ -91,8 +78,11 @@ export interface Fermeture {
   dessous: HTMLElement | null
   /** l'étiquette du type, celle de la tête d'A2 (src/lecteur/a1.ts) */
   etiquette: string
-  /** des pétales, quand le cachet se pose */
-  feter: (coeurs: boolean) => void
+  pli: Pli
+  /** l'enveloppe à son nom (src/lecteur/plis.ts) : passée, jamais importée — voir plus haut */
+  lettre: HTMLElement
+  /** des pétales, quand le timbre se pose */
+  feter: (oui: boolean) => void
 }
 
 /** Ce dont la réponse a besoin pour vivre. Le retour de WhatsApp par rechargement ne passe
@@ -106,8 +96,10 @@ export interface Attaches {
   pli: Pli
   /** Noter le mot au journal, **avant** de quitter la page. */
   noter: (mot: string) => void
-  /** des pétales, quand le cachet se pose ; des cœurs si c'est oui */
-  feter: (coeurs: boolean) => void
+  /** l'enveloppe à son nom, comme pour la fermeture */
+  lettre: HTMLElement
+  /** des pétales, quand le timbre se pose ; davantage si c'est oui */
+  feter: (oui: boolean) => void
 }
 
 /**
@@ -194,8 +186,8 @@ function couvrir(quoi: HTMLElement | null): void {
   if (quoi) quoi.inert = true
 }
 
-/** Quand la cire touche le papier, dans `pli.css` : c'est là que les pétales partent. */
-const POSE_DU_CACHET = 520
+/** Quand le timbre touche le papier, dans `vivant.css` : c'est là que les pétales partent. */
+const POSE_DU_TIMBRE = 520
 
 /** L'unique action d'A2 : c'est elle qui fait monter la couche suivante, quel que soit le
  * type (src/lecteur/a2.ts). */
@@ -219,7 +211,7 @@ export function armerLaReponse(a: Attaches): void {
     element(
       'p',
       'voix voix--corps',
-      'Le mot s’écrit tout seul. C’est toi qui l’envoies.',
+      `Le mot s’écrit tout seul. C’est toi qui l’envoies${a.pli.s ? ` à ${a.pli.s.replace(/\.$/, '')}` : ''}.`,
     ),
   )
 
@@ -253,7 +245,7 @@ export function armerLaReponse(a: Attaches): void {
   // A4 · le mot. Elle affiche ce qu'elle a choisi et **n'affirme rien de plus** : rien ne
   // garantit qu'elle a appuyé sur envoyer dans WhatsApp (docs/parcours.md#a4--le-mot).
   const a4 = couche('a4', 'pli__monte pli__monte--mot pli--tendre', false)
-  const corps4 = element('div', 'corps corps--reparti')
+  const corps4 = element('div', 'corps')
   const haut4 = element('div', 'groupe')
   const leMot = element('h1', 'titre titre--geant')
   haut4.append(leMot, element('p', 'voix voix--corps', 'Il se referme derrière toi.'))
@@ -262,7 +254,7 @@ export function armerLaReponse(a: Attaches): void {
   // pourtant depuis le 19/08/2026 — mais il passe par la liste, un tap plus loin : c'est
   // là qu'est la ligne vers l'atelier, et A4 n'a qu'une action
   // (docs/integration.md, docs/parcours.md#le-journal).
-  corps4.append(haut4, cachet(), versLesPlis())
+  corps4.append(a.lettre, haut4, versLesPlis())
   a4.append(tete('ton mot'), corps4)
 
   a.cadre.append(a3, a4)
@@ -274,7 +266,7 @@ export function armerLaReponse(a: Attaches): void {
     // répondre une seconde fois. Le mot est dit, il ne se reprend pas.
     delete a3.dataset.glisse
     monter(a4)
-    window.setTimeout(() => a.feter(mot === 'Oui'), POSE_DU_CACHET)
+    window.setTimeout(() => a.feter(mot === 'Oui'), POSE_DU_TIMBRE)
   }
 
   brancher(a.dessous, () => {
@@ -300,7 +292,7 @@ export function armerLaReponse(a: Attaches): void {
  */
 export function armerLaFermeture(a: Fermeture): void {
   const a5 = couche('a5', 'pli__monte pli--tendre')
-  const corps = element('div', 'corps corps--reparti')
+  const corps = element('div', 'corps')
   const haut = element('div', 'groupe')
   haut.append(
     // 56px, la taille de base du titre — et NON les 78px d'A4. Mesuré : « REFERMÉ » demande
@@ -308,9 +300,9 @@ export function armerLaFermeture(a: Fermeture): void {
     // par la droite. Le mot d'A4 est court par construction — « Oui », « Non » —, celui-ci
     // ne l'est pas (docs/design-system.md#les-mains).
     element('h1', 'titre', 'refermé'),
-    element('p', 'voix voix--corps', 'Il est à toi maintenant.'),
+    element('p', 'voix voix--corps', a.pli.d ? `Il est à toi, ${a.pli.d}.` : 'Il est à toi maintenant.'),
   )
-  corps.append(haut, cachet(), versLesPlis())
+  corps.append(a.lettre, haut, versLesPlis())
   // L'étiquette de la tête est CELLE DU TYPE, comme sur C3 : elle continue A2 au lieu de
   // répéter le titre en petit — la tête écrivait « refermé » à dix centimètres d'un
   // « REFERMÉ » de 56px.
@@ -320,6 +312,6 @@ export function armerLaFermeture(a: Fermeture): void {
   brancher(a.dessous, () => {
     couvrir(a.dessous)
     monter(a5)
-    window.setTimeout(() => a.feter(false), POSE_DU_CACHET)
+    window.setTimeout(() => a.feter(false), POSE_DU_TIMBRE)
   })
 }

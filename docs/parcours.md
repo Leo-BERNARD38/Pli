@@ -58,8 +58,8 @@ qui s'ouvre.
 
 ## A1 · l'attente
 
-Commune aux quatre types ; seule la promesse change. Numéro, promesse en voix,
-« déposé par a. », et l'enveloppe rose qui invite, scellée d'un cœur.
+Commune aux quatre types ; seule la promesse change. **C'est une lettre** : son prénom, la voix, la
+promesse, le mien, et l'enveloppe rose scellée à mon initiale. Le type et le numéro sont dans la tête.
 
 **Le fond est le papier crème, et A1 ne porte aucune image** — c'est ce que la maquette
 montre, et c'est la raison d'être de cet écran : il doit se peindre avant tout le reste. Le
@@ -152,11 +152,11 @@ reste le raccourci discret que le brief demandait ; elle n'est plus le dernier r
 
 Elle monte quand « c'est lu » est touché, du bas, comme A3 et A4 : c'est la même couche.
 
-Sur l'aube, la composition d'A4 et son grand cachet, qui tombe et fait voler des pétales. La tête porte l'étiquette du type, comme C3,
+Sur l'aube, la composition d'A4 : l'enveloppe à son nom, et le timbre qui s'y colle. La tête porte l'étiquette du type, comme C3,
 puis le titre, une voix, et l'action :
 
 > **refermé**
-> *Il est à toi maintenant.*
+> *Il est à toi, b.*
 > « tes plis ↑ »
 
 **Elle ne note rien et ne ferme rien pour de bon.** Le dépliage est déjà au journal depuis le
@@ -192,7 +192,7 @@ L'ordre compte : WhatsApp quitte la page, et A4 doit être là au retour.
 
 ## A4 · le mot
 
-Le mot choisi, en très grand, et le cachet qui se pose dessous. Deux corrections à la maquette :
+Le mot choisi, en très grand, sous l'enveloppe à son nom. Deux corrections à la maquette :
 
 - **La phrase « C'est parti chez a. » est fausse** et doit disparaître : rien ne garantit
   qu'elle a appuyé sur envoyer dans WhatsApp. On affiche son mot, on n'affirme rien.
@@ -292,7 +292,7 @@ Trois temps, dans la même page. Le papier ne quitte jamais l'écran.
 |---|---|---|
 | **écrire** | le vrai pli, à l'échelle | les quatre types, « déposer ↑ » |
 | **la plume** | il s'approche, la ligne en cours reste au-dessus du clavier | la ligne, ce qui reste de place, « suivant → » ; pour le jour, trois propositions |
-| **plié** | il se replie en enveloppe et le cachet se pose | « envoyer → », « copier le lien » |
+| **plié** | il se replie en enveloppe et le sceau se pose | « envoyer → », « copier le lien » |
 
 - **Le pli montré est le sien**, construit par le même code qu'A2 : même titre à la même taille.
 - **Toucher n'importe où prend la plume** sur la ligne la plus proche.
@@ -313,7 +313,8 @@ qui passe. Le choisir ne note aucun dépôt et n'avance pas le compteur ; c'est 
 
 ## D4 · les réglages
 
-Trois lignes : le numéro de réponse (`w`), la signature (`s`), le prochain numéro (`n`). Elles se
+Quatre lignes : son prénom (`d`), le mien (`s`), le numéro de réponse (`w`), le prochain numéro (`n`).
+Toucher un prénom sur le papier y mène. Rien ne se dépose sans les deux prénoms. Elles se
 gardent à mesure. Rien n'entre dans le dépôt : elles vivent dans `pli.v1.reglages`, sur mon
 téléphone.
 

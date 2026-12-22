@@ -8,7 +8,7 @@ import { defineConfig, type Plugin } from 'vite'
 //
 // Fraunces n'est pas là : A1 n'a pas de titre. Elle arrive avec la vague 3.
 const POLICES_DU_PREMIER_ECRAN = [
-  'caveat-600',          // la marque et les étiquettes, « déposé par a. »
+  'caveat-600',          // la marque et les étiquettes, les deux prénoms
   'newsreader-italique', // la voix — « Il n'attendait que toi. »
 ]
 
@@ -31,7 +31,7 @@ const ENTREE = 'lecteur'
  * Le plafond de la vague 1, en octets gzip (docs/chargement.md#le-plafond-de-la-vague-1).
  *
  * L'atelier est entré dans le document le 19/08/2026 et l'avait porté à 23 662 octets ; il
- * en est ressorti le 22/12/2026, chargé à la demande. Mesuré depuis : **15,7 ko**. Le
+ * en est ressorti le 22/12/2026, chargé à la demande. Mesuré depuis : **17 028 octets**. Le
  * plafond est juste au-dessus, et pas plus haut : un plafond qui ne serre jamais ne tient
  * rien.
  *

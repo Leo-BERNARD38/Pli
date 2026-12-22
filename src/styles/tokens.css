@@ -50,7 +50,6 @@
 
   --trait: rgba(74, 38, 52, 0.14);        /* séparateur discret */
   --carmin-pointille: rgba(181, 43, 80, 0.42);
-  --grain: repeating-linear-gradient(0deg, rgba(74, 38, 52, 0.012) 0 1px, transparent 1px 4px);
   --aube: linear-gradient(170deg, var(--peche), #ffe9e4 46%, var(--lilas));
 
   /* — mains ————————————————————————————————————————— */
@@ -89,8 +88,8 @@
      Ils restent déclarés parce que docs/design-system.md#le-gabarit les nomme et que E1, le
      bureau, les retrouvera. */
   --rayon: 36px;             /* coin du pli */
-  --cachet: 78px;            /* le cachet de cire, à cheval sur la pliure */
-  --cire: #d2486c;           /* la cire du cachet, un ton au-dessus du framboise */
+  --cachet: 68px;            /* le sceau, à cheval sur la pliure */
+  --cire: #c43f60;           /* le sceau, un ton au-dessus du framboise */
   --ombre: 0 18px 40px rgba(120, 60, 80, 0.2);
 
   /* — mouvement —————————————————————————————————————— */

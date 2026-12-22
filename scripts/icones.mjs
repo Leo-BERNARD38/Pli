@@ -2,7 +2,7 @@
 //
 //     node scripts/icones.mjs
 //
-// Une seule planche : une enveloppe rose et son cœur de cire, le même dessin que le premier
+// Une seule planche : une enveloppe rose et son sceau, le même dessin que le premier
 // écran (index.html). L'aperçu y ajoute le ciel et les fleurs de scripts/peintures.mjs et la
 // voix du produit. Les balises du <head> qui vont avec sont dans docs/installation.md.
 //
@@ -23,19 +23,20 @@ const enLigne = (chemin, type) =>
 // — les encres de src/styles/tokens.css ————————————————————————————————————
 const CREME = '#fffaf5'
 const CARMIN = '#b52b50'
-const COEUR =
-  'M50 91C16 67 5 49 7 31C9 13 32 6 44 19C47 22 49 26 51 30C53 25 57 20 62 17C76 8 95 18 94 36C93 55 77 71 50 91Z'
+const ROSE = '#f7b7b8'
+const CIRE = '#c43f60'
+const SCEAU =
+  'M51 3C66 2 80 8 89 20C97 31 98 47 95 62C91 78 81 90 66 95C51 99 34 98 21 89C8 80 2 65 3 49C4 34 11 20 23 11C31 5 41 4 51 3Z'
 
-/** L'icône, sur une grille de 64. `part` : ce que le dessin occupe — la variante masquable
- * rentre dans le disque qu'Android découpe. */
+/** L'icône, sur une grille de 64 : le premier écran, en petit et bord à bord. Une lettre
+ * claire, une enveloppe rose, un sceau. `part` : la taille du sceau, seul détail à tenir petit.
+ * Tout ce qui compte est au centre : le masque d'Android peut couper où il veut. */
 const dessin = (part) => `
-  <defs><linearGradient id="a" x2="0.4" y2="1"><stop stop-color="#ffdccb"/><stop offset="1" stop-color="#e2d3ee"/></linearGradient></defs>
-  <rect width="64" height="64" fill="url(#a)"/>
-  <g transform="translate(32 33) scale(${part}) translate(-32 -33)">
-    <rect x="13" y="11" width="38" height="34" rx="3" fill="${CREME}"/>
-    <path fill="#f39fa9" d="M7 25.500C7 23.600 8.800 22.600 10.500 23.500L29.800 34.800C31.200 35.600 32.800 35.600 34.200 34.800L53.500 23.500C55.200 22.600 57 23.600 57 25.500V50.500C57 53 55 55 52.500 55H11.500C9 55 7 53 7 50.500Z"/>
-    <g transform="translate(32 37)"><circle r="11.500" fill="${CARMIN}"/><path transform="scale(.125) translate(-50 -50)" fill="${CREME}" d="${COEUR}"/></g>
-  </g>`
+  <rect width="64" height="64" fill="${CREME}"/>
+  <path fill="#f3a9ad" d="M0 14L29 34.5Q32 36.600 35 34.5L64 14V20L35 40H29L0 20Z" opacity=".45"/>
+  <path fill="${ROSE}" d="M0 16L29 36.5Q32 38.600 35 36.5L64 16V64H0Z"/>
+  <path fill="none" stroke="#e79ba2" stroke-width=".7" d="M0 64L25 40M64 64L39 40"/>
+  <g transform="translate(32 37) scale(${part}) rotate(-5) translate(-50 -50)"><path fill="${CIRE}" d="${SCEAU}"/><circle cx="50" cy="50" r="37" fill="none" stroke="${CREME}" stroke-width="2.6" opacity=".5"/></g>`.replace(/(\.\d)00/g, '$1')
 const svg = (part) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">\n  <title>Pli</title>${dessin(part)}\n</svg>\n`
 
@@ -47,10 +48,14 @@ const apercu = () => `<style>
   .p{position:absolute;left:80px;top:74px;font:600 74px/1 M;color:${CARMIN};transform:rotate(-4deg)}
   .v{position:absolute;left:78px;top:236px;font:italic 104px/1.02 V;letter-spacing:-.02em}
   .d{position:absolute;left:82px;top:486px;font:600 44px/1 M}
-  .e{position:absolute;left:640px;top:96px;width:470px;height:470px;transform:rotate(5deg);filter:drop-shadow(0 26px 30px rgba(120,60,80,.3))}
-  .f{position:absolute;right:-26px;bottom:-22px;height:420px}
+  .e{position:absolute;left:560px;top:150px;width:520px;height:350px;transform:rotate(-4deg);filter:drop-shadow(0 2px 2px rgba(120,60,80,.18)) drop-shadow(0 26px 30px rgba(120,60,80,.26))}
+  .f{position:absolute;right:-30px;bottom:-24px;height:400px}
 </style><p class="p">Pli</p><p class="v">Un pli<br>t’attend.</p><p class="d">pour toi seule</p>
-<svg class="e" viewBox="5 8 54 50">${dessin(1).replace(/<rect width="64".*?\/>/, '')}</svg>
+<svg class="e" viewBox="0 0 520 350"><rect width="520" height="350" rx="9" fill="${ROSE}"/>
+<path d="M4 346L214 172M516 346L306 172" stroke="#e79ba2" stroke-width="1.6"/>
+<path fill="#e79ba2" opacity=".55" d="M2 7L240 210Q260 226 280 210L518 7V12L280 216Q260 231 240 216L2 12Z"/>
+<path fill="#fac6c5" d="M9 0H511Q519 1 517 7L280 208Q260 224 240 208L3 7Q1 1 9 0Z"/>
+<g transform="translate(260 208) scale(.92) rotate(-5) translate(-50 -50)"><path fill="${CIRE}" d="${SCEAU}"/><circle cx="50" cy="50" r="38" fill="none" stroke="${CREME}" stroke-width="1.4" opacity=".5"/></g></svg>
 <img class="f" src="${enLigne('textures/fleurs-droite.webp', 'image/webp')}">`
 
 const MANIFESTE = {
@@ -100,18 +105,18 @@ const ecrire = (nom, quoi) => {
   writeFileSync(join(SORTIE, nom), quoi)
   console.log(`${(Buffer.byteLength(quoi) / 1024).toFixed(1).padStart(7)} ko  ${nom}`)
 }
-async function tirer(taille, part = 1) {
+async function tirer(taille, part = 0.23) {
   await page.setViewportSize({ width: taille, height: taille })
   await page.setContent(`<style>*{margin:0}svg{display:block;width:100vw;height:100vh}</style>${svg(part)}`)
   return page.screenshot()
 }
 
-ecrire('favicon.svg', svg(1.08))
-ecrire('favicon.ico', ico([[16, await tirer(16, 1.16)], [32, await tirer(32, 1.12)], [48, await tirer(48, 1.08)]]))
+ecrire('favicon.svg', svg(0.3))
+ecrire('favicon.ico', ico([[16, await tirer(16, 0.36)], [32, await tirer(32, 0.32)], [48, await tirer(48, 0.3)]]))
 ecrire('apple-touch-icon.png', await tirer(180))
 ecrire('icon-192.png', await tirer(192))
 ecrire('icon-512.png', await tirer(512))
-ecrire('icon-512-masque.png', await tirer(512, 0.72))
+ecrire('icon-512-masque.png', await tirer(512, 0.2))
 ecrire('site.webmanifest', `${JSON.stringify(MANIFESTE, null, 2)}\n`)
 
 await page.setViewportSize({ width: 1200, height: 630 })

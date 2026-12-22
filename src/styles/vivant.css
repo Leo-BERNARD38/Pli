@@ -1,3 +1,5 @@
+@import './lettre.css';
+
 /* ==========================================================================
    CE QUI VIT — tout le mouvement qui n'est pas une feuille qu'on tire.
 
@@ -218,25 +220,25 @@
   pointer-events: none;
 }
 
-/* A4 et A5 : la cire tombe sur le papier une fois la feuille arrivée. */
-.cachet--seul {
+/* A4 et A5 : l'enveloppe est à son nom, et le timbre se colle une fois la feuille arrivée. */
+.pli__monte .timbre {
   opacity: 0;
-  scale: 1.9;
-  rotate: -16deg;
+  scale: 1.5;
+  rotate: -9deg;
 }
 
-.pli__monte[data-posee] .cachet--seul {
+.pli__monte[data-posee] .timbre {
   opacity: 1;
   scale: 1;
-  rotate: -5deg;
+  rotate: 2deg;
   transition:
-    opacity 140ms var(--courbe) 340ms,
-    scale 620ms var(--ressort) 340ms,
-    rotate 620ms var(--ressort) 340ms;
+    opacity 120ms var(--courbe) 380ms,
+    scale 420ms var(--courbe) 380ms,
+    rotate 420ms var(--courbe) 380ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cachet--seul {
+  .pli__monte .timbre {
     opacity: 1;
     scale: 1;
     transition: none !important;

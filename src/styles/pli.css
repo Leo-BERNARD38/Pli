@@ -121,7 +121,6 @@ a:not(.marque, .action):hover {
   container-type: size;
   overflow: clip;
   background: var(--creme);
-  background-image: var(--grain);
   display: flex;
   flex-direction: column;
   touch-action: none;
@@ -168,7 +167,6 @@ a:not(.marque, .action):hover {
   display: flex;
   flex-direction: column;
   background: var(--creme);
-  background-image: var(--grain);
 }
 
 .pli__dessus {
@@ -194,7 +192,6 @@ a:not(.marque, .action):hover {
   display: flex;
   flex-direction: column;
   background: var(--creme);
-  background-image: var(--grain);
   transform: translate3d(0, 100%, 0);
   transition: transform var(--ouvre) var(--courbe);
 }
@@ -345,8 +342,8 @@ a:not(.marque, .action):hover {
 
 /* La phrase d'A1. C'est la première chose qu'elle lit, et la seule : elle prend la place. */
 .voix--ample {
-  font-size: 48px;
-  line-height: 1.04;
+  font-size: 44px;
+  line-height: 1.06;
   letter-spacing: -0.02em;
   max-width: 10ch;
 }
@@ -363,6 +360,35 @@ a:not(.marque, .action):hover {
   font-size: 34px;
   line-height: 1.1;
   transform: rotate(-3deg);
+}
+
+/* LES DEUX PRÉNOMS — le sien commence la lettre, le mien la signe. */
+.adresse {
+  font-family: var(--main);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.pli__dessus > .corps > .adresse {
+  font-size: 46px;
+  margin-bottom: -6px;
+}
+
+.pli__dessus > .corps > .adresse[data-long] {
+  font-size: 33px;
+}
+
+.signature {
+  align-self: flex-end;
+  max-width: 100%;
+  min-height: 1.1em;   /* vide avant le décodage, elle tient déjà sa place */
+}
+
+/* Sur A1, la droite est au bouquet. */
+.pli__dessus > .corps > .signature {
+  align-self: flex-start;
 }
 
 .etiquette {                 /* toute étiquette d'interface : annotée à la main */
@@ -401,7 +427,11 @@ a:not(.marque, .action):hover {
   right: 0;
   bottom: 0;
   height: var(--pliure);
-  background: linear-gradient(180deg, var(--rose), #f3a3ab);
+  /* Les deux plis du papier, du coin au rabat : à peine. */
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.7px), rgba(120, 60, 80, 0.13) 50%, transparent calc(50% + 0.7px)) 0 0 / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.7px), rgba(120, 60, 80, 0.13) 50%, transparent calc(50% + 0.7px)) 100% 0 / 50% 100% no-repeat,
+    var(--rose);
   color: var(--encre);
 }
 
@@ -413,7 +443,8 @@ a:not(.marque, .action):hover {
   height: 54px;
   overflow: visible;
   pointer-events: none;
-  filter: drop-shadow(0 -5px 7px rgba(120, 60, 80, 0.16));
+  filter: drop-shadow(0 -2px 5px rgba(120, 60, 80, 0.16));
+  clip-path: inset(-20px 0 0);   /* sinon l'ombre retombe sur le volet, et y laisse une couture */
 }
 
 /* Le bord de la feuille qu'on tire porte son ombre sur la page qu'elle découvre. Il fait
@@ -436,32 +467,27 @@ a:not(.marque, .action):hover {
   opacity: 0;
 }
 
-/* LE CACHET — un cœur pressé dans la cire. Une seule lumière, d'en haut à gauche. Le contour
-   n'est pas tout à fait rond : de la cire coulée ne l'est jamais. */
+/* LE SCEAU — plat, à l'initiale de qui écrit. Ni reflet ni relief : une seule teinte, un
+   contour qui n'est pas tout à fait rond, un filet. */
 .cachet {
   width: var(--cachet);
   height: var(--cachet);
-  border-radius: 51% 49% 47% 53% / 48% 52% 49% 51%;
-  background:
-    radial-gradient(circle at 32% 24%, rgba(255, 250, 245, 0.5), rgba(255, 250, 245, 0) 36%),
-    radial-gradient(circle, var(--cire) 56%, rgba(74, 38, 52, 0.16) 59%, rgba(74, 38, 52, 0) 64%),
-    var(--cire);
-  box-shadow:
-    inset 0 2px 2px rgba(255, 250, 245, 0.45),
-    inset 0 -4px 7px rgba(74, 38, 52, 0.24),
-    0 2px 3px rgba(120, 60, 80, 0.3),
-    0 12px 20px -5px rgba(120, 60, 80, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--creme);
+  fill: var(--cire);
+  filter: drop-shadow(0 1px 1.5px rgba(120, 60, 80, 0.35));
+  rotate: -5deg;
 }
 
-.cachet svg {
-  width: 46%;
-  height: 46%;
-  fill: currentColor;
-  filter: drop-shadow(0 -1px 0.5px rgba(74, 38, 52, 0.45));
+.cachet circle {
+  fill: none;
+  stroke: var(--creme);
+  stroke-width: 1.4;
+  opacity: 0.45;
+}
+
+.cachet text {
+  fill: var(--creme);
+  font: italic 300 48px var(--plume);
+  text-anchor: middle;
 }
 
 /* Sur A1 il tient la pliure fermée. */
@@ -472,11 +498,6 @@ a:not(.marque, .action):hover {
   z-index: 3;
 }
 
-/* Sur A4 et A5 il est seul au milieu : c'est la fin, et c'est lui qui la dit. */
-.cachet--seul {
-  --cachet: 148px;
-  align-self: center;
-}
 
 .action {                    /* « répondre », « déplier », « déposer » */
   border-top: 2px dashed var(--carmin-pointille);
@@ -504,7 +525,7 @@ button.action {
 }
 
 .action .fleche {
-  font-size: 22px;
+  font-size: 26px;
   line-height: 1;
 }
 
@@ -555,7 +576,7 @@ button.action {
 }
 
 .deplier .fleche {
-  font-size: 26px;
+  font-size: 32px;
 }
 
 /* ==========================================================================
@@ -583,6 +604,30 @@ button.action {
    plafond, ne recouvre jamais la marque (docs/integration.md). */
 .corps {
   overflow: hidden;
+}
+
+/* Un écran court : la lettre rapetisse d'un cran, et garde de l'air sous la marque. */
+@container (height < 700px) {
+  .pli__dessus > .corps {
+    gap: 12px;
+  }
+
+  .pli__dessus > .corps > .adresse:not([data-long]) {
+    font-size: 36px;
+  }
+
+  .pli__dessus .voix--ample {
+    font-size: 35px;
+  }
+
+  .pli__dessus .voix--corps {
+    font-size: 18px;
+  }
+
+  .pli__dessus > .corps > .signature {
+    font-size: 29px;
+    margin-top: -4px;
+  }
 }
 
 /* Le volet occupe les 34 % du bas : quand il est là, le corps s'arrête au-dessus de
@@ -740,13 +785,18 @@ button.action {
 
 /* ==========================================================================
    LES DEUX FLÈCHES — l'unique exception au « pas de SVG », nommée et fermée
-   (docs/ressources.md#les-deux-flèches). Les tracés sont écrits par
-   scripts/fleches.py et vivent inline dans le document.
+   (docs/ressources.md#les-deux-flèches). Un trait, de la main de
+   Caveat ; ils vivent inline dans le document.
    ========================================================================== */
 .fleche {
   width: 1em;
   height: 1em;
-  fill: currentColor;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ==========================================================================

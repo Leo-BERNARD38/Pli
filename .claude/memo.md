@@ -19,7 +19,7 @@ dans le même commit.
 ## Le lexique — fermé et normatif (design-system.md#ton-et-vocabulaire)
 
 **On dit** — déplier · déposer · répondre · refermer · un pli · le volet · la pliure ·
-l'atelier · nº 014 · « pour toi seule » · « déposé par a. » · « Un pli t'attend. », **dans
+l'atelier · nº 014 · « pour toi seule » · « Un pli t'attend. », **dans
 l'aperçu du lien et là seulement**.
 
 **Le lexique fixe quel mot, pas à quelle fréquence.** La marque écrit « Pli » sur chaque
@@ -84,8 +84,9 @@ Caveat et Newsreader. `font-display: block`, jamais `swap`.
 
 Des aquarelles en couches, écrites par `scripts/peintures.mjs`. inv : le pré et deux bouquets · pen :
 le ciel et deux nuages · sou : la photo scotchée · poe : la branche. `data-attend` tient replié,
-`data-vit` anime, `data-tire` arrête. Pétales : 7 au repos, une bouffée à l'ouverture, des cœurs au
-« oui » et à l'envoi. `--ressort` pour ce qui pousse, `--courbe` pour les feuilles.
+`data-vit` anime, `data-tire` arrête. Pétales : 4 au repos, 20 à l'ouverture et à
+l'envoi, 30 au « oui », jamais de cœur. **Deux prénoms** : `d` commence la lettre, `s` la signe, le
+sceau porte l'initiale de `s`. Refermé, un pli est une enveloppe à son nom, timbrée. `--ressort` pour ce qui pousse, `--courbe` pour les feuilles.
 
 **Les quatre types ont une action en bas d'A2** : « répondre ↑ » pour l'invitation, « c'est lu ↑ »
 pour les autres, qui fait monter A5. Sur A1 le titre est commun, la promesse suit le type, et
@@ -143,7 +144,7 @@ de la transition, le fil principal ne fait **rien d'autre** que déplacer **deux
 ## Le chargement (chargement.md, hebergement.md)
 
 - **A1 en 3 requêtes** : le document et deux polices préchargées (45,9 ko). **Aucune image.**
-- Vague 1 **≤ 17 408 octets gzip**, le build échoue au-delà. Mesuré le 22/12/2026 : **17 150**.
+- Vague 1 **≤ 17 408 octets gzip**, le build échoue au-delà. Mesuré le 22/12/2026 : **17 028**.
 
 - Un `#p=` lance son `fetch` **en toute première instruction**.
 - Budgets comptés **en gzip** (Pages ne sert pas de brotli) et **cache vide**

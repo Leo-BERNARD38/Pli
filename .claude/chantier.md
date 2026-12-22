@@ -788,6 +788,7 @@ au-dessus du clavier.
 - [ ] **dans WhatsApp** : le partage natif, et le nouvel aperçu dans une vraie conversation
 - [x] la feuille se tire aussi depuis le mot « déplier », et A2 depuis « répondre » : le geste
       ignorait tout doigt posé sur un bouton
+- [x] les deux prénoms, le sceau plat, l'enveloppe timbrée, les flèches, les icônes
 - [ ] après une ouverture au clavier, le focus retombe sur la page — antérieur, pas corrigé
 
 ## Ce qui reste ouvert

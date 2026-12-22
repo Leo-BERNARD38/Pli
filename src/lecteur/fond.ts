@@ -12,7 +12,6 @@
 import type { Pli, Type } from '../lib/codec.ts'
 import { construire, imagesDe } from './a2.ts'
 import { attendre } from './vivant.ts'
-import '../styles/vivant.css'
 
 // Un pli n'a qu'un type : une seule de ces quatre feuilles est jamais demandée. Elles sont
 // écrites en clair, une par une — un `import()` calculé n'est pas analysable au build.
@@ -22,6 +21,9 @@ export const FEUILLES: Record<Type, () => Promise<unknown>> = {
   poe: () => import('../styles/poe.css'),
   sou: () => import('../styles/sou.css'),
 }
+
+/** Tout ce qui éclôt et se balance. Rien de l'enveloppe n'en dépend : elle ne l'attend pas. */
+const VIVANT = (): Promise<unknown> => import('../styles/vivant.css')
 
 /** Le drapeau du rechargement de secours (docs/donnees.md — les clés portent leur version). */
 const DRAPEAU = 'pli.v1.recharge'
@@ -98,10 +100,10 @@ export async function preparer(
   // 1 · les images du type, d'abord, et décodées.
   const peintes = await peintures(pli.t)
 
-  // 2 · la composition du type. C'est le seul fichier empreinté du parcours, donc le seul
-  // qui puisse manquer sur un document périmé.
+  // 2 · la composition du type. Ces deux feuilles sont empreintées : elles peuvent
+  // manquer sur un document périmé.
   try {
-    await FEUILLES[pli.t]()
+    await Promise.all([FEUILLES[pli.t](), VIVANT()])
   } catch {
     rechargerUneFois()
     return

@@ -18,6 +18,11 @@
   gap: 14px;
 }
 
+/* Un pixel plus court que son cadre : réduite dans l'atelier, son bord se voyait. */
+[data-type='inv'] .image--haute > img {
+  height: calc(100% - 3px);
+}
+
 /* La tête se pose DANS le ciel. */
 [data-type='inv'] .image--haute .tete {
   position: absolute;
@@ -48,18 +53,27 @@
   font-size: 58px;
 }
 
+[data-type='inv'] .adresse {
+  font-size: 32px;
+  margin-bottom: -8px;
+}
+
+[data-type='inv'] .signature {
+  font-size: 30px;
+  margin-top: -12px;
+}
+
 [data-type='inv'] .voix {
   font-size: 24px;
   line-height: 1.28;
   max-width: 22ch;
 }
 
-/* Quand et où : un petit billet, écrit à la main, posé un peu de travers. */
+/* Quand et où : un petit billet, écrit à la main. */
 [data-type='inv'] .faits {
   padding: 10px 18px 12px;
-  border-radius: 14px 18px 15px 20px;
+  border-radius: 4px;
   background: var(--sable);
-  transform: rotate(-1deg);
 }
 
 [data-type='inv'] .faits li {

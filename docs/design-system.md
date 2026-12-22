@@ -31,7 +31,7 @@ Elles servent de critères de revue. Un écran qui en casse une est à refaire, 
 | `--rose` | `#F7B7B8` | le papier de l'enveloppe |
 | `--peche` · `--lilas` | `#FFDCCB` · `#E2D3EE` | les deux bouts de `--aube` |
 | `--aube` | dégradé pêche → rose → lilas | le second papier |
-| `--cire` | `#D2486C` | la cire du cachet |
+| `--cire` | `#C43F60` | le sceau |
 
 **Contrastes calculés** — prune : 12,5:1 sur crème, 9,1 sur lilas, 6,6 sur le bas de
 l'enveloppe. Framboise : 5,9 sur crème, 5,3 sur sable, 4,8 sur pêche, 4,3 sur le lilas pur (le
@@ -79,12 +79,18 @@ dans le code. A1 n'appelle que **deux familles** ; Fraunces arrive avec la vague
 `font-display: block`, jamais `swap` : voir la première phrase sauter d'une police à l'autre
 ruine l'instant que tout le produit prépare.
 
-## L'enveloppe et le cachet
+## L'enveloppe, le sceau, le timbre
 
 Le volet d'A1 est une **enveloppe rose dont la lettre dépasse** : un rabat en V (un tracé dans
-`index.html`), et un **cœur pressé dans la cire** à sa pointe. Le même cœur se pose en grand sur
-A4 et A5, et il est l'icône du produit. Le numéro n'est plus dans le cachet : il est écrit sur la
-lettre, « nº 014 — pour toi seule ».
+`index.html`) et, à sa pointe, un **sceau plat à l'initiale de qui écrit**. Une teinte, un contour
+pas tout à fait rond, un filet. Ni reflet, ni relief, ni cœur : c'est ce qui faisait kitsch.
+
+Refermé, le pli se voit **côté adresse** : son prénom, le mien, et la vignette du type en guise de
+timbre. A4, A5 et C3 partagent ce dessin (`lettre.css`, `lettre()` dans `plis.ts`) ; C4 et le hors
+ligne montrent la même enveloppe de dos, sans rien d'écrit.
+
+**Les deux prénoms.** `.adresse` commence la lettre, `.signature` la termine, `.legende` les écrit
+ensemble sous la photo. Passé 11 signes, ils rapetissent (`data-long`) ; ils ne se coupent jamais.
 
 ## Le gabarit
 
@@ -93,7 +99,7 @@ lettre, « nº 014 — pour toi seule ».
                  rendu remplit l'écran (.claude/decisions.md, 19/08/2026)
 --marge:  26px   seul retrait horizontal existant dans un pli
 --pliure: 34%    hauteur du volet fermé, en bas
---cachet         le cœur de cire, à la pointe du rabat, centré
+--cachet: 68px   le sceau, à la pointe du rabat, centré
 --rayon:  36px   coin du pli   — ne s'applique plus : un cadre plein n'a pas de coin
 --ombre:  0 18px 40px rgba(20,16,14,.18)   — ni d'ombre, il n'y a plus de plateau
 ```
@@ -230,8 +236,8 @@ devient : **rien ne bouge avant le premier texte ni sous le doigt ; après, le p
 | elle tire | **rien d'autre que la feuille** ; le bouquet s'arrête | `[data-tire]` |
 | le pli s'ouvre | les fleurs poussent, la photo se développe, les mots arrivent un à un, une bouffée de pétales | `vivant.ts`, `vivant.css` |
 | elle lit | balancement lent, jamais synchronisé | `[data-vit]` |
-| elle répond | le cachet tombe ; des cœurs, si c'est oui | `monte.ts` |
-| j'envoie | des cœurs, sur l'établi | `feuille.ts` |
+| elle répond, elle referme | le timbre se colle, quelques pétales ; davantage si c'est oui | `monte.ts` |
+| j'envoie | quelques pétales, sur l'établi | `feuille.ts` |
 
 `data-attend` tient tout replié jusqu'à l'ouverture ; une relecture ne rejoue rien. `transform`
 et `opacity` seuls. Sous `prefers-reduced-motion`, tout est déjà posé et aucun pétale n'est semé.
@@ -257,7 +263,7 @@ Le lexique est **normatif et fermé**. Un seul ajout depuis le design : **atelie
 où je dépose — le mot « studio » est retiré partout.
 
 **On dit** — déplier · déposer · répondre · refermer · un pli · le volet · la pliure ·
-l'atelier · nº 014 · « pour toi seule » · « déposé par a. » · « Un pli t'attend. », **dans
+l'atelier · nº 014 · « pour toi seule » · « Un pli t'attend. », **dans
 l'aperçu du lien et là seulement**.
 
 **Le lexique fixe QUEL mot, pas À QUELLE FRÉQUENCE.** La nuance a coûté cher : le produit a
@@ -278,4 +284,4 @@ parle en son nom à elle et non dans la voix de l'interface. C'est le seul endro
 ailleurs la règle tient.
 
 **Pas d'icônes** — trois tracés inline, nommés et fermés : les deux flèches
-([ressources.md](ressources.md#les-deux-flèches)), et le cœur du cachet.
+([ressources.md](ressources.md#les-deux-flèches)), et le sceau.

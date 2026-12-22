@@ -14,13 +14,13 @@
   box-shadow:
     0 1px 2px rgba(120, 60, 80, 0.2),
     0 18px 30px -12px rgba(120, 60, 80, 0.36);
-  transform: rotate(-2.4deg);
+  transform: rotate(-1.6deg);
 }
 
 /* Le tirage : la marge blanche autour, plus large en bas, comme un instantané. */
 [data-type='sou'] .image--photo .tirage {
   position: absolute;
-  inset: 11px 11px 30px;
+  inset: 11px 11px 44px;
   overflow: hidden;
   background: linear-gradient(#f9cfc9, #b7aed0);
 }
@@ -39,19 +39,33 @@
   opacity: 0;
 }
 
-/* Le ruban adhésif. */
+/* Un bout d'adhésif, uni et presque transparent. */
 [data-type='sou'] .image--photo::before {
   content: '';
   position: absolute;
   z-index: 1;
-  top: -13px;
-  left: calc(50% - 48px);
-  width: 96px;
-  height: 27px;
-  background:
-    repeating-linear-gradient(115deg, rgba(255, 250, 245, 0.5) 0 6px, transparent 6px 13px),
-    rgba(247, 183, 184, 0.86);
-  transform: rotate(1.6deg);
+  top: -11px;
+  left: calc(50% - 36px);
+  width: 72px;
+  height: 22px;
+  background: rgba(247, 206, 200, 0.72);
+  transform: rotate(1.2deg);
+}
+
+/* Dans la marge du tirage, comme au dos d'une vraie photo. */
+.legende {
+  position: absolute;
+  inset: auto 14px 8px;
+  text-align: center;
+  font-family: var(--main);
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.legende[data-long] {
+  font-size: 17px;
 }
 
 [data-type='sou'] .corps {

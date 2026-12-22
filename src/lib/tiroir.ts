@@ -34,8 +34,10 @@ const PREFIXE = 'pli.seuil.'
 export interface Reglages {
   /** le numéro de réponse — il voyage dans le lien d'une invitation */
   w: string
-  /** la signature, « a. » */
+  /** mon prénom, qui signe */
   s: string
+  /** son prénom, à qui l'on écrit */
+  d: string
 }
 
 /** Ce qui est sur le papier et n'est pas encore parti. Il n'y en a qu'un, sans nom. */
@@ -112,17 +114,18 @@ export function noterLeSeuil(): void {
   ranger(SEUIL, true)
 }
 
-/** Ce que le tiroir garde. Un tiroir neuf rend deux lignes vides, jamais `null`. */
+/** Ce que le tiroir garde. Un tiroir neuf rend trois lignes vides, jamais `null`. */
 export function reglages(): Reglages {
   const relu = lire(REGLAGES)
-  if (typeof relu !== 'object' || relu === null) return { w: '', s: '' }
+  if (typeof relu !== 'object' || relu === null) return { w: '', s: '', d: '' }
   const r = relu as Partial<Reglages>
-  return { w: typeof r.w === 'string' ? r.w : '', s: typeof r.s === 'string' ? r.s : '' }
+  const dit = (quoi: unknown): string => (typeof quoi === 'string' ? quoi : '')
+  return { w: dit(r.w), s: dit(r.s), d: dit(r.d) }
 }
 
 /** Ce qui est écrit est gardé — il n'y a rien à valider (docs/parcours.md#d4--les-réglages). */
 export function noterLesReglages(quoi: Reglages): void {
-  ranger(REGLAGES, { w: quoi.w, s: quoi.s })
+  ranger(REGLAGES, { w: quoi.w, s: quoi.s, d: quoi.d })
 }
 
 /**
