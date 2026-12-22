@@ -47,6 +47,8 @@
   --rose: #f7b7b8;         /* le papier de l'enveloppe */
   --peche: #ffdccb;
   --lilas: #e2d3ee;
+  --rabat: #fbd0cd;        /* l’enveloppe, au dos : le rabat, puis le dedans */
+  --dedans: #ee9fa4;
 
   --trait: rgba(74, 38, 52, 0.14);        /* séparateur discret */
   --carmin-pointille: rgba(181, 43, 80, 0.42);
@@ -97,6 +99,7 @@
                              /* ce qui pousse et se pose, après le geste : jamais une feuille */
   --courbe: cubic-bezier(0.32, 0.72, 0, 1);  /* la courbe des feuilles et de l'interface */
   --ouvre: 460ms;                            /* le pli s'ouvre */
+  --deplie: 700ms;                           /* la lettre quitte l'enveloppe */
   --referme: 340ms;                          /* le pli retombe */
   --seuil: 0.32;                             /* course à franchir pour que le pli s'ouvre */
   --elan: 0.55;                              /* px/ms : le coup sec suffit */

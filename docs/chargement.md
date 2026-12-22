@@ -116,7 +116,7 @@ Le déclenchement : après le premier rendu — `requestIdleCallback` s'il exist
 `setTimeout(…, 0)` posé sur l'événement `load`. **Jamais avant que A1 soit peint**, jamais
 d'un bloc : une ressource à la fois, la texture en premier.
 
-**Un pli n'a qu'un type** : elle ne télécharge que ses images à lui, de 74 à 223 ko ([ressources.md](ressources.md#ce-quune-grande-image-coûte)).
+**Un pli n'a qu'un type** : elle ne télécharge que ses images à lui, de 73 à 250 ko ([ressources.md](ressources.md#ce-quune-grande-image-coûte)).
 
 Une requête ne vient pas de nous : **le navigateur va chercher l'icône de l'onglet** tout
 seul. Elle est déclarée en SVG (1 ko) et l'`.ico` ne sert que de repli — c'est la seule
@@ -148,7 +148,7 @@ Un réseau coupé ne mène pas à C4 : il a son propre écran, avec « réessaye
 |---|---|---|---|
 | document d'A1 (HTML + CSS + JS, gzip) | **≤ 17 408 o** | **17 028 o** | 22/12/2026, en local |
 | les deux polices d'A1 | **≤ 90 ko** | **45,9 ko** | 22/12/2026, en local |
-| les images d'un type | **≤ 250 ko** | inv 223 · pen 174 · sou 69 · poe 74 ko ; plus 85 ko de bouquet, commun avec l'invitation | 22/12/2026, en local |
+| les images d'un type | **≤ 250 ko** | inv 250 · pen 180 · sou 94 · poe 73 ko ; plus 81 ko de bouquet, commun avec l'invitation | 22/12/2026, en local |
 | requêtes bloquantes avant le premier rendu | **1** | **1** — le document | 22/12/2026, en local |
 | requêtes avant le texte d'A1 lisible | **3** | **3** — le document et deux polices | 22/12/2026, en local |
 | texte d'A1 peint, 4G, cache vide | **< 1 s** | — | à mesurer sur les deux téléphones |

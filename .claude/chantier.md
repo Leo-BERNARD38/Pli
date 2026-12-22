@@ -789,6 +789,8 @@ au-dessus du clavier.
 - [x] la feuille se tire aussi depuis le mot « déplier », et A2 depuis « répondre » : le geste
       ignorait tout doigt posé sur un bouton
 - [x] les deux prénoms, le sceau plat, l'enveloppe timbrée, les flèches, les icônes
+- [x] le mouvement de A à Z : le sceau rompu, le soleil qui se lève, la signature en dernier, le
+      pli qui se referme et se range, l'attente du poème
 - [ ] après une ouverture au clavier, le focus retombe sur la page — antérieur, pas corrigé
 
 ## Ce qui reste ouvert

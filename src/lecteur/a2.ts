@@ -14,9 +14,18 @@ import type { Pli, Type } from '../lib/codec.ts'
 // regarder (docs/design-system.md#les-images).
 import branche from '../textures/branche.webp'
 import pre from '../textures/pre.webp'
+import collines from '../textures/collines.webp'
+import couple from '../textures/couple.webp'
+import ecume from '../textures/ecume.webp'
+import etoiles from '../textures/etoiles.webp'
+import halo from '../textures/halo.webp'
+import haloMer from '../textures/halo-mer.webp'
+import soleil from '../textures/soleil.webp'
 import ciel from '../textures/ciel.webp'
 import fleursDroite from '../textures/fleurs-droite.webp'
+import fleursDroiteFond from '../textures/fleurs-droite-fond.webp'
 import fleursGauche from '../textures/fleurs-gauche.webp'
+import fleursGaucheFond from '../textures/fleurs-gauche-fond.webp'
 import mer from '../textures/mer.webp'
 import nuageLoin from '../textures/nuage-loin.webp'
 import nuagePres from '../textures/nuage-pres.webp'
@@ -37,6 +46,8 @@ interface Composition {
     fond?: string
     /** Le cadrage se règle une fois, jamais animé (docs/design-system.md#les-images). */
     cadrage?: string
+    /** Des plans de la même toile que le fond : même taille, même cadrage, et ils bougent. */
+    plans?: readonly (readonly [nom: string, adresse: string])[]
     vivants: readonly (readonly [nom: string, adresse: string])[]
   }
   /** L'unique action du pli, en bas. Les quatre types en ont une. */
@@ -53,7 +64,14 @@ const COMPOSITIONS: Record<Type, Composition> = {
       forme: 'haute',
       fond: pre,
       cadrage: '62% 64%',
+      plans: [
+        ['halo', halo],
+        ['soleil', soleil],
+        ['collines', collines],
+      ],
       vivants: [
+        ['gauche fond', fleursGaucheFond],
+        ['droite fond', fleursDroiteFond],
         ['gauche', fleursGauche],
         ['droite', fleursDroite],
       ],
@@ -66,6 +84,7 @@ const COMPOSITIONS: Record<Type, Composition> = {
       forme: 'pleine',
       fond: ciel,
       cadrage: '60% 0%',
+      plans: [['etoiles', etoiles]],
       vivants: [
         ['loin', nuageLoin],
         ['pres', nuagePres],
@@ -75,7 +94,15 @@ const COMPOSITIONS: Record<Type, Composition> = {
     action: 'c’est lu',
   },
   sou: {
-    tableau: { forme: 'photo', fond: mer, cadrage: '50% 72%', vivants: [['reflets', reflets]] },
+    tableau: { forme: 'photo', fond: mer, cadrage: '50% 72%',
+      plans: [
+        ['halo', haloMer],
+        ['reflets', reflets],
+        ['ecume', ecume],
+        ['couple', couple],
+      ],
+      vivants: [],
+    },
     action: 'c’est lu',
   },
   // Son corps défile s'il le faut (src/styles/poe.css). Son action arrive donc AU BOUT du
@@ -90,8 +117,8 @@ const COMPOSITIONS: Record<Type, Composition> = {
 
 /** Tout ce qu'un type a de peint, pour que la vague 3 le décode avant A2. */
 export function imagesDe(type: Type): string[] {
-  const { fond, vivants } = COMPOSITIONS[type].tableau
-  return [...(fond ? [fond] : []), ...vivants.map(([, adresse]) => adresse)]
+  const { fond, plans = [], vivants } = COMPOSITIONS[type].tableau
+  return [...(fond ? [fond] : []), ...[...plans, ...vivants].map(([, adresse]) => adresse)]
 }
 
 /** Au-delà, une phrase descend d'un cran : elle remplirait la page (src/styles/pen.css). */
@@ -195,8 +222,16 @@ function tableauDe({ tableau: t }: Composition): HTMLElement {
     if (t.cadrage) fond.style.objectPosition = t.cadrage
     cadre.append(fond)
   }
+  for (const [nom, adresse] of t.plans ?? []) {
+    const plan = element('div', `plan plan--${nom}`)
+    const toile = peindre(adresse)
+    if (t.cadrage) toile.style.objectPosition = t.cadrage
+    plan.append(toile)
+    cadre.append(plan)
+  }
   for (const [nom, adresse] of t.vivants) {
-    const vivant = element('div', `vivant vivant--${nom}`)
+    // « gauche fond » : la touffe de gauche, son plan arrière.
+    const vivant = element('div', `vivant vivant--${nom.replace(' ', ' vivant--')}`)
     vivant.append(peindre(adresse))
     cadre.append(vivant)
   }

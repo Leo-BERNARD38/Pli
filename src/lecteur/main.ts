@@ -25,9 +25,7 @@ import {
 import { lire, suivre, type Route } from '../lib/routeur.ts'
 import { ecrire, ETIQUETTES } from './a1.ts'
 import { FEUILLES, preparer, rechargerUneFois } from './fond.ts'
-import { fleurir } from './bouquet.ts'
 import type { Petales } from './petales.ts'
-import { vivre } from './vivant.ts'
 import { armer, type Geste } from './geste.ts'
 import { adresser, lettre, perdre, chemin, journal, rappel, rappeler, refermer } from './plis.ts'
 
@@ -98,7 +96,8 @@ window.addEventListener('hashchange', () => {
 })
 
 function poser(ecran: HTMLElement): void {
-  if (chargement || CALME.matches) return
+  // Une traversée fait déjà son propre passage : un fondu de plus se verrait double.
+  if (chargement || CALME.matches || document.documentElement.dataset['traverse']) return
   ecran.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: POSE,
     easing: 'cubic-bezier(.32,.72,0,1)',
@@ -348,8 +347,12 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
   if (mienne !== generation) return mienne
   entreeDuPli = { h, c: payload }
 
-  await preparer(dessous, pli, ETIQUETTES[pli.t], true)
+  const scene = await preparer(dessous, pli, ETIQUETTES[pli.t], true)
   if (mienne !== generation) return mienne
+  if (!scene) {
+    montrer(horsLigne)
+    return mienne
+  }
 
   // La marque d'A2 mène au journal, comme sur tous les écrans du lecteur. Elle a longtemps
   // été le SEUL chemin des trois types sans réponse ; depuis qu'ils ont « c'est lu » et
@@ -376,7 +379,7 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
 
   // Quelques pétales passent devant l'enveloppe. Ils n'arrivent qu'ici : le texte est lu, A2
   // est peinte, il ne reste rien à disputer au réseau ni au fil principal.
-  fleurir(a1)
+  scene.fleurir(a1)
   void lesPetales().then((p) => {
     if (mienne === generation && a1 && !a1.hidden && !a1.inert) p?.flaner(4)
   })
@@ -385,6 +388,7 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
     cadre,
     dessus: a1,
     dessous,
+    volet: a1.querySelector('.volet') as HTMLElement,
     invite: a1.querySelector('.invite'),
     bouton: a1.querySelector('.deplier'),
     // Le geste s'arme une seule fois pour tous les plis de la session : ces deux fonctions
@@ -392,7 +396,7 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
     auSeuil: () => {
       aRanger = entreeDuPli
       // L'enveloppe cède : ce qui attendait dedans éclôt, et des pétales s'en échappent.
-      vivre(dessous)
+      scene.vivre(dessous)
       petales?.laisser()
       petales?.envol(0.7, 20)
     },
@@ -402,6 +406,8 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
       rangerAuJournal()
       rendreLeDefilement()
       poserLesCouches?.()
+      // Là où il y a des fleurs, il en tombe encore un de temps en temps.
+      if (dessous.matches('[data-type="inv"], [data-type="poe"]')) petales?.flaner(2)
     },
   })
 
@@ -439,9 +445,13 @@ async function relireLePli(pli: Pli, mot: string | null): Promise<void> {
   const mienne = generation
   // La même vague 3 que le dépliage, et le même A2 au bout : un pli relu est le pli, pas
   // un résumé. Il n'y a simplement plus de feuille à tirer par-dessus.
-  await preparer(dessous, pli, ETIQUETTES[pli.t], false)
+  const scene = await preparer(dessous, pli, ETIQUETTES[pli.t], false)
   if (mienne !== generation) return
-  vivre(dessous)
+  if (!scene) {
+    montrer(horsLigne)
+    return
+  }
+  scene.vivre(dessous)
   rappeler(dessous, mot)
   montrer(null)
   // La couche du dessous vit d'habitude sous une feuille qu'on tire : le geste la pose 9 %
@@ -525,7 +535,7 @@ function montrerLAtelier(vu: boolean): void {
  * Le sens vit sur la racine le temps de la transition : c'est ce qui fait que le retour
  * défait l'aller au lieu de rejouer le même geste.
  */
-function traverser(sens: 'aller' | 'retour', changer: () => Promise<unknown> | void): void {
+function traverser(sens: 'aller' | 'retour' | 'ranger', changer: () => Promise<unknown> | void): void {
   const demarrer = document.startViewTransition
   if (CALME.matches || typeof demarrer !== 'function') {
     void changer()
@@ -678,6 +688,13 @@ suivre((route) => {
       montrerLAtelier(false)
       return afficherLeLecteur(route)
     })
+    return
+  }
+
+  // LE PLI SE RANGE — d'A4 ou d'A5 au journal, le timbre de l'enveloppe devient la vignette de
+  // sa ligne : elle voit où il va (src/styles/vivant.css).
+  if (route.ecran === 'journal' && cadre?.querySelector('.pli__monte[data-posee] .timbre')) {
+    traverser('ranger', () => afficherLeLecteur(route))
     return
   }
 

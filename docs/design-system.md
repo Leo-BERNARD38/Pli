@@ -130,7 +130,8 @@ au-delà, c'est un autre type de pli.
 
 | Réglage | Valeur | Rôle |
 |---|---|---|
-| ouverture | `460 ms` | le pli part vers le haut |
+| ouverture | `700 ms` au doigt, `980 ms` au bouton | la lettre monte, l'enveloppe descend. Au bouton, personne ne l'a lancée : elle s'arrache d'abord |
+| couche qui monte | `460 ms` | A3, A4, A5, la traversée |
 | retour | `340 ms` | plus court : l'échec doit être rapide |
 | seuil | `32 %` de la hauteur | course franchie = validé |
 | élan | `0,55 px/ms` | le coup sec valide même à 10 % de course |
@@ -144,17 +145,22 @@ pointermove   → p = p0 + (y0 - y) / hauteur
                 p > 1 → 1 + (p-1)*0.1   (caoutchouc haut)
                 dessus.transform  = translate3d(0, -p*h, 0)
                 dessous.transform = translate3d(0, (1-p)*0.09*h, 0)
+                volet.transform   = translate3d(0, p*h + p·|p|*sa hauteur, 0)
                 mesurer v = dy/dt entre deux frames
 pointerup     → valide = v > 0.55 ? false : (v < -0.55 || p > 0.32)
-                appliquer la transition (460 / 340 ms) et poser p à 1 ou 0
+                appliquer la transition (700 / 340 ms) et poser p à 1 ou 0
 ```
 
 **Pendant le geste, aucune transition n'est active** : la feuille est exactement sous le
 doigt. La courbe ne s'applique qu'au relâchement. C'est ce qui autorise l'hésitation —
 s'arrêter, revenir, repartir.
 
-Deux couches, un `translate3d` chacune. Pas de flou, pas d'ombre animée, rien à repeindre.
-`touch-action: none` sur le cadre, `will-change: transform` sur les deux couches.
+**Le doigt tient la lettre, pas l'enveloppe.** L'enveloppe descend au carré de la course :
+immobile au départ, elle ne contredit jamais le doigt. Le sceau tient en deux moitiés, une par
+papier : il se rompt parce qu'ils s'écartent, sans une ligne de code pour le dire.
+
+Trois couches, un `translate3d` chacune. Pas de flou, pas d'ombre animée, rien à repeindre.
+`touch-action: none` sur le cadre, `will-change: transform` sur les trois couches.
 
 ### Le sens dit ce que le doigt fait — 19/08/2026
 
@@ -230,20 +236,34 @@ premier — on ne dit donc jamais « une ligne coupée » pour parler du réseau
 La règle était « on n'anime pas pour animer », et elle a fait un produit juste et immobile. Elle
 devient : **rien ne bouge avant le premier texte ni sous le doigt ; après, le pli est vivant.**
 
+**Et le mouvement raconte.** Une seule histoire, dans l'ordre : une lettre arrive, elle rompt le
+sceau, la page s'éveille, je lui parle et je signe, elle répond, la lettre rentre dans son
+enveloppe, l'enveloppe se range.
+
 | Temps | Ce qui se passe | Où |
 |---|---|---|
-| elle attend | quelques pétales passent, le bouquet sort de l'enveloppe, l'invite respire | `petales.ts`, `bouquet.ts` |
-| elle tire | **rien d'autre que la feuille** ; le bouquet s'arrête | `[data-tire]` |
-| le pli s'ouvre | les fleurs poussent, la photo se développe, les mots arrivent un à un, une bouffée de pétales | `vivant.ts`, `vivant.css` |
-| elle lit | balancement lent, jamais synchronisé | `[data-vit]` |
-| elle répond, elle referme | le timbre se colle, quelques pétales ; davantage si c'est oui | `monte.ts` |
-| j'envoie | quelques pétales, sur l'établi | `feuille.ts` |
+| le poème voyage | l'enveloppe flotte, la route défile dessous | C5, `pli.css` |
+| elle attend | le bouquet sort de l'enveloppe et prend le vent, quelques pétales passent | `bouquet.ts` |
+| elle tire | les deux papiers s'écartent, le sceau se rompt ; **rien d'autre** | `geste.ts` |
+| la page s'éveille | le soleil se lève derrière les collines, les fleurs poussent, la photo se développe | `vivant.css` |
+| je parle | le prénom s'écrit, les mots arrivent au rythme du type, **la signature en dernier** | `vivant.ts` |
+| elle lit | rafales de vent, lumière qui respire, vague, étoiles, nuages ; jamais synchronisés | `[data-vit]` |
+| elle répond | son billet se détache, les deux autres se retirent | `scelle.css` |
+| elle referme | la feuille rentre, le rabat descend, le sceau se pose, l'enveloppe se retourne, le timbre se colle | `monte.ts`, `scelle.css` |
+| elle range | le timbre rejoint sa ligne au journal | `[data-traverse='ranger']` |
+| je plie | l'inverse exact de son geste, puis le sceau | `atelier.css` |
+
+**Chaque type a sa voix** : l'invitation rebondit un peu, la pensée se pose mot à mot, le poème
+vers à vers, le souvenir attend que la photo vienne. Au dix-huitième morceau, le reste arrive
+d'un bloc : on lit, on n'attend pas.
+
+**La fermeture se joue quand elle regarde.** Taper « oui » l'emmène dans WhatsApp : si la page
+passe derrière avant la fin, la scène se rouvre et se rejoue à son retour.
 
 `data-attend` tient tout replié jusqu'à l'ouverture ; une relecture ne rejoue rien. `transform`
 et `opacity` seuls. Sous `prefers-reduced-motion`, tout est déjà posé et aucun pétale n'est semé.
 
-Ce qui ne s'anime toujours pas : l'arrivée d'un écran qu'on n'a pas demandé — A1, C4, C5, hors
-ligne. Un chargement n'a pas à être accompagné, il a à être court.
+Ce qui ne s'anime toujours pas : l'arrivée du premier texte.
 
 ## Accessibilité
 

@@ -95,7 +95,8 @@
           <p class="griffe signature" data-signature></p>
         </div>
 
-        <!-- Le sceau, à l'initiale de qui écrit. Plat : de l'encre sur du papier. -->
+        <!-- Le sceau, à l'initiale de qui écrit. Plat : de l'encre sur du papier. En deux
+             moitiés : celle-ci part avec la lettre, l'autre reste collée à l'enveloppe. -->
         <svg class="cachet" viewBox="0 0 100 100" aria-hidden="true">
           <path d="M51 3C66 2 80 8 89 20C97 31 98 47 95 62C91 78 81 90 66 95C51 99 34 98 21 89C8 80 2 65 3 49C4 34 11 20 23 11C31 5 41 4 51 3Z" />
           <circle cx="50" cy="50" r="38" />
@@ -109,6 +110,11 @@
           <!-- Le rabat de l'enveloppe, d'où la lettre dépasse. -->
           <svg class="enveloppe" viewBox="0 0 360 54" preserveAspectRatio="none" aria-hidden="true">
             <path fill="#f7b7b8" d="M0 0C6 0 10 2 16 5L163 48C174 52 186 52 197 48L344 5C350 2 354 0 360 0V56H0Z" />
+          </svg>
+          <svg class="cachet cachet--bas" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M51 3C66 2 80 8 89 20C97 31 98 47 95 62C91 78 81 90 66 95C51 99 34 98 21 89C8 80 2 65 3 49C4 34 11 20 23 11C31 5 41 4 51 3Z" />
+            <circle cx="50" cy="50" r="38" />
+            <text x="49" y="66" data-sceau></text>
           </svg>
           <div class="invite">
             <button class="deplier" type="button">
@@ -127,10 +133,14 @@
            La composition vient de la maquette (design/canevas/) : la marque, un pointillé
            carmin, un mot. Elle centre verticalement, ce qu'aucun autre écran du produit ne
            fait — c'est un écran sans contenu, il n'a rien à aligner en bas (l'écart est
-           noté dans docs/integration.md). -->
-      <section class="pli__dessus c5" id="c5" hidden>
-        <p class="marque respire">Pli</p>
-        <div class="pointille respire"></div>
+           noté dans docs/integration.md). Depuis le 22/12/2026 l'enveloppe voyage, et c'est la
+           route qui défile sous elle : une attente qui avance. -->
+      <section class="pli__dessus pli--aube c5" id="c5" hidden>
+        <svg class="vole" viewBox="0 0 68 46" aria-hidden="true">
+          <path d="M1 1H67V45H1Z" />
+          <path d="M1 2L31 27Q34 29 37 27L67 2" />
+        </svg>
+        <div class="route"><div class="pointille"></div></div>
         <p class="etiquette etiquette--fine">il arrive</p>
       </section>
 

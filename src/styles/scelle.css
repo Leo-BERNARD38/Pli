@@ -1,0 +1,241 @@
+/* LE PLI SE REFERME — A3, A4 et A5. L'ouverture à l'envers : la feuille rentre, le rabat
+   descend, le sceau se pose, l'enveloppe se retourne sur son nom, le timbre se colle.
+
+   L'état POSÉ est celui par défaut : sans mouvement, il n'y a rien à défaire. `data-attend`
+   tient la scène ouverte, `data-scelle` la joue (src/lecteur/monte.ts). `transform` et
+   `opacity` seuls (docs/fluidite.md#ce-qui-vit). */
+.scelle {
+  position: relative;
+  flex: 0 1 auto;
+  width: min(272px, 88%);
+  aspect-ratio: 272 / 178;
+  /* L'air du haut est la place de la feuille et du rabat levé. */
+  margin: auto;
+  rotate: -2deg;
+  transform-style: preserve-3d;
+}
+
+/* Le rabat levé passe sous la tête, entre la marque et l'étiquette. */
+.pli__monte .corps:has(> .scelle) {
+  overflow: visible;
+}
+
+@container (max-height: 700px) {
+  .scelle {
+    width: min(216px, 80%);
+  }
+}
+
+.scelle .lettre,
+.scelle__dos {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  margin: 0;
+  rotate: none;
+  backface-visibility: hidden;
+}
+
+.scelle__dos {
+  transform: rotateY(180deg);
+  border-radius: 5px;
+  background: var(--dedans);
+  box-shadow: 0 20px 34px -16px rgba(120, 60, 80, 0.42);
+}
+
+.poche {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.7px), rgba(120, 60, 80, 0.16) 50%, transparent calc(50% + 0.7px)) 0 100% / 50% 62% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.7px), rgba(120, 60, 80, 0.16) 50%, transparent calc(50% + 0.7px)) 100% 100% / 50% 62% no-repeat,
+    var(--rose);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+
+.rabat {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 60%;
+}
+
+.rabat--leve {
+  bottom: calc(100% - 1px);
+  background: var(--dedans);
+  clip-path: polygon(0 100%, 47% 4%, 50% 0, 53% 4%, 100% 100%);
+  transform-origin: 50% 100%;
+  transform: perspective(700px) rotateX(90deg);
+}
+
+.rabat--clos {
+  top: 0;
+  background: var(--rabat);
+  clip-path: polygon(0 0, 47% 96%, 50% 100%, 53% 96%, 100% 0);
+  transform-origin: 50% 0;
+}
+
+.scelle .cachet {
+  position: absolute;
+  left: calc(50% - 25px);
+  top: calc(60% - 30px);
+  width: 50px;
+  height: 50px;
+}
+
+.feuillet {
+  position: absolute;
+  inset: 5% 5% 6%;
+  padding: 14px 18px;
+  border-radius: 2px;
+  background: var(--creme);
+  box-shadow: 0 1px 5px rgba(120, 60, 80, 0.22);
+}
+
+.feuillet .titre,
+.feuillet .voix {
+  max-width: none;
+  font-size: 23px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feuillet .griffe {
+  font-size: 20px;
+  text-align: end;
+}
+
+/* — avant ——————————————————————————————————————————————————— */
+.scelle[data-attend] {
+  transform: perspective(1100px) rotateY(180deg);
+}
+
+.scelle[data-attend] .feuillet {
+  transform: translate3d(0, -66%, 0);
+}
+
+.scelle[data-attend] .rabat--leve {
+  transform: none;
+}
+
+.scelle[data-attend] :is(.rabat--clos, .cachet, .timbre) {
+  opacity: 0;
+}
+
+/* — et la scène ————————————————————————————————————————————— */
+.scelle[data-scelle] {
+  animation:
+    se-retourne 760ms cubic-bezier(0.6, 0, 0.2, 1) 1560ms both,
+    flotte-pose 4.2s ease-in-out 3000ms infinite alternate;
+}
+
+.scelle[data-scelle] .feuillet {
+  animation: rentre 620ms cubic-bezier(0.55, 0, 0.15, 1) 260ms both;
+}
+
+.scelle[data-scelle] .rabat--leve {
+  animation: rabat-tombe 190ms cubic-bezier(0.5, 0, 0.9, 0.6) 800ms both;
+}
+
+.scelle[data-scelle] .rabat--clos {
+  animation: rabat-ferme 260ms cubic-bezier(0.1, 0.5, 0.2, 1) 990ms both;
+}
+
+.scelle[data-scelle] .cachet {
+  animation: se-colle 240ms var(--courbe) 1200ms both;
+}
+
+.scelle[data-scelle] .timbre {
+  animation: se-colle 300ms var(--courbe) 2220ms both;
+}
+
+@keyframes se-retourne {
+  from {
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateY(180deg);
+  }
+  50% {
+    transform: perspective(1100px) translate3d(0, -14px, 60px) rotateY(90deg);
+  }
+  to {
+    transform: perspective(1100px) translate3d(0, 0, 0) rotateY(0deg);
+  }
+}
+
+@keyframes flotte-pose {
+  to {
+    translate: 0 -5px;
+    rotate: -1deg;
+  }
+}
+
+@keyframes rentre {
+  from {
+    transform: translate3d(0, -66%, 0);
+  }
+}
+
+@keyframes rabat-tombe {
+  from {
+    transform: perspective(700px) rotateX(0deg);
+  }
+  to {
+    transform: perspective(700px) rotateX(90deg);
+  }
+}
+
+@keyframes rabat-ferme {
+  from {
+    transform: perspective(700px) rotateX(-90deg);
+  }
+  to {
+    transform: perspective(700px) rotateX(0deg);
+  }
+}
+
+@keyframes se-colle {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+/* — A3 : les trois billets suivent la page avec un temps de retard ————————————— */
+@media (prefers-reduced-motion: no-preference) {
+  .pli__monte .oui a {
+    translate: 0 46px;
+    transition:
+      translate 780ms var(--ressort),
+      scale 260ms var(--courbe),
+      opacity 160ms var(--courbe);
+  }
+
+  .pli__monte .oui a:nth-child(2) {
+    translate: 0 84px;
+    transition-delay: 45ms, 0ms, 0ms;
+  }
+
+  .pli__monte .oui a:nth-child(3) {
+    translate: 0 126px;
+    transition-delay: 90ms, 0ms, 0ms;
+  }
+
+  .pli__monte[data-posee] .oui a {
+    translate: none;
+  }
+
+  .oui:has([data-choisi]) a:not([data-choisi]) {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  .oui a[data-choisi] {
+    opacity: 1;
+    scale: 1.03;
+  }
+}

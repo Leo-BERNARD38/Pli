@@ -5,13 +5,13 @@
 //
 // Trois règles, et elles se voient dans le code :
 //   · jamais avant que A1 soit peint ;
-//   · jamais d'un bloc — une ressource à la fois, la texture en premier ;
+//   · la scène d’abord (elle dit quelles images il faut), puis les images, puis la police ;
 //   · tout est fini AVANT le premier pointerdown. Le geste déplace ce qui est prêt, il ne
 //     fabrique rien (docs/fluidite.md#la-file-dattente-principale).
 
 import type { Pli, Type } from '../lib/codec.ts'
-import { construire, imagesDe } from './a2.ts'
-import { attendre } from './vivant.ts'
+
+export type Scene = typeof import('./scene.ts')
 
 // Un pli n'a qu'un type : une seule de ces quatre feuilles est jamais demandée. Elles sont
 // écrites en clair, une par une — un `import()` calculé n'est pas analysable au build.
@@ -22,8 +22,8 @@ export const FEUILLES: Record<Type, () => Promise<unknown>> = {
   sou: () => import('../styles/sou.css'),
 }
 
-/** Tout ce qui éclôt et se balance. Rien de l'enveloppe n'en dépend : elle ne l'attend pas. */
-const VIVANT = (): Promise<unknown> => import('../styles/vivant.css')
+/** Ce qui compose et anime A2. Rien de l'enveloppe n'en dépend : elle ne l'attend pas. */
+const SCENE = (): Promise<Scene> => import('./scene.ts')
 
 /** Le drapeau du rechargement de secours (docs/donnees.md — les clés portent leur version). */
 const DRAPEAU = 'pli.v1.recharge'
@@ -74,9 +74,9 @@ function auRepos(): Promise<void> {
  * On les garde sous la main jusqu'à ce qu'A2 soit construite, sinon le navigateur est libre
  * de jeter ce qu'il vient de décoder. Une image qui n'arrive pas laisse son aplat.
  */
-function peintures(type: Type): Promise<unknown> {
+function peintures(adresses: string[]): Promise<unknown> {
   return Promise.allSettled(
-    imagesDe(type).map((adresse) => {
+    adresses.map((adresse) => {
       const image = new Image()
       image.src = adresse
       return image.decode().then(() => image)
@@ -86,7 +86,8 @@ function peintures(type: Type): Promise<unknown> {
 
 /**
  * Prépare A2 dans la couche du dessous. Rend la main quand elle est **construite et
- * peinte** — c'est à ce moment, et pas avant, que le geste peut s'armer.
+ * peinte** — c'est à ce moment, et pas avant, que le geste peut s'armer. `null` : la scène n'a
+ * pas pu arriver, et il n'y a rien à déplier.
  */
 export async function preparer(
   dessous: HTMLElement,
@@ -94,20 +95,21 @@ export async function preparer(
   etiquette: string,
   /** Le pli est encore fermé : ce qui doit éclore attend, replié. */
   ferme: boolean,
-): Promise<void> {
+): Promise<Scene | null> {
   await auRepos()
 
-  // 1 · les images du type, d'abord, et décodées.
-  const peintes = await peintures(pli.t)
-
-  // 2 · la composition du type. Ces deux feuilles sont empreintées : elles peuvent
-  // manquer sur un document périmé.
+  // 1 · la scène et la feuille du type. Elles sont empreintées : elles peuvent manquer sur un
+  // document périmé.
+  let scene: Scene
   try {
-    await Promise.all([FEUILLES[pli.t](), VIVANT()])
+    ;[scene] = await Promise.all([SCENE(), FEUILLES[pli.t]()])
   } catch {
     rechargerUneFois()
-    return
+    return null
   }
+
+  // 2 · les images du type, décodées.
+  const peintes = await peintures(scene.imagesDe(pli.t))
 
   // 3 · Fraunces, pour que le titre d'A2 ne saute pas au moment où il s'affiche. Elle n'est
   // pas préchargée : la liste de la vague 2 est fermée, et A1 n'a pas de titre.
@@ -118,12 +120,13 @@ export async function preparer(
   }
 
   // 4 · le DOM d'A2, construit d'un coup, avec ses images déjà décodées.
-  construire(dessous, pli, etiquette)
-  if (ferme) attendre(dessous)
+  scene.construire(dessous, pli, etiquette)
+  if (ferme) scene.attendre(dessous)
   void peintes
 
   // 5 · et peint : deux images, le temps que la disposition et la peinture soient faites.
   await new Promise<void>((suite) =>
     requestAnimationFrame(() => requestAnimationFrame(() => suite())),
   )
+  return scene
 }

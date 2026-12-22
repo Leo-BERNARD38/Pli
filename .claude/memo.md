@@ -72,7 +72,7 @@ Un titre, une voix, jusqu'à trois faits, une action. Au-delà, c'est un autre t
 | `--encre` | `#4A2634`, une prune — **aucun noir nulle part** |
 | `--carmin` | `#B52B50`, framboise |
 | `--rose` · `--peche` · `--lilas` | `#F7B7B8` · `#FFDCCB` · `#E2D3EE` |
-| `--cire` | `#D2486C` |
+| `--cire` | `#C43F60` |
 
 ## La typographie (design-system.md)
 
@@ -96,7 +96,7 @@ pour les autres, qui fait monter A5. Sur A1 le titre est commun, la promesse sui
 
 | Réglage | Valeur |
 |---|---|
-| ouverture | `460 ms` |
+| ouverture | `700 ms` au doigt, `980 ms` au bouton ; une couche qui monte, `460 ms` |
 | retour | `340 ms` |
 | seuil | `32 %` de la hauteur |
 | élan | `0,55 px/ms` — mesuré entre deux **images**, pas deux événements |
@@ -139,17 +139,17 @@ transitionend → retirer will-change, PUIS écrire le journal
 ```
 
 Budget : **≤ 4 ms de fil principal par image** (120 Hz = 8,3 ms). Du `pointerdown` à la fin
-de la transition, le fil principal ne fait **rien d'autre** que déplacer **deux couches**.
+de la transition, le fil principal ne fait **rien d'autre** que déplacer **trois couches** : la lettre, l'enveloppe, la page.
 
 ## Le chargement (chargement.md, hebergement.md)
 
 - **A1 en 3 requêtes** : le document et deux polices préchargées (45,9 ko). **Aucune image.**
-- Vague 1 **≤ 17 408 octets gzip**, le build échoue au-delà. Mesuré le 22/12/2026 : **17 028**.
+- Vague 1 **≤ 17 408 octets gzip**, le build échoue au-delà. Mesuré le 22/12/2026 : **16 164**.
 
 - Un `#p=` lance son `fetch` **en toute première instruction**.
 - Budgets comptés **en gzip** (Pages ne sert pas de brotli) et **cache vide**
   (`max-age=600` : chaque visite est presque froide).
-- Un pli ne charge que les images de son type : 69 à 223 ko.
+- Un pli ne charge que les images de son type : 73 à 250 ko.
 
 ## Le journal et la réponse (donnees.md, parcours.md)
 

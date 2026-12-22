@@ -166,10 +166,20 @@
   cursor: text;
 }
 
-/* La feuille se replie d'en haut : l'inverse exact du dépliage. */
+/* L'inverse exact du dépliage : la lettre redescend, l'enveloppe remonte à sa rencontre. Elle
+   est portée par la lettre, donc elle en annule la course (src/lecteur/geste.ts). */
 .feuille .pli__dessus {
   transform: translate3d(0, -101%, 0);
-  transition: transform var(--ouvre) var(--courbe);
+  transition: transform var(--deplie) var(--courbe);
+}
+
+.feuille .volet {
+  transform: translate3d(0, calc(101cqh + 100% + 90px), 0);
+  transition: transform var(--deplie) var(--courbe);
+}
+
+.feuille[data-pliee] .volet {
+  transform: none;
 }
 
 .feuille[data-pliee] .pli__dessus {
@@ -195,8 +205,8 @@
   opacity: 1;
   scale: 1;
   transition:
-    opacity 120ms var(--courbe) 380ms,
-    scale 260ms var(--courbe) 380ms;
+    opacity 120ms var(--courbe) 520ms,
+    scale 260ms var(--courbe) 520ms;
 }
 
 /* — écrire à même le papier ————————————————————————————————
@@ -649,6 +659,7 @@
 @media (prefers-reduced-motion: reduce) {
   .feuille,
   .feuille .pli__dessus,
+  .feuille .volet,
   .papier .vignette,
   .feuille[data-pliee] .cachet {
     transition-duration: 1ms;

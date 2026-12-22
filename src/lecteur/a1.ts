@@ -69,5 +69,7 @@ export function ecrire(pli: Pli, ou: ParentNode | null = ecran): void {
   // Un long prénom tient sur sa ligne : il s'écrit plus petit, il ne se coupe pas.
   ou?.querySelector('[data-pour]')?.toggleAttribute('data-long', (pli.d ?? '').length > 11)
   poser(ou, '[data-signature]', pli.s)
-  poser(ou, '[data-sceau]', ([...pli.s][0] ?? '').toUpperCase())
+  // Le sceau tient en deux moitiés, une par papier : c'est en tirant qu'elle le rompt.
+  for (const moitie of ou?.querySelectorAll('[data-sceau]') ?? [])
+    moitie.textContent = ([...pli.s][0] ?? '').toUpperCase()
 }

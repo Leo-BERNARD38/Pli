@@ -25,11 +25,6 @@
   background: linear-gradient(#f9cfc9, #b7aed0);
 }
 
-/* Les reflets du soleil sur l'eau. */
-[data-type='sou'] .vivant--reflets {
-  inset: 0;
-}
-
 /* Le blanc du papier photo, qui s'en va à mesure que l'image vient. */
 [data-type='sou'] .tirage::after {
   content: '';

@@ -221,9 +221,7 @@ a:not(.marque, .action):hover {
    contenu, il n'a rien à aligner en bas (design/canevas/, écart noté dans
    docs/integration.md).
 
-   La respiration porte sur `opacity`, jamais sur autre chose — c'est ce que la fiche
-   autorise à bouger, et `scripts/verifie.mjs` refuse le reste. Elle est infinie, donc elle
-   promeut une couche : ici c'est sans conséquence, rien d'autre ne bouge sur cet écran et
+   Le voyage ne porte que sur `transform`. Il est infini, donc il promeut des couches : ici c'est sans conséquence, rien d'autre ne bouge sur cet écran et
    il disparaît dès que le fichier arrive (docs/fluidite.md#les-couches-et-ce-quelles-coûtent). */
 .c5 {
   justify-content: center;
@@ -231,34 +229,57 @@ a:not(.marque, .action):hover {
   gap: 26px;
 }
 
+.vole {
+  width: 104px;
+  overflow: visible;
+  fill: var(--rose);
+  stroke: var(--dedans);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  animation: vole 2.8s ease-in-out infinite;
+}
+
+.route {
+  width: 190px;
+  overflow: clip;
+  mask: linear-gradient(90deg, transparent, black 30% 70%, transparent);
+}
+
 .pointille {
-  width: 120px;
+  width: 120%;
   height: 2px;
   background: repeating-linear-gradient(
     90deg,
     var(--carmin-pointille) 0 7px,
     transparent 7px 14px
   );
+  animation: route 0.7s linear infinite;
 }
 
-@keyframes respire {
+@keyframes vole {
   0%,
   100% {
-    opacity: 1;
+    transform: translateY(3px) rotate(-5deg);
   }
-  50% {
-    opacity: 0.45;
+  35% {
+    transform: translateY(-9px) rotate(3deg);
+  }
+  70% {
+    transform: translateY(-2px) rotate(6deg);
   }
 }
 
-.respire {
-  animation: respire 2.4s ease-in-out infinite;
+@keyframes route {
+  to {
+    transform: translateX(-14px);
+  }
 }
 
-/* Sous `prefers-reduced-motion`, l'attente ne respire plus — elle se pose, et le mot suffit
-   à dire qu'il se passe quelque chose. */
+/* Sous `prefers-reduced-motion`, elle se pose, et le mot suffit à dire qu'il se passe quelque
+   chose. */
 @media (prefers-reduced-motion: reduce) {
-  .respire {
+  .vole,
+  .pointille {
     animation: none;
   }
 }
@@ -447,6 +468,13 @@ a:not(.marque, .action):hover {
   clip-path: inset(-20px 0 0);   /* sinon l'ombre retombe sur le volet, et y laisse une couture */
 }
 
+/* LA LETTRE SORT DE L'ENVELOPPE — son papier s'arrête juste sous la pliure, donc A2 paraît
+   dans l'écart dès les premiers pixels (src/lecteur/geste.ts). */
+.pli__dessus:has(> .volet) {
+  background: linear-gradient(var(--creme), var(--creme)) 0 0 / 100% calc(100% - var(--pliure) + 8px)
+    no-repeat;
+}
+
 /* Le bord de la feuille qu'on tire porte son ombre sur la page qu'elle découvre. Il fait
    partie de la couche : il bouge avec elle, sans rien coûter de plus au geste. */
 #a1::after {
@@ -456,9 +484,10 @@ a:not(.marque, .action):hover {
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
+  top: calc(100% - var(--pliure) + 8px);
+  z-index: -1;
   height: 40px;
-  background: linear-gradient(180deg, rgba(74, 38, 52, 0.34), rgba(74, 38, 52, 0));
+  background: linear-gradient(180deg, rgba(74, 38, 52, 0.2), rgba(74, 38, 52, 0));
   pointer-events: none;
 }
 
@@ -496,8 +525,15 @@ a:not(.marque, .action):hover {
   left: calc(50% - var(--cachet) / 2);
   bottom: calc(var(--pliure) - var(--cachet) / 2 + 4px);
   z-index: 3;
+  clip-path: polygon(-10% -10%, 110% -10%, 110% 45%, 84% 52%, 71% 43%, 57% 56%, 43% 46%, 30% 58%, 17% 48%, -10% 56%);
 }
 
+.cachet--bas {
+  position: absolute;
+  left: calc(50% - var(--cachet) / 2);
+  top: calc(var(--cachet) / -2 - 4px);
+  clip-path: polygon(-10% 110%, 110% 110%, 110% 43%, 84% 50%, 71% 41%, 57% 54%, 43% 44%, 30% 56%, 17% 46%, -10% 54%);
+}
 
 .action {                    /* « répondre », « déplier », « déposer » */
   border-top: 2px dashed var(--carmin-pointille);

@@ -717,3 +717,14 @@ n'était visible dans un diff, aucun relecteur ne les avait vues, et `npm run ve
 - **22/12/2026 — les flèches didones sont remplacées** par un trait à la main, et `fleches.py`,
   Bodoni et Space Mono quittent le dépôt.
 - **22/12/2026 — `vivant.css` passe en vague 3.** Rien d'A1 n'en dépend.
+
+### Le mouvement raconte — 22/12/2026
+
+- **La lettre sort de l'enveloppe.** Tout l'écran glissait d'un bloc : rien ne s'ouvrait. Les deux
+  papiers s'écartent, le sceau se rompt entre eux. « Deux couches » devient trois, mesuré à 60 i/s.
+- **La fermeture est l'ouverture à l'envers**, et elle attend qu'elle regarde.
+- **Les scènes sont peintes en plans** : soleil, collines, deux plans par touffe, vague. D'un seul
+  bloc, un bouquet penchait comme un carton et le soleil ne pouvait pas se lever.
+- **`a2.ts`, `vivant.ts` et `bouquet.ts` quittent le document** pour `scene.ts`, en vague 3 : le
+  plafond tient sans être relevé. Si la scène n'arrive pas, c'est « pas de réseau » qui le dit.
+- **C5 bouge**, contre « un chargement n'a pas à être accompagné » : demandé par l'auteur.

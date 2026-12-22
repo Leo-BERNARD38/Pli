@@ -152,7 +152,7 @@ reste le raccourci discret que le brief demandait ; elle n'est plus le dernier r
 
 Elle monte quand « c'est lu » est touché, du bas, comme A3 et A4 : c'est la même couche.
 
-Sur l'aube, la composition d'A4 : l'enveloppe à son nom, et le timbre qui s'y colle. La tête porte l'étiquette du type, comme C3,
+Sur l'aube, la composition d'A4 : le pli qui se referme et se retourne sur son nom. La tête porte l'étiquette du type, comme C3,
 puis le titre, une voix, et l'action :
 
 > **refermé**
@@ -192,7 +192,8 @@ L'ordre compte : WhatsApp quitte la page, et A4 doit être là au retour.
 
 ## A4 · le mot
 
-Le mot choisi, en très grand, sous l'enveloppe à son nom. Deux corrections à la maquette :
+Le mot choisi, en très grand, sous le pli qui se referme : la feuille rentre, le sceau se pose,
+l'enveloppe se retourne sur son nom et le timbre se colle. Deux corrections à la maquette :
 
 - **La phrase « C'est parti chez a. » est fausse** et doit disparaître : rien ne garantit
   qu'elle a appuyé sur envoyer dans WhatsApp. On affiche son mot, on n'affirme rien.
@@ -231,7 +232,7 @@ la marque est, et elle est juste au-dessus, avec « tes plis » en face d'elle
 | **C3** | lien déjà déplié — mène au journal | aube |
 | **C4** | payload illisible, ou fichier de poème **introuvable** | crème |
 | **hors ligne** | le réseau a lâché — **poème uniquement** | crème |
-| **C5** | attente du fichier — **poème uniquement** | crème |
+| **C5** | attente du fichier — **poème uniquement** | aube, une enveloppe qui voyage |
 
 **Hors ligne n'est pas introuvable.** C4 confondait les deux, et ce sont deux choses
 opposées : un fichier absent est définitif, un réseau coupé passe. Le second porte donc son

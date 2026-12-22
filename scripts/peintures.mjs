@@ -238,11 +238,12 @@ function atelierDePeinture() {
     }
   }
 
-  /** Une touffe : des tiges qui partent toutes du même pied, pour pouvoir se balancer. */
-  function touffe(l, h, pied, plants) {
+  /** Une touffe : des tiges qui partent toutes du même pied, pour pouvoir se balancer. Elle se
+      peint en deux plans, le fond et le devant : d'un seul bloc, elle penchait comme un carton. */
+  function touffe(l, h, pied, herbes, plants) {
     const x = toile(l, h)
     const bas = h + 20
-    for (let i = 0; i < 26; i += 1) {
+    for (let i = 0; i < herbes; i += 1) {
       const a = [pied + gauss() * l * 0.16, bas]
       const H = entre(h * 0.18, h * 0.5)
       const c = [a[0] + gauss() * l * 0.12, bas - H]
@@ -287,6 +288,17 @@ function atelierDePeinture() {
     return s
   }
 
+  /** `creux` : la lumière commence au bord du soleil quand il est peint dessous. */
+  function lueur(l, h, cx, cy, r, creux = 0) {
+    const x = toile(l, h)
+    const g = x.createRadialGradient(cx, cy, creux ? 0 : r * 0.2, cx, cy, r)
+    if (creux) g.addColorStop(creux, '#fff3d600')
+    ;[[creux ? creux + 0.02 : 0, '#fff3d6ee'], [0.45, '#fff0d088'], [1, '#fff0d000']].forEach(([o, c]) => g.addColorStop(o, c))
+    x.fillStyle = g
+    x.fillRect(0, 0, l, h)
+    return x
+  }
+
   return {
     /* L'INVITATION — un pré, le soir, le soleil qui traîne. */
     pre() {
@@ -294,17 +306,28 @@ function atelierDePeinture() {
       const l = 1080, h = 1180
       const x = toile(l, h)
       ciel(x, l, h, [[0, '#f7c3bb'], [0.3, '#fbd3c0'], [0.55, '#fee3c9'], [0.8, '#fff1e2'], [1, '#fff7f0']], ['#f6b2b4', '#fde0c4', '#f9c4b0', '#e9c0d6', '#fff0dc'])
-      x.save()
-      x.filter = 'blur(40px)'
-      x.globalAlpha = 0.75
-      x.fillStyle = '#fff3d6'
-      x.beginPath(); x.arc(700, 560, 210, 0, 7); x.fill()
-      x.restore()
-      lavis(x, rond(700, 560, 112, 112, 44), '#fb9f83', { n: 26, alpha: 0.05, force: 0.05, bord: 0.12 })
-      lavis(x, colline(l, h, 700, 38, 5, 0.4), '#e6b6c8', { n: 20, alpha: 0.045, force: 0.05 })
-      lavis(x, colline(l, h, 770, 44, 6, 2.2), '#dcb1bf', { n: 20, alpha: 0.045, force: 0.05 })
-      lavis(x, colline(l, h, 850, 34, 5, 4), '#cfc3a2', { n: 22, alpha: 0.05, force: 0.05 })
-      lavis(x, colline(l, h, 930, 26, 7, 1), '#b9c29a', { n: 24, alpha: 0.05, force: 0.05 })
+      grain(x, 0.06)
+      return x
+    },
+    /* Le soleil et sa lumière, à part : il se lève derrière les collines. */
+    soleil() {
+      graine = 12
+      const x = toile(1080, 1180)
+      lavis(x, rond(700, 560, 112, 112, 44), '#fb9f83', { n: 26, alpha: 0.09, force: 0.05, bord: 0.12 })
+      grain(x, 0.06)
+      return x
+    },
+    /* Une lumière n'a pas de détail : quatre fois plus petite, elle ne se voit pas moins. */
+    halo: () => lueur(270, 295, 175, 140, 86),
+    'halo-mer': () => lueur(240, 260, 120, 117, 88, 0.26),
+    collines() {
+      graine = 13
+      const l = 1080, h = 1180
+      const x = toile(l, h)
+      lavis(x, colline(l, h, 700, 38, 5, 0.4), '#e6b6c8', { n: 26, alpha: 0.085, force: 0.05 })
+      lavis(x, colline(l, h, 770, 44, 6, 2.2), '#dcb1bf', { n: 26, alpha: 0.085, force: 0.05 })
+      lavis(x, colline(l, h, 850, 34, 5, 4), '#cfc3a2', { n: 26, alpha: 0.085, force: 0.05 })
+      lavis(x, colline(l, h, 930, 26, 7, 1), '#b9c29a', { n: 26, alpha: 0.085, force: 0.05 })
       for (let i = 0; i < 260; i += 1) {
         const y = 900 + alea() ** 1.6 * 260
         const r = 3 + ((y - 900) / 260) * 11
@@ -317,16 +340,26 @@ function atelierDePeinture() {
     },
     'fleurs-gauche'() {
       graine = 23
-      return touffe(680, 900, 230, [
-        [0.62, 0.42, 24, 'l'], [0.2, 0.2, 20, 'l'], [0.8, 0.66, 50, 'p'], [0.2, 0.52, 74, 'o'],
-        [0.4, 0.34, 100, 'c'], [0.56, 0.56, 82, 'o'], [0.3, 0.72, 78, 'c'], [0.12, 0.32, 26, 'b'],
+      return touffe(680, 900, 230, 8, [
+        [0.8, 0.66, 50, 'p'], [0.4, 0.34, 100, 'c'], [0.56, 0.56, 82, 'o'], [0.3, 0.72, 78, 'c'],
+      ])
+    },
+    'fleurs-gauche-fond'() {
+      graine = 24
+      return touffe(680, 900, 230, 24, [
+        [0.62, 0.42, 24, 'l'], [0.2, 0.2, 20, 'l'], [0.12, 0.32, 26, 'b'], [0.2, 0.52, 74, 'o'],
       ])
     },
     'fleurs-droite'() {
       graine = 41
-      return touffe(620, 900, 450, [
-        [0.42, 0.3, 22, 'l'], [0.88, 0.16, 22, 'l'], [0.3, 0.6, 46, 'p'], [0.8, 0.36, 88, 'o'],
-        [0.6, 0.5, 96, 'c'], [0.44, 0.72, 66, 'o'], [0.8, 0.68, 78, 'c'], [0.62, 0.24, 26, 'b'],
+      return touffe(620, 900, 450, 8, [
+        [0.3, 0.6, 46, 'p'], [0.6, 0.5, 96, 'c'], [0.44, 0.72, 66, 'o'], [0.8, 0.68, 78, 'c'],
+      ])
+    },
+    'fleurs-droite-fond'() {
+      graine = 42
+      return touffe(620, 900, 450, 24, [
+        [0.42, 0.3, 22, 'l'], [0.88, 0.16, 22, 'l'], [0.62, 0.24, 26, 'b'], [0.8, 0.36, 88, 'o'],
       ])
     },
     /* LA PENSÉE — un ciel où l'on se perd, et deux nuages pour le traverser. */
@@ -349,6 +382,19 @@ function atelierDePeinture() {
       }
       x.globalAlpha = 1
       grain(x, 0.045)
+      return x
+    },
+    /* Quelques étoiles de plus, à part : celles-là scintillent. */
+    etoiles() {
+      graine = 9
+      const x = toile(900, 1950)
+      for (let i = 0; i < 22; i += 1) {
+        const a = entre(30, 870), b = entre(120, 700), r = entre(2.4, 5)
+        const g = x.createRadialGradient(a, b, 0, a, b, r * 4)
+        g.addColorStop(0, '#fffaf2'); g.addColorStop(0.22, '#fffaf2cc'); g.addColorStop(1, '#fffaf200')
+        x.fillStyle = g
+        x.beginPath(); x.arc(a, b, r * 4, 0, 7); x.fill()
+      }
       return x
     },
     'nuage-loin'() {
@@ -391,6 +437,13 @@ function atelierDePeinture() {
       const plage = [[-20, h + 20], [-20, 905], [160, 880], [380, 912], [600, 900], [800, 935], [l + 20, 915], [l + 20, h + 20]]
       lavis(x, plage.map(([a, b]) => [a, b - 14]), '#fffaf2', { n: 24, alpha: 0.075, force: 0.06, bord: 0.2 })
       lavis(x, plage.map(([a, b]) => [a, b + 12]), '#f3d3b8', { n: 34, alpha: 0.09, force: 0.05, bord: 0.12 })
+      grain(x, 0.06)
+      return x
+    },
+    /* Eux, devant la vague. */
+    couple() {
+      graine = 30
+      const x = toile(960, 1040)
       // Deux silhouettes, tout près l'une de l'autre.
       for (const [px, t] of [[560, 1], [588, 0.9]]) {
         const P = '#7a5268'
@@ -402,6 +455,16 @@ function atelierDePeinture() {
         lavis(x, [[px - H * 0.05, sol - H * 0.82], [px + H * 0.05, sol - H * 0.82], [px + H * 0.13, sol - H * 0.7], [px + H * e, sol - H * 0.3], [px + H * 0.08, sol - H * 0.3], [px + H * 0.07, sol], [px - H * 0.07, sol], [px - H * 0.08, sol - H * 0.3], [px - H * e, sol - H * 0.3], [px - H * 0.13, sol - H * 0.7]], P, o)
       }
       grain(x, 0.06)
+      return x
+    },
+    /* La dernière vague, qui vient mourir et qui repart. */
+    ecume() {
+      graine = 33
+      const x = toile(960, 1040)
+      const bord = [[-60, 868], [120, 846], [360, 878], [590, 864], [800, 900], [1020, 880]]
+      const lame = (d) => bord.map(([a, b]) => [a, b + d])
+      lavis(x, [...lame(-26), ...lame(8).reverse()], '#c3b4d2', { n: 14, alpha: 0.05, force: 0.05, bord: 0 })
+      lavis(x, [...lame(-4), ...lame(12).reverse()], '#fffaf2', { n: 26, alpha: 0.09, force: 0.06, bord: 0.3 })
       return x
     },
     /* Le soleil sur l'eau, à part : c'est lui qui scintille. */
@@ -451,6 +514,16 @@ function atelierDePeinture() {
   }
 }
 
+/** Ce qui est découpé pèse par sa découpe : à cette taille le bord reste net sur un écran ×3, et
+    l'invitation tient dans ses 250 ko (docs/chargement.md). */
+const ECHELLES = {
+  'fleurs-gauche': 0.74,
+  'fleurs-gauche-fond': 0.74,
+  'fleurs-droite': 0.74,
+  'fleurs-droite-fond': 0.74,
+  collines: 0.8,
+}
+
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright')
 const page0 = await chromium.launch()
 const noms = await (async () => {
@@ -465,7 +538,19 @@ await Promise.all(
   noms.map(async (nom) => {
     const p = await page0.newPage()
     await p.addScriptTag({ content: `window.peindre = (${atelierDePeinture})()` })
-    const b64 = await p.evaluate((n) => window.peindre[n]().canvas.toDataURL('image/webp', 0.8).split(',')[1], nom)
+    const b64 = await p.evaluate(
+      ([n, echelle]) => {
+        const { canvas } = window.peindre[n]()
+        const petit = document.createElement('canvas')
+        petit.width = Math.round(canvas.width * echelle)
+        petit.height = Math.round(canvas.height * echelle)
+        const x = petit.getContext('2d')
+        x.imageSmoothingQuality = 'high'
+        x.drawImage(canvas, 0, 0, petit.width, petit.height)
+        return petit.toDataURL('image/webp', 0.78).split(',')[1]
+      },
+      [nom, ECHELLES[nom] ?? 1],
+    )
     const octets = Buffer.from(b64, 'base64')
     writeFileSync(join(SORTIE, `${nom}.webp`), octets)
     console.log(`${(octets.length / 1024).toFixed(0).padStart(5)} ko  ${nom}.webp`)

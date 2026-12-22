@@ -18,9 +18,6 @@ import { depuis, heure, jour, relire } from '../lib/dates.ts'
 import { entrees, type Entree, type Reponse } from '../lib/journal.ts'
 import { ETIQUETTES, numero } from './a1.ts'
 
-// Le journal vide regarde le même ciel que la pensée.
-import ciel from '../textures/ciel.webp'
-
 function element(nom: string, classe: string, texte?: string): HTMLElement {
   const e = document.createElement(nom)
   e.className = classe
@@ -202,22 +199,6 @@ function ligne(entree: Entree, pli: Pli, maintenant: Date): HTMLElement {
   return item
 }
 
-/** Le journal vide : un ciel, et rien dedans encore. */
-function vide(): HTMLElement {
-  const image = element('div', 'image image--pleine')
-  const toile = new Image()
-  toile.alt = ''
-  toile.style.objectPosition = '60% 0%'
-  toile.decoding = 'async'
-  toile.src = ciel
-  toile.decode().then(
-    () => toile.setAttribute('data-peinte', ''),
-    () => {},
-  )
-  image.append(toile)
-  return image
-}
-
 /**
  * C1 · le journal. Il se lit comme un sommaire de revue, pas comme un fil
  * (docs/parcours.md#le-journal). Reconstruit à chaque passage : elle en revient après
@@ -243,7 +224,12 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
     // Le chemin vers l'atelier est là AUSSI quand rien n'est arrivé, et c'est voulu : c'est
     // le seul écran qu'elle verra tant qu'elle n'a rien reçu, et déposer ne demande pas
     // d'avoir reçu.
-    ecran.replaceChildren(vide(), tete('tes plis'), corps, versLatelier())
+    ecran.replaceChildren(tete('tes plis'), corps, versLatelier())
+    // Le ciel arrive derrière les mots : ils ne l'attendent pas, et s'en passent.
+    import('./scene.ts').then(
+      (scene) => ecran.querySelector('.image') ?? ecran.prepend(scene.cielVide()),
+      () => {},
+    )
     return ecran
   }
 
@@ -255,6 +241,7 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
   )
 
   const sommaire = element('ul', 'plis')
+  sommaire.toggleAttribute('data-range', document.documentElement.dataset['traverse'] === 'ranger')
   for (const lue of lues) {
     if (lue) sommaire.append(ligne(lue.entree, lue.pli, maintenant))
   }

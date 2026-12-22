@@ -263,6 +263,7 @@ src/
     plis.css               le journal, C1 · C2 · C3 — demandée à la volée
     atelier.css            l'atelier seul, jamais dans le document qui part chez elle
     vivant.css             ce qui éclôt et se balance, demandé en vague 3
+    scelle.css             le pli qui se referme, avec A3, A4 et A5
   textures/                les cinq peintures — importées, donc empreintées
   fonts/                   les woff2 sous-ensemblés — importés par le CSS
 public/                    servi tel quel, noms stables

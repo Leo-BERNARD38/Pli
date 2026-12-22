@@ -40,6 +40,53 @@
   text-decoration: none;
 }
 
+/* Les lignes se posent l'une après l'autre, les premières seulement. */
+@media (prefers-reduced-motion: no-preference) {
+  .plis li {
+    animation: se-pose 520ms var(--courbe) both;
+  }
+
+  .plis li:nth-child(1) { animation-delay: 40ms; }
+  .plis li:nth-child(2) { animation-delay: 95ms; }
+  .plis li:nth-child(3) { animation-delay: 150ms; }
+  .plis li:nth-child(4) { animation-delay: 205ms; }
+  .plis li:nth-child(n + 5) { animation-delay: 260ms; }
+
+  /* Celle qu'on vient de ranger est attendue à sa place : elle ne bouge pas. */
+  [data-range] li:first-child {
+    animation: none;
+  }
+}
+
+@keyframes se-pose {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+/* Le ciel du journal vide n'est pas arrêté : deux nuages y passent. */
+#c1 .vivant {
+  top: 34%;
+  left: -30%;
+  width: 104%;
+  aspect-ratio: 900 / 420;
+}
+
+#c1 .vivant--pres {
+  top: 46%;
+  left: 6%;
+  width: 142%;
+  aspect-ratio: 1100 / 560;
+}
+
+/* Perdue ou pas encore là, l'enveloppe flotte. */
+@media (prefers-reduced-motion: no-preference) {
+  .lettre:empty {
+    animation: flotte 3.4s ease-in-out infinite alternate;
+  }
+}
+
 .ligne__texte {
   min-width: 0;
   display: flex;

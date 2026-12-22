@@ -25,7 +25,7 @@ Le budget de travail reste calé sur 120 Hz — **≤ 4 ms de fil principal par 
 moitié des 8,3 ms — pour que 60 Hz soit atteint sans y penser, et que 120 Hz soit tenu
 partout où l'appareil le donne : sur mon Android aujourd'hui, sur son iPhone dès que le
 réglage est fait. Un budget serré ne coûte rien ici : le geste ne fait bouger
-que deux couches.
+que trois couches.
 
 ## Le seul chemin autorisé pendant le geste
 
@@ -83,8 +83,8 @@ liste du journal n'affiche que des vignettes en CSS.
   entrée du journal ne produit **rien** jusqu'à ce que l'écran suivant arrive, et sur un
   réseau lent on retape. En `opacity` seule, `120 ms` : ce qui est plein s'atténue, ce qui
   est déjà discret s'allume.
-- **`will-change: transform` sur exactement deux éléments** : la feuille dessus, la page
-  dessous. Posé au `pointerdown`, **retiré au `transitionend`**. Une propriété `will-change`
+- **`will-change: transform` sur exactement trois éléments** : la lettre, l'enveloppe, la page
+  dessous. Le sceau du haut passe devant l'enveloppe et se fait promouvoir avec elle : 68 px. Posé au `pointerdown`, **retiré au `transitionend`**. Une propriété `will-change`
   laissée en place transforme chaque écran en couche permanente.
 - Les écrans hors champ sortent du rendu, et le produit le fait **sans
   `content-visibility`** : ce qui n'est pas à l'écran porte `hidden`, donc `display: none`,
@@ -94,14 +94,14 @@ liste du journal n'affiche que des vignettes en CSS.
   une fois par `object-position` ([design-system.md](design-system.md#les-images)) — jamais
   animé.
 - **Vérification visuelle** : Chrome DevTools → Rendering → *Layer borders*. Pendant le
-  geste, exactement deux couches bordées. → *Paint flashing* : rien ne doit clignoter.
+  geste, la lettre, l'enveloppe, la page et le sceau, rien de plus. → *Paint flashing* : rien ne doit clignoter.
 
 ## La file d'attente principale
 
 C'est la demande la plus stricte du produit, et elle se formule simplement :
 
-> **Du `pointerdown` à la fin de la transition (460 ms), le fil principal ne fait rien
-> d'autre que déplacer deux couches.**
+> **Du `pointerdown` à la fin de la transition (700 ms), le fil principal ne fait rien
+> d'autre que déplacer trois couches.**
 
 Interdits dans cette fenêtre, chacun pour une raison mesurable :
 
@@ -116,7 +116,7 @@ Interdits dans cette fenêtre, chacun pour une raison mesurable :
 | `View Transitions` | capture de la page entière en image | jamais pendant le geste |
 
 La couche du dessous — A2 — **existe et est peinte avant qu'un doigt se pose**. C'est
-déjà ce que décrit le geste : deux couches, l'une monte, l'autre suit de 9 %. Le geste ne
+déjà ce que décrit le geste : la lettre monte, l'enveloppe descend, la page suit de 9 %. Le geste ne
 fabrique rien, il déplace ce qui est prêt.
 
 ## Écrire le journal sans bloquer
@@ -170,12 +170,12 @@ Sous `prefers-reduced-motion: reduce`, elle n'existe pas et l'ouverture tombe à
 
 ## Ce qui vit
 
-Depuis le 22/12/2026, un pli ouvert bouge : deux à trois petites couches qui se balancent, en
+Depuis le 22/12/2026, un pli ouvert bouge : une petite dizaine de couches qui prennent le vent, en
 animation CSS composée, et un canevas de pétales. La règle du geste ne change pas, et voici
 comment elle tient :
 
 - **rien ne se balance sous le doigt** pendant le dépliage : le tableau d'A2 est replié
-  (`data-attend`) et n'est animé qu'à l'ouverture, et le bouquet d'A1 s'arrête au premier
+  (`data-attend`) et n'est animé qu'à l'ouverture, et le bouquet d'A1 se fige au premier
   mouvement (`data-tire`) ;
 - **les pétales d'A1 sont l'exception, nommée** : sept au plus, et ils continuent. Les couper d'un
   coup sous le doigt se verrait plus que leur coût ;
@@ -183,8 +183,8 @@ comment elle tient :
   `prefers-reduced-motion`.
 
 Mesuré le 22/12/2026 dans Chromium, processeur bridé ×4 : 60 images par seconde au repos, pendant
-le dépliage et après, **aucune tâche longue** ; script 24 à 31 ms et mise en page 67 à 82 ms par
-seconde pendant l'éclosion, presque rien ensuite. **Ce n'est pas la mesure qui fait foi** : la
+le dépliage et après ; **une tâche de 64 ms apparaît parfois au dépliage** (16 ms sans bride) ; script 25 ms et mise en page 132 ms par seconde
+pendant l'éclosion, 11 et 47 ensuite. **Ce n'est pas la mesure qui fait foi** : la
 cadence à 120 Hz et la chauffe se regardent sur les deux téléphones.
 
 ## Une durée écrite en CSS ne se lit pas avec `parseFloat`
