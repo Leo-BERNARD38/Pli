@@ -8,13 +8,29 @@
   "scope": "/Pli/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F7F2E8",
-  "theme_color": "#C81E33",
+  "background_color": "#FFFAF5",
+  "theme_color": "#FDEAE1",
   "icons": [
-    { "src": "/Pli/icones/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
-    { "src": "/Pli/icones/icon-192.png", "type": "image/png", "sizes": "192x192" },
-    { "src": "/Pli/icones/icon-512.png", "type": "image/png", "sizes": "512x512" },
-    { "src": "/Pli/icones/icon-512-masque.png", "type": "image/png", "sizes": "512x512",
-      "purpose": "maskable" }
+    {
+      "src": "/Pli/icones/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    },
+    {
+      "src": "/Pli/icones/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/Pli/icones/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    },
+    {
+      "src": "/Pli/icones/icon-512-masque.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
   ]
 }

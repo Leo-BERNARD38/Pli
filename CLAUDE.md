@@ -13,7 +13,7 @@ publiable.
 | Entrée | Pour qui | Contenu |
 |---|---|---|
 | `leo-bernard38.github.io/Pli/` | elle | les plis reçus (A1→A4), le journal (C1→C5) |
-| `leo-bernard38.github.io/Pli/atelier/` | moi | déposer, fabriquer le lien (D0→D5, D2p) |
+| `leo-bernard38.github.io/Pli/atelier/` | moi | déposer, fabriquer le lien (l'établi) |
 
 Quatre types de pli — `inv` invitation, `pen` pensée, `poe` poème, `sou` souvenir. Les trois
 courts voyagent **entièrement dans le fragment de l'URL** ; le poème est un fichier encodé du
@@ -47,8 +47,9 @@ npm run types      # deux passes : tout le projet, puis src/lib/ sans la bibliot
 npm test           # les six modules de src/lib/ — ce qu'un lien parti ne pardonne pas
 ```
 
-Et ce qui tourne à côté, quand on y touche : `scripts/polices.py` (les quatre familles),
-`scripts/fleches.py` (les deux tracés), `scripts/icones.py` (la planche). Chacun regénère son
+Et ce qui tourne à côté, quand on y touche : `scripts/polices.py` (les trois familles),
+`scripts/peintures.mjs` (les aquarelles),
+`scripts/icones.mjs` (la planche). Chacun regénère son
 dossier en entier — on ne retouche jamais leur sortie à la main. Le détail est dans
 [docs/ressources.md](docs/ressources.md).
 

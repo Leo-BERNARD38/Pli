@@ -20,21 +20,33 @@
 import { horodate } from './dates.ts'
 import type { Type } from './codec.ts'
 
-/** Les quatre clés, chacune avec sa version (docs/donnees.md#5-mon-historique). */
+/** Les cinq clés, chacune avec sa version (docs/donnees.md#5-mon-historique). */
 const SEUIL = 'pli.v1.seuil'
 const REGLAGES = 'pli.v1.reglages'
 const COMPTEUR = 'pli.v1.compteur'
 const DEPOSES = 'pli.v1.deposes'
+const BROUILLON = 'pli.v1.brouillon'
 
 /** Ce que le préfixe du seuil hache avec la saisie (docs/architecture.md#le-seuil-de-latelier). */
 const PREFIXE = 'pli.seuil.'
 
-/** Le tiroir : ce que je ne veux pas retaper (docs/parcours.md#d4--le-tiroir). */
+/** Le tiroir : ce que je ne veux pas retaper (docs/parcours.md#d4--les-réglages). */
 export interface Reglages {
   /** le numéro de réponse — il voyage dans le lien d'une invitation */
   w: string
-  /** la signature, « a. » */
+  /** mon prénom, qui signe */
   s: string
+  /** son prénom, à qui l'on écrit */
+  d: string
+}
+
+/** Ce qui est sur le papier et n'est pas encore parti. Il n'y en a qu'un, sans nom. */
+export interface Brouillon {
+  t: Type
+  ti: string
+  b: string
+  quand: string
+  ou: string
 }
 
 /** Un pli déposé, gardé pour le relire et le renvoyer. */
@@ -102,17 +114,44 @@ export function noterLeSeuil(): void {
   ranger(SEUIL, true)
 }
 
-/** Ce que le tiroir garde. Un tiroir neuf rend deux lignes vides, jamais `null`. */
+/** Ce que le tiroir garde. Un tiroir neuf rend trois lignes vides, jamais `null`. */
 export function reglages(): Reglages {
   const relu = lire(REGLAGES)
-  if (typeof relu !== 'object' || relu === null) return { w: '', s: '' }
+  if (typeof relu !== 'object' || relu === null) return { w: '', s: '', d: '' }
   const r = relu as Partial<Reglages>
-  return { w: typeof r.w === 'string' ? r.w : '', s: typeof r.s === 'string' ? r.s : '' }
+  const dit = (quoi: unknown): string => (typeof quoi === 'string' ? quoi : '')
+  return { w: dit(r.w), s: dit(r.s), d: dit(r.d) }
 }
 
-/** Ce qui est écrit est gardé — il n'y a rien à valider (docs/parcours.md#d4--le-tiroir). */
+/** Ce qui est écrit est gardé — il n'y a rien à valider (docs/parcours.md#d4--les-réglages). */
 export function noterLesReglages(quoi: Reglages): void {
-  ranger(REGLAGES, { w: quoi.w, s: quoi.s })
+  ranger(REGLAGES, { w: quoi.w, s: quoi.s, d: quoi.d })
+}
+
+/**
+ * Un numéro écrit comme on le dit devient celui que WhatsApp attend : l'indicatif, sans zéro
+ * ni signe. « 06 … » tapé tel quel partait dans le lien d'une invitation, et la réponse
+ * n'arrivait nulle part, sans un mot. Trop court pour être un numéro : rien.
+ */
+export function numeroDeReponse(saisie: string): string {
+  const chiffres = saisie.replace(/\D/g, '').replace(/^00/, '')
+  const entier = /^0\d{9}$/.test(chiffres) ? `33${chiffres.slice(1)}` : chiffres
+  return entier.length >= 10 && !entier.startsWith('0') ? entier : ''
+}
+
+/** Ce que j'étais en train d'écrire. Un appel, un onglet repris : rien ne se perd. */
+export function brouillon(): Brouillon | null {
+  const relu = lire(BROUILLON)
+  if (typeof relu !== 'object' || relu === null) return null
+  const r = relu as Partial<Record<keyof Brouillon, unknown>>
+  const texte = (quoi: unknown): string => (typeof quoi === 'string' ? quoi : '')
+  if (r.t !== 'inv' && r.t !== 'pen' && r.t !== 'sou' && r.t !== 'poe') return null
+  return { t: r.t, ti: texte(r.ti), b: texte(r.b), quand: texte(r.quand), ou: texte(r.ou) }
+}
+
+/** Garde ce qui est écrit, ou l'oublie quand le pli est parti. */
+export function noterLeBrouillon(quoi: Brouillon | null): void {
+  ranger(BROUILLON, quoi)
 }
 
 /**
@@ -136,7 +175,7 @@ export function fixerLeProchainNumero(n: number): void {
  *
  * **Un poème écrit hors atelier consomme un numéro que le compteur ignore** : il vient d'un
  * `.md` de mon bureau, pas d'ici. Sans ce calage, deux plis finiraient par porter le nº 015
- * (docs/donnees.md#lindex). C'est l'index qui l'apporte, à l'ouverture de D2p.
+ * (docs/donnees.md#lindex). C'est l'index qui l'apporte, quand je choisis le papier du poème.
  *
  * Il ne recule jamais : un index en retard sur le tiroir ne doit pas rendre un numéro déjà
  * parti dans une conversation.
@@ -153,7 +192,7 @@ export function calerLeCompteur(dernierPris: number): void {
  *
  * Le compteur reste où il est : les numéros déjà partis sont dans une conversation, et un
  * compteur ramené à 1 les ferait porter deux fois. C'est D4 qui le reprend à la main, quand
- * c'est vraiment ce qu'on veut (docs/parcours.md#d4--le-tiroir).
+ * c'est vraiment ce qu'on veut (docs/parcours.md#d4--les-réglages).
  */
 export function viderLesDeposes(): void {
   ranger(DEPOSES, [])

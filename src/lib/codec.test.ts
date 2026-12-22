@@ -157,3 +157,10 @@ test('un pli sans ses clés optionnelles passe', async () => {
   const nu: Pli = { v: 1, t: 'pen', n: 20, ti: 'Rien de plus', b: 'Une ligne.', s: 'a.' }
   assert.deepEqual(await allerRetour(nu), nu)
 })
+
+test('le prénom de qui reçoit voyage, et un pli d’avant s’en passe', async () => {
+  const avec: Pli = { ...INVITATION, d: 'b.' }
+  assert.deepEqual(await decoder(await encoder(avec)), avec)
+  assert.equal((await decoder(await encoder(INVITATION))).d, undefined)
+  await assert.rejects(async () => decoder(await encoder({ ...INVITATION, d: 3 } as unknown as Pli)))
+})

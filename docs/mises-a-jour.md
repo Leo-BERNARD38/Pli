@@ -48,7 +48,7 @@ chargé ensuite, et chaque manque a son repli :
 | Ce qui manque | Ce qui se passe |
 |---|---|
 | une police | le texte s'affiche en police de secours |
-| une texture | le cadre garde son aplat ([ressources.md](ressources.md#le-fondu-darrivée)) |
+| une texture | le cadre garde son aplat ([ressources.md](ressources.md#ce-quune-grande-image-coûte)) |
 | le module d'A2 | c'est le seul cas gênant — voir ci-dessous |
 
 C'est une propriété à défendre en revue, pas un heureux hasard : **si le premier écran se
@@ -90,7 +90,7 @@ ouverture. **Le journal fait foi**, c'est voulu.
 
 ### `plis/index` — le seul piège réel
 
-L'index est lu par l'atelier pour peupler D2p **et pour caler mon compteur de numéros**
+L'index est lu par l'atelier pour montrer la liste des poèmes **et pour caler mon compteur de numéros**
 ([donnees.md](donnees.md#lindex)). Un index périmé de dix minutes, c'est un poème qui manque
 à l'appel — et surtout **un compteur qui repart sur un numéro déjà pris**. Deux plis nº 015,
 et le dédoublonnage du journal se fait sur l'empreinte, pas sur le numéro : le second pli

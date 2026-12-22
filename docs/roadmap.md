@@ -11,9 +11,9 @@ jalon 3, et tout ce qui suit est du confort.
 | Point | La décision |
 |---|---|
 | **Le seuil de l'atelier** | chiffres seuls, préfixe `pli.seuil.`, sha-256, l'empreinte fabriquée en local et seule à entrer dans le dépôt ([architecture.md](architecture.md#le-seuil-de-latelier)) |
-| **Le numéro de réponse** | un écran de l'atelier, **D4 · le tiroir**, qui garde `w` et la signature sur mon téléphone ([parcours.md](parcours.md#d4--le-tiroir)) |
+| **Le numéro de réponse** | un écran de l'atelier, **D4 · le tiroir**, qui garde `w` et la signature sur mon téléphone ([parcours.md](parcours.md#d4--les-réglages)) |
 | **L'export du journal** | **pas en v1.** Le seul filet devient l'ajout à l'écran d'accueil — si la mesure du bac de stockage tourne mal, l'export repasse en tête |
-| **L'icône** | livrée et mise au propre : `public/icones/`, regénéré par `scripts/icones.py` ([installation.md](installation.md#le-manifeste-et-les-icônes)) |
+| **L'icône** | livrée et mise au propre : `public/icones/`, regénéré par `scripts/icones.mjs` ([installation.md](installation.md#le-manifeste-et-les-icônes)) |
 
 ### Ce qui reste
 
@@ -52,7 +52,7 @@ Deux mesures conditionnent des décisions qu'on ne peut pas prendre au jugé.
 - Polices locales, sous-ensemblées, préchargées ([ressources.md](ressources.md#les-polices))
 - Les cinq textures en **définition native**, ré-encodées q80 seulement si un master existe,
   plus l'aperçu OG en 1200 × 630 — et la décision « natif ou régénérer ≥ 1800 »
-  ([ressources.md](ressources.md#la-règle-de-définition))
+  ([ressources.md](ressources.md#les-aquarelles))
 - Les deux flèches tracées, en SVG inline ([ressources.md](ressources.md#les-deux-flèches))
 - Les balises `og:` en place et l'aperçu vérifié en s'envoyant le lien à soi-même
   ([partage.md](partage.md#vérifier-un-aperçu))
@@ -100,7 +100,7 @@ Le seul jalon qui change ma vie à moi : tant qu'il n'existe pas, chaque pli pas
 terminal.
 
 - D0 le seuil, D4 le tiroir — le numéro de réponse et la signature, gardés sur mon téléphone
-- D1 le type, D2 les textes, D3 le lien
+- ~~D1 le type, D2 les textes, D3 le lien~~ — l'établi, un seul écran, depuis le 22/12/2026
 - Compteur de signes calé sur le plafond mesuré — **dépend de la mesure 1**
 - Partage natif et copie du lien
 - Mon historique des plis déposés
@@ -143,7 +143,7 @@ E1, l'atelier en 1440 × 900. Deux téléphones suffisent à faire vivre le prod
 
 - Un service worker, seul moyen de dépasser les dix minutes de cache de GitHub Pages
   ([hebergement.md](hebergement.md#ce-que-max-age600-change))
-- Un carnet d'idées (`data/*.json`) piochable depuis D2 — aucun écran maquetté à ce jour
+- Un carnet d'idées (`data/*.json`) piochable depuis l'établi — aucun écran maquetté à ce jour
 - Sons et vibrations à l'ouverture
 - **L'export du journal** — écarté de la v1, à reprendre si le stockage se révèle fragile ;
   en texte d'abord, en PDF à imprimer ensuite

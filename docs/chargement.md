@@ -16,7 +16,7 @@ L'objectif chiffré ne bouge pas : **le texte d'A1 lisible en moins d'une second
 |---|---|---|---|
 | **1 · critique** | dans le document | HTML d'A1 + CSS inline + le module d'ouverture + **tout l'atelier** | **≤ 24 ko gzip, 1 requête** |
 | **2 · immédiate** | `preload` dans le `<head>` | 3 polices sous-ensemblées, **et rien d'autre** | 3 requêtes |
-| **3 · arrière-plan** | après le premier rendu, en idle | la texture du type, Bodoni entier, le CSS du type, le module d'A3 | invisible |
+| **3 · arrière-plan** | après le premier rendu, en idle | la texture du type, Fraunces, le CSS du type, le module d'A3 | invisible |
 
 Cible d'ensemble : **A1 en quatre requêtes** — le document et trois polices. Aucune image :
 A1 est sur papier crème, et la première peinture du parcours est celle du type, en vague 3
@@ -29,43 +29,15 @@ parce qu'il n'y a rien à charger.
 
 ## Le plafond de la vague 1
 
-**Il valait 14 336 octets et il portait le lecteur seul. Il vaut 24 576 depuis le
-19/08/2026**, et il porte tout le produit : la page unique y fait entrer l'atelier
-([architecture.md](architecture.md#une-seule-page)). Mesuré le jour même : **23 017 octets**,
-contre 13 945 la veille — près de 9 ko de plus sur le premier écran d'A1.
+**17 408 octets gzip**, et le build échoue au-delà. Mesuré le 22/12/2026 : **17 028**. Il valait
+14 336 pour le lecteur seul, puis 24 576 quand la page unique y a fait entrer l'atelier ; celui-ci
+est redevenu un morceau demandé à la volée, et le document a maigri d'autant
+([architecture.md](architecture.md#une-seule-page)). Un plafond qui ne serre jamais ne tient rien :
+il reste posé juste au-dessus de la mesure.
 
-C'est cher, et ce n'est pas un accident : c'est le prix d'un parcours qui ne se perd plus
-entre deux documents, et il a été payé les yeux ouverts. Le plafond est posé juste au-dessus
-de la mesure, et pas plus haut — **un plafond qui ne serre jamais ne tient rien**. Le build
-échoue au-delà, comme avant.
-
-Deux choses le tiennent, et elles comptent autant que le chiffre :
-
-- **le code de l'atelier ne s'exécute pas** tant qu'on n'est pas allé à l'atelier
-  (`tenirLAtelier()`, src/atelier/main.ts). Les octets sont là, le travail non ;
-- **les quatre feuilles des types restent en vague 3.** L'atelier les importait
-  statiquement pour son aperçu et les aurait fait entrer dans le document : la fusion n'a
-  pas le droit de changer ce qu'elle télécharge, ni quand.
-
-### Ce que la page unique coûte en temps — mesuré
-
-Les octets se comptent, le temps se mesure. Fait le 19/08/2026, sur les deux builds servis
-côte à côte, dans Chromium : **60 ms de latence, 9 Mb/s, CPU bridé ×4, cache vide à chaque
-tour**, médiane sur sept tours.
-
-| | repère `a1` | premier rendu |
-|---|---|---|
-| deux pages | 138 ms | 248 ms |
-| une page | 154 ms | 264 ms |
-| **écart** | **+16 ms** | **+16 ms** |
-
-Neuf kilo-octets de plus coûtent **seize millisecondes** — le document n'est pas ce qui
-domine, la latence et les polices le sont. C'est ce qui rend la fusion payable.
-
-**Ce n'est pas la mesure qui fait foi.** Un émulateur n'est pas un téléphone : « le texte
-d'A1 peint en moins d'une seconde en 4G » reste à faire sur les deux appareils, et c'est
-maintenant la mesure qui compte le plus. Celle-ci dit seulement qu'on ne part pas de très
-loin.
+Deux gardes dans `vite.config.ts` : l'entrée ne doit rien importer, et **aucun morceau ne doit
+importer l'entrée** — elle est inlinée puis supprimée. La seconde date du jour où une feuille CSS
+partagée a suffi à faire disparaître tout l'atelier.
 
 ## Vague 1 — le document se suffit à lui-même
 
@@ -95,20 +67,11 @@ La liste est fermée.
 
 | Ressource | Pourquoi elle est là |
 |---|---|
-| Pinyon Script | le mot « Pli », en haut à gauche d'A1 |
-| Newsreader ital. 300 | la voix — « Un pli t'attend. » |
-| Space Mono 700 | les étiquettes, « déposé par a. » |
+| Caveat 600 | la marque et les étiquettes |
+| Newsreader ital. 300 | la voix — « Il n'attendait que toi. » |
 
-**Aucune image n'est préchargée**, et c'est le changement du 19/08/2026. Le rideau d'A1 y
-était, en priorité basse : 614 ko lancés dans la même seconde que les trois polices que le
-texte, lui, **attend** — `font-display: block` ne peint rien avant elles. A1 est passé sur
-papier crème, qui ne coûte pas une requête, et le premier écran a perdu 614 ko sans perdre
-une ligne ([.claude/decisions.md](../.claude/decisions.md)).
-
-**Bodoni n'est pas là**, et c'est nouveau : le `↑` de la pliure était son seul emploi sur
-A1. Les deux flèches du produit sont devenues des tracés SVG inline
-([ressources.md](ressources.md#les-deux-flèches)), donc le premier écran n'appelle plus que
-trois familles, sans arrangement.
+**Aucune image n'est préchargée.** Le bouquet d'A1 arrive en vague 3, une fois A2 prête.
+Fraunces non plus : A1 n'a pas de titre.
 
 ```html
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/newsreader-…woff2">
@@ -119,36 +82,21 @@ trois familles, sans arrangement.
 ### Les polices
 
 Sous-ensemblées en woff2 : **latin + ponctuation française** (`« » — ’ … é è à ç ù`), et
-rien de plus. Une famille, une graisse, un style — pas de fichier variable multi-axes, sauf
-Bodoni dont on ne garde que l'axe `opsz`.
+rien de plus. Une famille, une graisse, un style — pas de fichier variable.
 
 **`font-display: block`, et surtout pas `swap`.** Voir « Un pli t'attend » s'afficher en
 Times puis sauter en Newsreader ruine l'instant que tout le produit prépare
-([design-system.md](design-system.md#ce-que-ça-impose-au-chargement)). `block` laisse le
+([design-system.md](design-system.md#les-mains)). `block` laisse le
 texte invisible le temps que la police arrive — quelques centaines de millisecondes,
 préchargée et en même origine — puis l'écrit une fois, à sa place.
 
 Le risque assumé : si une police n'arrive jamais, le texte apparaît en police de secours au
 bout de trois secondes. C'est le bon échec.
 
-### Les peintures, quand elles arrivent
+### Les images, quand elles arrivent
 
-Une peinture passe **après le texte, sans exception**, et A1 n'en porte plus aucune : la
-première du parcours est celle du type, chargée en vague 3 pendant qu'elle regarde le volet
-fermé. `<img>` et non fond CSS — c'est le seul moyen d'avoir `decoding` et `decode()`.
-
-Elles sont **lourdes** — les peintures sont servies en définition native, 600 ko à 1,15 Mo
-([ressources.md](ressources.md#les-cinq-peintures--ce-quon-a-vraiment)). C'est un choix
-assumé : une peinture se charge une fois, sur une bonne connexion, et on la regarde
-longtemps. Ce que ce choix exige en retour est strict :
-
-- le papier est peint **dès la première image** — le crème et son grain, qui ne coûtent pas
-  un octet ;
-- la peinture se fond par-dessus en 240 ms d'opacité quand `decode()` a rendu la main, et un
-  décodage manqué laisse simplement le papier : c'est le bon échec ;
-- **aucun texte ne l'attend.** Elle est décodée pendant A1, posée à l'ouverture d'A2, et le
-  geste ne la fabrique pas — il déplace ce qui est prêt
-  ([fluidite.md](fluidite.md#la-file-dattente-principale)).
+Une image passe **après le texte, sans exception**. L'aplat ou le dégradé de sa feuille est peint
+dès la première image ; elle se fond par-dessus une fois décodée, et un échec laisse l'aplat.
 
 ## Vague 3 — pendant qu'elle regarde le volet
 
@@ -157,28 +105,25 @@ paie tout le reste du parcours.
 
 | Chargé en fond | Pour que… |
 |---|---|
-| la texture du **type** du pli, puis `img.decode()` | A2 n'ait plus rien à décoder au moment du geste — 30 à 60 ms qu'on ne peut pas payer pendant l'animation |
-| Bodoni, pour les titres | le titre d'A2 ne saute pas au moment où il s'affiche |
+| les images du **type** du pli, puis `img.decode()` | A2 n'ait plus rien à décoder au moment du geste — 30 à 60 ms qu'on ne peut pas payer pendant l'animation |
+| Fraunces, pour les titres | le titre d'A2 ne saute pas au moment où il s'affiche |
 | `styles/<type>.css` | la composition d'A2 soit prête |
 | `journal.ts` | l'écriture au seuil ne charge rien |
-| le module d'A3 (invitation seulement) | la réponse soit instantanée |
+| le module d'A3 et d'A5 | la réponse soit instantanée |
+| le bouquet d'A1, puis les pétales | l'enveloppe s'anime **quand** tout est prêt derrière elle, jamais avant |
 
 Le déclenchement : après le premier rendu — `requestIdleCallback` s'il existe, sinon un
 `setTimeout(…, 0)` posé sur l'événement `load`. **Jamais avant que A1 soit peint**, jamais
 d'un bloc : une ressource à la fois, la texture en premier.
 
-**Un pli n'a qu'un type.** Personne ne télécharge les cinq peintures — c'est la seule
-raison pour laquelle on peut servir des peintures d'un mégaoctet. Et **deux textures
-décodées vivantes au maximum** : une image de 4,2 Mpx occupe 17 Mo de mémoire une fois
-décodée ([ressources.md](ressources.md#ce-quune-grande-image-coûte)).
+**Un pli n'a qu'un type** : elle ne télécharge que ses images à lui, de 73 à 250 ko ([ressources.md](ressources.md#ce-quune-grande-image-coûte)).
 
 Une requête ne vient pas de nous : **le navigateur va chercher l'icône de l'onglet** tout
-seul. Elle est déclarée en SVG (2,1 ko) et l'`.ico` ne sert que de repli — c'est la seule
+seul. Elle est déclarée en SVG (1 ko) et l'`.ico` ne sert que de repli — c'est la seule
 raison pour laquelle ces fichiers restent minuscules. En app installée, la question ne se
 pose pas : il n'y a pas d'onglet.
 
-Ce qui n'est **pas** en vague 3 : l'atelier (bundle séparé, jamais servi sur son téléphone),
-les quatre autres textures, la police des titres de documentation, l'aperçu `og.png` — il
+Ce qui n'est **pas** en vague 3 : l'atelier, les images des autres types, l'aperçu `og.jpg` — il
 n'est lu que par le fabricant d'aperçu, jamais par le produit.
 
 ## Le poème, le seul cas qui dépend du réseau
@@ -201,40 +146,16 @@ Un réseau coupé ne mène pas à C4 : il a son propre écran, avec « réessaye
 
 | Poste | Cible | Mesuré | Le |
 |---|---|---|---|
-| document d'A1 (HTML + CSS + JS, gzip) | **≤ 24 576 o** | **23 017 o** — un seul fichier, **et tout le produit dedans** : A1, C1 à C5, hors ligne, le gabarit, le geste, et les six écrans de l'atelier. 9 787 o le 18/08, 13 131 puis 13 945 le 19/08 avec le journal, les promesses d'A1, C2, C5 et A5 — la page unique a fait le reste ([architecture.md](architecture.md#une-seule-page)) | 19/08/2026, en local |
-| les trois polices d'A1 | **≤ 90 ko** | **52,6 ko** — Pinyon 24,6 · Newsreader 20,8 · Space Mono 7,2 | 18/08/2026, en local |
-| une texture | définition native, **600 ko à 1,15 Mo** | 600 ko à 1,15 Mo | 17/08/2026 |
-| requêtes **bloquantes** avant le premier rendu | **1** | **1** — le document, et lui seul | 19/08/2026, en local |
-| requêtes avant le texte d'A1 **lisible** | **4** | **4** — le document et les trois polices | 19/08/2026, en local |
-| requêtes avant A1 **complet** | **4** | **4** — A1 n'a rien de plus à charger : aucune image | 19/08/2026, en local |
-| octets avant A1 complet | — | **129 ko** — 76 de document, 53 de polices. C'était 89 ko avant la page unique, et 703 ko avec le rideau | 19/08/2026, en local |
+| document d'A1 (HTML + CSS + JS, gzip) | **≤ 17 408 o** | **17 028 o** | 22/12/2026, en local |
+| les deux polices d'A1 | **≤ 90 ko** | **45,9 ko** | 22/12/2026, en local |
+| les images d'un type | **≤ 250 ko** | inv 250 · pen 180 · sou 94 · poe 73 ko ; plus 81 ko de bouquet, commun avec l'invitation | 22/12/2026, en local |
+| requêtes bloquantes avant le premier rendu | **1** | **1** — le document | 22/12/2026, en local |
+| requêtes avant le texte d'A1 lisible | **3** | **3** — le document et deux polices | 22/12/2026, en local |
 | texte d'A1 peint, 4G, cache vide | **< 1 s** | — | à mesurer sur les deux téléphones |
-| A2 après le geste | **0 requête** | **0** — tout est chargé et décodé pendant qu'elle regarde le volet | 18/08/2026, en local |
+| A2 après le geste | **0 requête** | **0** | 22/12/2026, en local |
 
-Le document est inline depuis le jalon 2 — gabarit et module compris, en un seul fichier —
-et c'est ce qui ramène la première ligne de requêtes de 2 à 1. **Aucune requête ne s'interpose
-plus entre le HTML et le premier texte**, et le plafond de 14 ko est désormais tenu par le
-build lui-même : il échoue au-dessus.
-
-Les deux lignes de requêtes sont désormais séparées, et il le fallait : **une** requête
-bloquante n'est pas **un** texte à l'écran. Avec `font-display: block`, le texte d'A1
-n'existe qu'à l'arrivée des polices — la quatrième requête. Lire « 1 » tout court se
-lisait comme une victoire qui n'était pas gagnée.
-
-Bodoni n'est plus sur ce chemin : A1 n'a pas de titre, et le seul du document — celui de
-C4 — est dans un bloc `hidden`, donc jamais mis en forme au premier rendu.
-
-**Les deux lignes de requêtes se rejoignent depuis le 19/08/2026**, et c'est le signe que
-l'écran est au bout de ce qu'on peut lui retirer : A1 lisible et A1 complet, c'est le même
-moment, parce qu'il n'y a plus rien à attendre après les polices.
-
-**Deux réserves, à lever sur les deux téléphones.** Le panneau réseau montrera plus de
-quatre lignes : le navigateur va chercher l'icône de l'onglet et le manifeste tout seul, et
-la vague 3 suit derrière — comptées ici, le document et les trois polices font les quatre,
-puis viennent la texture du type, sa feuille et Bodoni. Ce n'est pas un dépassement. Et sur
-**C4**, Bodoni est demandée au moment où l'écran s'affiche : le titre « lien abîmé » reste
-invisible le temps qu'elle arrive. La phrase qui porte le message, elle, est en Newsreader,
-préchargée — l'écran n'est jamais muet, seul son titre se pose un instant après.
+Avec `font-display: block`, le texte n'existe qu'à l'arrivée des polices : une requête bloquante
+n'est pas un texte à l'écran, d'où les deux lignes.
 
 La colonne de droite ne se remplit que de ce qui a vraiment été mesuré. Un budget sans date
 de mesure est une intention, pas un budget — et **les deux dernières lignes ne se mesurent
@@ -265,7 +186,6 @@ d'A1 : Safari ne donne pas de LCP, et le premier rendu peint le papier avant le 
 3. Une image, une police ou un module chargé **pendant** le geste
    ([fluidite.md](fluidite.md#la-file-dattente-principale)).
 4. Un `@import` CSS — il sérialise ce qu'il charge.
-5. Deux textures pour un seul pli, ou une texture encore décodée alors qu'on a quitté
-   l'écran.
+5. Les images d'un autre type que celui du pli.
 6. Un fichier empreinté sur le chemin du premier texte — il rendrait une page périmée
    illisible ([mises-a-jour.md](mises-a-jour.md#1-une-page-périmée-doit-rester-lisible)).

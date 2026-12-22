@@ -19,3 +19,9 @@ declare module '*.webp' {
 interface ImportMeta {
   readonly env: { readonly BASE_URL: string }
 }
+
+/** Le balisage de l'atelier, relu tel quel : il arrive avec son code, pas avec la page. */
+declare module '*.html?raw' {
+  const balisage: string
+  export default balisage
+}

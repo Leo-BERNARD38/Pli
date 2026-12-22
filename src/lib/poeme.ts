@@ -14,7 +14,7 @@ import { detendre, serrer } from './codec.ts'
 
 /**
  * Une entrée de `public/plis/index` : le numéro, le jeton, le titre. Rien d'autre — l'index
- * peuple D2p et cale mon compteur, il ne porte pas le poème.
+ * peuple la liste des poèmes et cale mon compteur, il ne porte pas le poème.
  */
 export interface Entree {
   n: number
@@ -91,7 +91,7 @@ export async function encoderLIndex(index: readonly Entree[]): Promise<string> {
 
 /**
  * Le fichier redevient l'index. Un index illisible rend une liste vide plutôt que de lever :
- * D2p n'aurait rien à montrer, et c'est exactement ce que ça veut dire. La moulinette, elle,
+ * la liste n'aurait rien à montrer, et c'est exactement ce que ça veut dire. La moulinette, elle,
  * repartirait d'un index vide et **réattribuerait des jetons** — d'où le garde-fou qui
  * l'accompagne côté script, qui refuse plutôt que d'écraser.
  */

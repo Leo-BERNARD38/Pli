@@ -25,7 +25,7 @@ Le budget de travail reste calé sur 120 Hz — **≤ 4 ms de fil principal par 
 moitié des 8,3 ms — pour que 60 Hz soit atteint sans y penser, et que 120 Hz soit tenu
 partout où l'appareil le donne : sur mon Android aujourd'hui, sur son iPhone dès que le
 réglage est fait. Un budget serré ne coûte rien ici : le geste ne fait bouger
-que deux couches.
+que trois couches.
 
 ## Le seul chemin autorisé pendant le geste
 
@@ -62,9 +62,9 @@ pointeur sont coalescés, leur cadence n'est pas celle de l'écran, et le régla
 La dernière mérite d'être dite en clair : le geste écrit `style.transform` **directement sur
 les deux couches**, jamais une `--variable` que l'arbre entier consommerait.
 
-L'ombre du gabarit (`--ombre`) et le grain (`--grain`) ne sont pas interdits — ils sont
-peints **une fois** dans la couche et voyagent avec elle. Ce qui est interdit, c'est de les
-animer, et de faire changer la **taille** d'une couche qui les porte : elle serait
+L'ombre du gabarit (`--ombre`) n'est pas interdite — elle est peinte **une fois** dans la
+couche et voyage avec elle. Ce qui est interdit, c'est de
+l'animer, et de faire changer la **taille** d'une couche qui la porte : elle serait
 re-rastérisée à chaque image.
 
 ## Les couches, et ce qu'elles coûtent
@@ -74,19 +74,17 @@ points, la taille du plus grand des deux téléphones (c'était 2,5 Mo du temps 
 faisait 360 × 780). Deux couches, c'est confortable ; dix, c'est un téléphone qui chauffe et
 une animation qui saccade.
 
-La peinture qu'elle contient, elle, est une autre dépense : une image de 1536 × 2752 occupe
-**17 Mo une fois décodée**, quelle que soit la taille à laquelle on l'affiche. D'où la règle
-de [ressources.md](ressources.md#ce-quune-grande-image-coûte) : **deux textures décodées
-vivantes au maximum**, l'`<img>` sort du document quand on quitte l'écran, et la liste du
-journal n'affiche aucune peinture.
+Les images décodées sont une autre dépense
+([ressources.md](ressources.md#ce-quune-grande-image-coûte)) : un seul tableau à la fois, et la
+liste du journal n'affiche que des vignettes en CSS.
 
 - **Ce qui se touche répond au doigt.** `.pli` coupe le halo du navigateur
   (`-webkit-tap-highlight-color: transparent`) : sans un `:active`, taper « répondre » ou une
   entrée du journal ne produit **rien** jusqu'à ce que l'écran suivant arrive, et sur un
   réseau lent on retape. En `opacity` seule, `120 ms` : ce qui est plein s'atténue, ce qui
   est déjà discret s'allume.
-- **`will-change: transform` sur exactement deux éléments** : la feuille dessus, la page
-  dessous. Posé au `pointerdown`, **retiré au `transitionend`**. Une propriété `will-change`
+- **`will-change: transform` sur exactement trois éléments** : la lettre, l'enveloppe, la page
+  dessous. Le sceau du haut passe devant l'enveloppe et se fait promouvoir avec elle : 68 px. Posé au `pointerdown`, **retiré au `transitionend`**. Une propriété `will-change`
   laissée en place transforme chaque écran en couche permanente.
 - Les écrans hors champ sortent du rendu, et le produit le fait **sans
   `content-visibility`** : ce qui n'est pas à l'écran porte `hidden`, donc `display: none`,
@@ -96,21 +94,21 @@ journal n'affiche aucune peinture.
   une fois par `object-position` ([design-system.md](design-system.md#les-images)) — jamais
   animé.
 - **Vérification visuelle** : Chrome DevTools → Rendering → *Layer borders*. Pendant le
-  geste, exactement deux couches bordées. → *Paint flashing* : rien ne doit clignoter.
+  geste, la lettre, l'enveloppe, la page et le sceau, rien de plus. → *Paint flashing* : rien ne doit clignoter.
 
 ## La file d'attente principale
 
 C'est la demande la plus stricte du produit, et elle se formule simplement :
 
-> **Du `pointerdown` à la fin de la transition (460 ms), le fil principal ne fait rien
-> d'autre que déplacer deux couches.**
+> **Du `pointerdown` à la fin de la transition (700 ms), le fil principal ne fait rien
+> d'autre que déplacer trois couches.**
 
 Interdits dans cette fenêtre, chacun pour une raison mesurable :
 
 | Travail | Coût | Où il va |
 |---|---|---|
 | `localStorage.setItem` | synchrone, 1 à 5 ms, davantage au premier accès | après la transition — voir plus bas |
-| décoder une image | **30 à 60 ms** pour une peinture de 4,2 Mpx | vague 3, pendant A1 ([chargement.md](chargement.md)) |
+| décoder une image | plusieurs millisecondes chacune | vague 3, pendant A1 ([chargement.md](chargement.md)) |
 | `fetch` + décompression | réseau, imprévisible | avant A1, jamais après |
 | charger une police | disposition + peinture de tout ce qu'elle touche | pendant A1 |
 | `import()` dynamique | analyse et exécution du module | pendant A1 |
@@ -118,7 +116,7 @@ Interdits dans cette fenêtre, chacun pour une raison mesurable :
 | `View Transitions` | capture de la page entière en image | jamais pendant le geste |
 
 La couche du dessous — A2 — **existe et est peinte avant qu'un doigt se pose**. C'est
-déjà ce que décrit le geste : deux couches, l'une monte, l'autre suit de 9 %. Le geste ne
+déjà ce que décrit le geste : la lettre monte, l'enveloppe descend, la page suit de 9 %. Le geste ne
 fabrique rien, il déplace ce qui est prêt.
 
 ## Écrire le journal sans bloquer
@@ -169,6 +167,25 @@ se voit. Le prix accepté est un saut d'au plus 9px à l'instant où le doigt se
 élément décoratif, alors que le doigt entraîne déjà toute la feuille.
 
 Sous `prefers-reduced-motion: reduce`, elle n'existe pas et l'ouverture tombe à 120 ms.
+
+## Ce qui vit
+
+Depuis le 22/12/2026, un pli ouvert bouge : une petite dizaine de couches qui prennent le vent, en
+animation CSS composée, et un canevas de pétales. La règle du geste ne change pas, et voici
+comment elle tient :
+
+- **rien ne se balance sous le doigt** pendant le dépliage : le tableau d'A2 est replié
+  (`data-attend`) et n'est animé qu'à l'ouverture, et le bouquet d'A1 se fige au premier
+  mouvement (`data-tire`) ;
+- **les pétales d'A1 sont l'exception, nommée** : sept au plus, et ils continuent. Les couper d'un
+  coup sous le doigt se verrait plus que leur coût ;
+- le canevas s'arrête de lui-même quand il est vide, et n'existe pas sous
+  `prefers-reduced-motion`.
+
+Mesuré le 22/12/2026 dans Chromium, processeur bridé ×4 : 60 images par seconde au repos, pendant
+le dépliage et après ; **une tâche de 64 ms apparaît parfois au dépliage** (16 ms sans bride) ; script 25 ms et mise en page 132 ms par seconde
+pendant l'éclosion, 11 et 47 ensuite. **Ce n'est pas la mesure qui fait foi** : la
+cadence à 120 Hz et la chauffe se regardent sur les deux téléphones.
 
 ## Une durée écrite en CSS ne se lit pas avec `parseFloat`
 

@@ -13,14 +13,6 @@
 import '../styles/tokens.css'
 import '../styles/pli.css'
 
-// L'ATELIER EST DANS CETTE PAGE, ET SON CODE NE TOURNE PAS TANT QU'ON N'Y VA PAS.
-//
-// L'import est statique : une seule page, un seul fichier, aucune requête de plus
-// (docs/architecture.md#une-seule-page). Ce qui reste paresseux, c'est l'EXÉCUTION — le
-// module ne fait rien à l'import, il attend `tenirLAtelier()`. Sans cette porte, ouvrir un
-// pli sur son téléphone à elle armerait six écrans, poserait un observateur de vue et
-// lirait mon tiroir dans `localStorage`, sur le chemin critique du texte qu'elle attend.
-import { refermerLAtelier, tenirLAtelier } from '../atelier/main.ts'
 import { decoder, type Pli } from '../lib/codec.ts'
 import {
   empreinte,
@@ -32,9 +24,10 @@ import {
 } from '../lib/journal.ts'
 import { lire, suivre, type Route } from '../lib/routeur.ts'
 import { ecrire, ETIQUETTES } from './a1.ts'
-import { preparer } from './fond.ts'
+import { FEUILLES, preparer, rechargerUneFois } from './fond.ts'
+import type { Petales } from './petales.ts'
 import { armer, type Geste } from './geste.ts'
-import { chemin, journal, rappel, rappeler, refermer } from './plis.ts'
+import { adresser, lettre, perdre, chemin, journal, rappel, rappeler, refermer } from './plis.ts'
 
 // Ordre imposé par docs/chargement.md : si le hash est un #p=, le fetch part en TOUTE
 // première instruction, avant qu'on décode quoi que ce soit. C'est la seule requête que le
@@ -103,7 +96,8 @@ window.addEventListener('hashchange', () => {
 })
 
 function poser(ecran: HTMLElement): void {
-  if (chargement || CALME.matches) return
+  // Une traversée fait déjà son propre passage : un fondu de plus se verrait double.
+  if (chargement || CALME.matches || document.documentElement.dataset['traverse']) return
   ecran.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: POSE,
     easing: 'cubic-bezier(.32,.72,0,1)',
@@ -127,6 +121,7 @@ function montrer(ecran: HTMLElement | null): void {
   for (const couche of cadre?.querySelectorAll<HTMLElement>('.pli__dessus') ?? []) {
     couche.hidden = couche !== ecran
   }
+  if (ecran && (ecran === c4 || ecran === horsLigne)) perdre(ecran)
   if (ecran && ecran !== avant) poser(ecran)
   // La couche du dessous ne se montre que pour elle-même — la relecture, qui n'a pas de
   // couche du dessus. Le geste, lui, la découvre en tirant : il ne passe pas par ici.
@@ -255,7 +250,7 @@ async function pliDe(route: Route): Promise<Apport> {
       throw new ReseauCoupe('pas de réseau', { cause })
     }
     const payload = texte.trim()
-    return { pli: await decoder(payload), payload }
+    return { pli: await adresser(await decoder(payload)), payload }
   }
 
   throw new Error('lien abîmé')
@@ -303,6 +298,20 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') rangerAuJournal()
 })
 
+// ── les pétales ──────────────────────────────────────────────────────────────────────
+
+let petales: Petales | null = null
+/** Le timbre se pose : une bouffée part de dessous, plus large quand elle dit oui. */
+const feter = (oui: boolean): void => petales?.envol(0.45, oui ? 30 : 12)
+/** Un canevas pour toute la session. Sans lui, il manque des pétales et rien d'autre. */
+async function lesPetales(): Promise<Petales | null> {
+  if (!petales && cadre) {
+    const quoi = await import('./petales.ts').catch(() => null)
+    if (quoi) petales ??= quoi.semer(cadre)
+  }
+  return petales
+}
+
 // Seule la dernière route écrit. Sans ce jeton, un poème lent suivi d'un lien valide
 // masquerait, en arrivant en retard, un pli parfaitement décodé.
 let generation = 0
@@ -338,8 +347,12 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
   if (mienne !== generation) return mienne
   entreeDuPli = { h, c: payload }
 
-  await preparer(dessous, pli, ETIQUETTES[pli.t])
+  const scene = await preparer(dessous, pli, ETIQUETTES[pli.t], true)
   if (mienne !== generation) return mienne
+  if (!scene) {
+    montrer(horsLigne)
+    return mienne
+  }
 
   // La marque d'A2 mène au journal, comme sur tous les écrans du lecteur. Elle a longtemps
   // été le SEUL chemin des trois types sans réponse ; depuis qu'ils ont « c'est lu » et
@@ -364,16 +377,28 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
   // si elle quitte avant de déplier, personne n'attend plus cette promesse.
   couches.catch(() => {})
 
+  // Quelques pétales passent devant l'enveloppe. Ils n'arrivent qu'ici : le texte est lu, A2
+  // est peinte, il ne reste rien à disputer au réseau ni au fil principal.
+  scene.fleurir(a1)
+  void lesPetales().then((p) => {
+    if (mienne === generation && a1 && !a1.hidden && !a1.inert) p?.flaner(4)
+  })
+
   geste ??= armer({
     cadre,
     dessus: a1,
     dessous,
+    volet: a1.querySelector('.volet') as HTMLElement,
     invite: a1.querySelector('.invite'),
     bouton: a1.querySelector('.deplier'),
     // Le geste s'arme une seule fois pour tous les plis de la session : ces deux fonctions
     // lisent l'entrée du pli à l'écran, elles ne la capturent pas.
     auSeuil: () => {
       aRanger = entreeDuPli
+      // L'enveloppe cède : ce qui attendait dedans éclôt, et des pétales s'en échappent.
+      scene.vivre(dessous)
+      petales?.laisser()
+      petales?.envol(0.7, 20)
     },
     // Le pli est déplié : l'entrée s'écrit, et le poème reprend son doigt. A1 n'a plus
     // de peinture à rendre depuis qu'il n'en porte plus (src/lecteur/a1.ts).
@@ -381,6 +406,8 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
       rangerAuJournal()
       rendreLeDefilement()
       poserLesCouches?.()
+      // Là où il y a des fleurs, il en tombe encore un de temps en temps.
+      if (dessous.matches('[data-type="inv"], [data-type="poe"]')) petales?.flaner(2)
     },
   })
 
@@ -394,10 +421,12 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
           cadre,
           dessous,
           pli,
+          lettre: lettre(pli),
           noter: (mot) => noterLaReponse(h, payload, mot),
+          feter,
         })
       } else {
-        quoi.armerLaFermeture({ cadre, dessous, etiquette: ETIQUETTES[pli.t] })
+        quoi.armerLaFermeture({ cadre, dessous, pli, etiquette: ETIQUETTES[pli.t], lettre: lettre(pli), feter })
       }
     })
   }
@@ -416,8 +445,13 @@ async function relireLePli(pli: Pli, mot: string | null): Promise<void> {
   const mienne = generation
   // La même vague 3 que le dépliage, et le même A2 au bout : un pli relu est le pli, pas
   // un résumé. Il n'y a simplement plus de feuille à tirer par-dessus.
-  await preparer(dessous, pli, ETIQUETTES[pli.t])
+  const scene = await preparer(dessous, pli, ETIQUETTES[pli.t], false)
   if (mienne !== generation) return
+  if (!scene) {
+    montrer(horsLigne)
+    return
+  }
+  scene.vivre(dessous)
   rappeler(dessous, mot)
   montrer(null)
   // La couche du dessous vit d'habitude sous une feuille qu'on tire : le geste la pose 9 %
@@ -452,6 +486,33 @@ async function montrerLeJournal(): Promise<void> {
   const mienne = generation
   const ecran = await journal(cadre)
   if (mienne === generation) montrer(ecran)
+  // Le journal est la seule porte de l'atelier : on le demande pendant qu'on lit la liste,
+  // pour que la traversée parte au doigt et non au réseau.
+  demanderLAtelier().catch(() => {})
+}
+
+// ── l'atelier ────────────────────────────────────────────────────────────────────────
+//
+// La même page et le même routeur, mais son code arrive À LA VOLÉE : balisage, feuille et
+// module ensemble. Rien de lui n'est dans le document qu'elle attend
+// (docs/architecture.md#une-seule-page).
+
+let demande: Promise<typeof import('../atelier/main.ts')> | null = null
+function demanderLAtelier(): Promise<typeof import('../atelier/main.ts')> {
+  demande ??= import('../atelier/main.ts')
+  // Un réseau coupé ne condamne pas l'atelier pour toute la session : on redemandera.
+  demande.catch(() => {
+    demande = null
+  })
+  return demande
+}
+
+/** Ses écrans sortent de la vue et du clavier, sans rien oublier de là où j'en étais. */
+function montrerLAtelier(vu: boolean): void {
+  const atelier = document.querySelector<HTMLElement>('#atelier')
+  if (!atelier) return
+  atelier.hidden = !vu
+  atelier.inert = !vu
 }
 
 /**
@@ -474,7 +535,7 @@ async function montrerLeJournal(): Promise<void> {
  * Le sens vit sur la racine le temps de la transition : c'est ce qui fait que le retour
  * défait l'aller au lieu de rejouer le même geste.
  */
-function traverser(sens: 'aller' | 'retour', changer: () => Promise<unknown> | void): void {
+function traverser(sens: 'aller' | 'retour' | 'ranger', changer: () => Promise<unknown> | void): void {
   const demarrer = document.startViewTransition
   if (CALME.matches || typeof demarrer !== 'function') {
     void changer()
@@ -498,6 +559,7 @@ let cote: 'lecteur' | 'atelier' = 'lecteur'
 function afficherLeLecteur(route: Route): Promise<unknown> | void {
   rangerAuJournal()
   reprendreLeDefilement()
+  petales?.laisser()
   // Une adresse qu'on quitte emporte ses couches qui montent : A3, A4 et A5 appartiennent
   // au pli qu'on vient de lire, pas à l'écran qui arrive.
   retirerLesCouchesQuiMontent()
@@ -524,7 +586,7 @@ function afficherLeLecteur(route: Route): Promise<unknown> | void {
       montrer(c4)
       return
     }
-    return decoder(entree.c).then(
+    return decoder(entree.c).then(adresser).then(
       (pli) => {
         if (mienne !== generation) return
         // Une invitation déjà répondue arrive sur C2, le rappel ; tout le reste est le pli
@@ -588,15 +650,32 @@ suivre((route) => {
   // L'ATELIER · l'autre côté de la même page. Il n'a ni pli ni geste : le cadre s'en va
   // entier, et ses six écrans prennent l'écran (docs/parcours.md#latelier).
   if (route.ecran === 'atelier') {
-    ++generation
+    const mienne = ++generation
     rangerAuJournal()
     retirerLesCouchesQuiMontent()
-    cote = 'atelier'
-    traverser('aller', () => {
-      montrer(null)
-      if (cadre) cadre.hidden = true
-      tenirLAtelier()
-    })
+    // À froid — l'icône de l'atelier, un rechargement — A1 est dans le document, sans aucun
+    // pli derrière : il s'efface tout de suite. Depuis le journal, la liste reste à l'écran
+    // jusqu'à ce que la traversée puisse partir.
+    if (chargement && cadre) cadre.hidden = true
+    demanderLAtelier().then(
+      (atelier) => {
+        if (mienne !== generation) return
+        cote = 'atelier'
+        const changer = (): void => {
+          montrer(null)
+          if (cadre) cadre.hidden = true
+          atelier.tenirLAtelier((type) => FEUILLES[type]())
+          montrerLAtelier(true)
+        }
+        if (chargement) changer()
+        else traverser('aller', changer)
+      },
+      () => {
+        if (mienne !== generation) return
+        rechargerUneFois()
+        montrer(horsLigne)
+      },
+    )
     return
   }
 
@@ -606,12 +685,18 @@ suivre((route) => {
   if (cote === 'atelier') {
     cote = 'lecteur'
     traverser('retour', () => {
-      refermerLAtelier()
+      montrerLAtelier(false)
       return afficherLeLecteur(route)
     })
     return
   }
 
-  refermerLAtelier()
+  // LE PLI SE RANGE — d'A4 ou d'A5 au journal, le timbre de l'enveloppe devient la vignette de
+  // sa ligne : elle voit où il va (src/styles/vivant.css).
+  if (route.ecran === 'journal' && cadre?.querySelector('.pli__monte[data-posee] .timbre')) {
+    traverser('ranger', () => afficherLeLecteur(route))
+    return
+  }
+
   void afficherLeLecteur(route)
 })

@@ -1,0 +1,422 @@
+@import './lettre.css';
+
+/* ==========================================================================
+   CE QUI VIT — tout le mouvement qui n'est pas une feuille qu'on tire.
+
+   Trois temps, et chacun a sa raison :
+     · ÉCLORE — au moment où le pli s'ouvre, une fois : les fleurs poussent, la photo se
+       développe, les mots arrivent l'un après l'autre. `data-attend` les tient repliés ; le
+       retirer lance tout (src/lecteur/vivant.ts) ;
+     · SE BALANCER — ensuite, tant qu'elle regarde : lent, petit, jamais synchronisé ;
+     · RIEN — sous `prefers-reduced-motion`, tout est déjà là, posé.
+
+   `transform` et `opacity` seuls. Le balancement ne tourne pas pendant le geste : il
+   commence quand le pli est ouvert (docs/fluidite.md#ce-qui-vit).
+   ========================================================================== */
+.vivant,
+.plan {
+  position: absolute;
+  pointer-events: none;
+}
+
+.vivant {
+  transition: transform 2600ms var(--eclot) 200ms, opacity 1100ms ease-out 200ms;
+}
+
+.image .vivant img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 1;
+  transform-origin: inherit;
+}
+
+/* Un plan est peint sur la même toile que le fond, et cadré comme lui. */
+.plan {
+  inset: 0;
+}
+
+.vivant--droite {
+  transition-delay: 330ms;
+}
+
+.vivant--fond {
+  transition-duration: 3000ms, 1300ms;
+}
+
+/* Le soleil se lève derrière les collines : il est lourd, et il a le temps. */
+[data-type='inv'] .plan--soleil,
+[data-type='inv'] .plan--halo {
+  transition: transform 3200ms cubic-bezier(0.2, 0.7, 0.2, 1) 160ms, opacity 2600ms ease-out 500ms;
+}
+
+.mot {
+  display: inline-block;
+  transition: transform 900ms var(--eclot), opacity 420ms var(--courbe);
+  transition-delay: var(--quand, 0ms);
+}
+
+/* Une pensée arrive plus lentement encore. Un vers aussi. */
+[data-type='pen'] .mot,
+[data-type='poe'] .voix .mot {
+  transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), ease-out;
+  transition-duration: 1500ms, 1200ms;
+}
+
+/* L'ÉCRITURE — le cache avance, l'encre recule d'autant : elle paraît sans bouger. Le bord du
+   cache est flou, et il déborde pour ne couper ni une boucle ni un jambage. */
+.ecrit {
+  display: inline-block;
+  vertical-align: top;
+  max-width: calc(100% + 1.5em);
+  padding: 0.3em 1em 0.3em 0.5em;
+  margin: -0.3em -1em -0.3em -0.5em;
+  overflow: clip;
+  mask: linear-gradient(90deg, black calc(100% - 0.9em), transparent);
+}
+
+.ecrit span {
+  display: inline-block;
+}
+
+.ecrit,
+.ecrit span {
+  transition: transform var(--duree) cubic-bezier(0.45, 0.1, 0.4, 1) var(--quand, 0ms);
+}
+
+[data-attend] .ecrit {
+  transform: translate3d(-101%, 0, 0);
+}
+
+/* 101 % du cache, compté sur l'encre : le retrait des deux côtés s'ajoute. */
+[data-attend] .ecrit span {
+  transform: translate3d(calc(101% + 1.515em), 0, 0);
+}
+
+.faits,
+.pli__dessous button.action {
+  transition: transform 900ms var(--eclot), opacity 420ms var(--courbe);
+  transition-delay: var(--quand, 0ms);
+}
+
+.image--photo {
+  transition: transform 1100ms var(--eclot) 200ms, opacity 300ms var(--courbe) 200ms;
+}
+
+.tirage::after {
+  transition: opacity 2600ms ease-out 460ms;
+}
+
+/* LE BOUQUET — il sort de l'enveloppe quand tout est prêt derrière : c'est lui qui dit
+   « tu peux ». Il n'est pas dans le document, `fond.ts` le pose. */
+.bouquet {
+  position: absolute;
+  right: -5%;
+  bottom: calc(var(--pliure) - 8px);
+  width: 47%;
+  aspect-ratio: 620 / 900;
+  transform-origin: 62% 100%;
+  transition: transform 2400ms var(--eclot), opacity 900ms ease-out;
+  pointer-events: none;
+}
+
+.bouquet[data-attend] {
+  transform: translate3d(0, 34%, 0) scale(0.94, 0.86) rotate(3deg);
+  opacity: 0;
+}
+
+.bouquet img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: inherit;
+}
+
+/* — replié, avant qu'elle ouvre ————————————————————————————— */
+[data-attend] .mot {
+  opacity: 0;
+  transform: translate3d(0, 0.45em, 0);
+}
+
+[data-attend][data-type='pen'] .mot,
+[data-attend][data-type='poe'] .voix .mot {
+  transform: translate3d(0, 0.32em, 0);
+}
+
+[data-attend] .faits {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+[data-attend] button.action {
+  opacity: 0;
+}
+
+[data-attend] :is(.vivant--gauche, .vivant--droite) {
+  opacity: 0;
+}
+
+[data-attend] .vivant--gauche {
+  transform: translate3d(-4%, 30%, 0) scale(0.95, 0.86) rotate(-3deg);
+}
+
+[data-attend] .vivant--droite {
+  transform: translate3d(4%, 30%, 0) scale(0.95, 0.86) rotate(3deg);
+}
+
+[data-attend] .vivant--fond {
+  transform: translate3d(0, 40%, 0) scale(0.97, 0.84);
+}
+
+[data-attend][data-type='inv'] .plan--soleil,
+[data-attend][data-type='inv'] .plan--halo {
+  transform: translate3d(0, 38%, 0);
+}
+
+[data-attend][data-type='inv'] .plan--halo {
+  opacity: 0;
+}
+
+[data-attend] .vivant--loin {
+  transform: translate3d(-16%, 0, 0);
+  opacity: 0;
+}
+
+[data-attend] .vivant--pres {
+  transform: translate3d(22%, 0, 0);
+  opacity: 0;
+}
+
+[data-attend] .vivant--branche {
+  transform: rotate(-7deg) scale(0.96);
+  opacity: 0;
+}
+
+[data-attend][data-type='sou'] .image--photo {
+  transform: translate3d(0, -30px, 0) rotate(-6deg) scale(1.04);
+  opacity: 0;
+}
+
+[data-attend] .tirage::after {
+  opacity: 1 !important;
+}
+
+/* — et ensuite, tant qu'elle regarde ———————————————————————————— */
+/* Le vent n'est pas un balancier : il hésite, il forcit, il lâche. Une tige plie en même temps
+   qu'elle penche. Chaque plan le reçoit à son moment, donc une rafale traverse la page. */
+@keyframes vent {
+  0%,
+  100% {
+    transform: rotate(-0.6deg) skewX(0.3deg);
+  }
+  26% {
+    transform: rotate(0.5deg) skewX(-0.3deg);
+  }
+  58% {
+    transform: rotate(2.2deg) skewX(-1.5deg);
+  }
+  80% {
+    transform: rotate(0.4deg) skewX(-0.2deg);
+  }
+}
+
+@keyframes derive {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+  to {
+    transform: translate3d(10%, 1.5%, 0);
+  }
+}
+
+@keyframes scintille {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(-1.2%, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(1.2%, 0.5%, 0);
+  }
+}
+
+/* La lumière respire, et le soleil avec elle, à peine. */
+@keyframes rayonne {
+  from {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes chauffe {
+  to {
+    transform: scale(1.035);
+  }
+}
+
+/* La vague monte plus vite qu'elle ne repart. */
+@keyframes vague {
+  0%,
+  100% {
+    transform: translate3d(-1%, -2.2%, 0);
+    opacity: 0.55;
+  }
+  38% {
+    transform: translate3d(0.6%, 1%, 0);
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(0.8%, 1.1%, 0);
+    opacity: 0.95;
+  }
+}
+
+/* Une étoile file, une fois de temps en temps. Elle est rare, ou elle n'est rien. */
+@keyframes file {
+  0%,
+  91% {
+    opacity: 0;
+    transform: rotate(24deg) translate3d(0, 0, 0) scaleX(0.3);
+  }
+  93% {
+    opacity: 0.9;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: rotate(24deg) translate3d(230px, 0, 0) scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bouquet img,
+  [data-vit] .vivant img {
+    animation: vent 10.5s ease-in-out infinite;
+  }
+
+  .bouquet img:first-child,
+  [data-vit] .vivant--fond img {
+    animation-duration: 12.5s;
+    animation-delay: -0.9s;
+  }
+
+  [data-vit] .vivant--droite img {
+    animation-delay: -8.9s;
+  }
+
+  [data-vit] .vivant--droite.vivant--fond img {
+    animation-delay: -0.2s;
+  }
+
+  /* Pendant qu'elle tire, rien ne bouge que la feuille. */
+  [data-tire] .bouquet img {
+    animation-play-state: paused;
+  }
+
+  [data-vit] .vivant--branche img {
+    animation-duration: 14s;
+  }
+
+  [data-vit] .vivant--loin img {
+    animation: derive 31s ease-in-out infinite alternate;
+  }
+
+  [data-vit] .vivant--pres img {
+    animation: derive 22s ease-in-out infinite alternate-reverse;
+  }
+
+  [data-vit] .plan--halo img {
+    transform-origin: 65% 46%;
+    animation: rayonne 4.6s ease-in-out infinite alternate;
+  }
+
+  [data-vit][data-type='sou'] .plan--halo img {
+    transform-origin: 50% 40%;
+  }
+
+  [data-vit] .plan--soleil img {
+    transform-origin: 65% 46%;
+    animation: chauffe 4.6s ease-in-out infinite alternate;
+  }
+
+  [data-vit] .plan--reflets img {
+    animation: scintille 3.8s ease-in-out infinite;
+  }
+
+  [data-vit] .plan--ecume img {
+    animation: vague 6.4s ease-in-out infinite;
+  }
+
+  [data-vit] .plan--etoiles img {
+    animation: scintille 4.4s ease-in-out infinite;
+  }
+
+  [data-vit][data-type='pen'] .image--pleine::after {
+    content: '';
+    position: absolute;
+    top: 15%;
+    left: 8%;
+    width: 84px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, transparent, #fffaf2);
+    transform-origin: 0 50%;
+    animation: file 17s ease-out -11s infinite both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vivant,
+  .plan,
+  .bouquet,
+  .mot,
+  .faits,
+  .pli__dessous button.action,
+  .image--photo,
+  .tirage::after {
+    transition: none !important;
+  }
+}
+
+/* Les pétales passent devant tout, et ne se touchent pas. */
+.petales {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* LE PLI SE RANGE — le timbre de l'enveloppe rejoint sa ligne au journal. Le reste passe
+   d'un écran à l'autre sans bouger : il n'y a qu'une chose à suivre. */
+[data-traverse='ranger'] :is(.pli__monte[data-posee] .timbre .vignette, .plis li:first-child .vignette) {
+  view-transition-name: pli;
+}
+
+[data-traverse='ranger']::view-transition-old(root) {
+  animation: none;   /* il reste dessous : deux fondus croisés passeraient par le blanc */
+}
+
+[data-traverse='ranger']::view-transition-new(root) {
+  animation: parait 420ms ease-out 80ms both;
+}
+
+[data-traverse='ranger']::view-transition-group(pli) {
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+@keyframes parait {
+  from {
+    opacity: 0;
+  }
+}

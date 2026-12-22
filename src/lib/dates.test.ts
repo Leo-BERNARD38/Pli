@@ -5,7 +5,7 @@ process.env.TZ = 'Europe/Paris'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { depuis, heure, horodate, jour, relire } from './dates.ts'
+import { depuis, heure, horodate, jour, relire, rendezVous } from './dates.ts'
 
 const LE_3_SEPTEMBRE = new Date(2026, 8, 3, 21, 4)
 
@@ -83,4 +83,10 @@ test('aucune journée ne se raconte avec un trou', () => {
     const dit = depuis(new Date(2026, 8, 3 - n, 12, 0), maintenant)
     assert.doesNotMatch(dit, /undefined|NaN/, `à ${n} jours`)
   }
+})
+
+test('un rendez-vous se nomme en entier, et ne dit jamais « demain »', () => {
+  const maintenant = new Date(2026, 7, 21, 9, 0)
+  assert.equal(rendezVous(new Date(2026, 7, 22, 20, 0), maintenant), 'samedi 22 août · 20h00')
+  assert.equal(rendezVous(new Date(2027, 0, 1, 20, 0), maintenant), 'vendredi 1er janvier 2027 · 20h00')
 })

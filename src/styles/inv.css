@@ -1,71 +1,91 @@
-/* L'INVITATION — bandeau 46 %, titre, griffe, jusqu'à trois faits, et la seule action du
-   lecteur (docs/parcours.md#a2--la-découverte).
+/* L'INVITATION — un pré au soleil couchant, et les fleurs qui poussent quand elle déplie.
 
-   Chargée en arrière-plan pendant qu'elle regarde le volet fermé : c'est la vague 3
-   (docs/chargement.md#vague-3--pendant-quelle-regarde-le-volet). Un pli n'a qu'un type,
-   donc une seule de ces quatre feuilles est jamais demandée. */
-
-/* Le voile du bandeau, sous la tête. `.image__fondu` part de `.5` et s'éteint au tiers :
-   dessiné pour un bandeau qu'on regarde, pas pour un bandeau qu'on écrit. Mesuré sur ce que
-   le navigateur peint, la tête posée sur le drapé : **44,6 %** de « une invitation » tombait
-   sous 4,5:1 — le haut de cette toile est presque blanc.
-
-   Deux nombres, aucun estimé : **.82** est l'alpha qui ramène le pire pixel à 4,5:1 pour du
-   crème, et **20 %** la hauteur qu'occupe la tête dans le bandeau. Après elle, le voile
-   reprend exactement les arrêts de `.image__fondu` — il finit sur le papier, comme le veut
-   docs/design-system.md#les-images. */
-[data-type='inv'] .image--haute .image__fondu {
-  background: linear-gradient(
-    180deg,
-    rgba(14, 12, 11, 0.82) 0%,
-    rgba(14, 12, 11, 0.82) 20%,
-    rgba(14, 12, 11, 0) 34%,
-    rgba(247, 242, 232, 0.05) 72%,
-    var(--creme) 100%
-  );
+   Un pli n'a qu'un type, donc une seule de ces quatre feuilles est jamais demandée
+   (docs/chargement.md#vague-3--pendant-quelle-regarde-le-volet). */
+[data-type='inv'] .image--haute {
+  /* Le paysage cède avant les mots : sur un petit téléphone, une invitation longue lui
+     reprend jusqu'au tiers de la page plutôt que de réduire le titre. */
+  flex: 0 1 50%;
+  height: auto;
+  min-height: 30%;
+  background: linear-gradient(#fbd3c0, var(--creme)) 0 0 / 100% calc(100% - 2px) no-repeat;
 }
 
-/* La tête se pose DANS le bandeau, comme la maquette la montre — le corps commence sous
-   l'image, qui reste dans le flux. Les 34px et la marge de 26px sont ceux du gabarit :
-   aucun retrait nouveau (docs/design-system.md#le-gabarit). */
+[data-type='inv'] .corps {
+  flex: 1 0 auto;
+  max-height: 70%;
+  /* Le papier passe 3 px par-dessus le tableau, dont la hauteur tombe entre deux pixels : les
+     fleurs qui poussent y laissaient un filet. */
+  position: relative;
+  margin-top: -3px;
+  padding-top: 13px;
+  background: var(--creme);
+  gap: 14px;
+}
+
+/* Un pixel plus court que son cadre : réduite dans l'atelier, son bord se voyait. */
+[data-type='inv'] .image--haute > img {
+  height: calc(100% - 3px);
+}
+
+/* La tête se pose DANS le ciel. */
 [data-type='inv'] .image--haute .tete {
   position: absolute;
   inset: calc(34px + var(--encoche-haut)) var(--marge-droite) auto var(--marge-gauche);
   padding: 0;
-  color: var(--creme);
   z-index: 1;
 }
 
-/* 64px : la deuxième taille du titre (docs/design-system.md#les-mains). */
+/* Les deux bouquets dépassent l'un sur l'autre, chacun planté dans son coin. */
+[data-type='inv'] .vivant {
+  bottom: -3%;
+  height: 82%;
+  aspect-ratio: 680 / 900;
+}
+
+[data-type='inv'] .vivant--gauche {
+  left: -5%;
+  transform-origin: 34% 100%;
+}
+
+[data-type='inv'] .vivant--droite {
+  right: -6%;
+  aspect-ratio: 620 / 900;
+  transform-origin: 72% 100%;
+}
+
 [data-type='inv'] .titre {
-  font-size: 64px;
+  font-size: 58px;
 }
 
-/* La voix de l'invitation est celle du corps : le titre porte déjà la hauteur. */
+[data-type='inv'] .adresse {
+  font-size: 32px;
+  margin-bottom: -8px;
+}
+
+[data-type='inv'] .signature {
+  font-size: 30px;
+  margin-top: -12px;
+}
+
 [data-type='inv'] .voix {
-  font-size: 23px;
-  line-height: 1.32;
-  max-width: 18ch;
+  font-size: 24px;
+  line-height: 1.28;
+  max-width: 22ch;
 }
 
-/* Les faits, en composition uniforme : une ligne par fait, le premier en carmin. La
-   hiérarchie de la maquette — trois compositions distinctes, index par index — ne se devine
-   pas dans une chaîne de texte libre, et une invitation à un seul fait tomberait sur une
-   composition qui n'a pas été dessinée pour elle.
-
-   14px et .3em sont ceux de `.etiquette--forte` ; l'écart de 6px est celui de `.ligne`. */
+/* Quand et où : un petit billet, écrit à la main. */
 [data-type='inv'] .faits {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  padding: 10px 18px 12px;
+  border-radius: 4px;
+  background: var(--sable);
 }
 
 [data-type='inv'] .faits li {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+  font-family: var(--main);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.16;
 }
 
 [data-type='inv'] .faits li:first-child {

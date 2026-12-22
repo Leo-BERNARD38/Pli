@@ -5,6 +5,13 @@ projet design, et **ce qu'il ne faut pas recopier** des prototypes.
 
 À lire avant d'écrire la première ligne d'un écran.
 
+## Le design n'est plus la référence du look — 22/12/2026
+
+La direction du handoff (carmin, noir, satin, didone) a été **remplacée**, à la demande de
+l'auteur : trop sérieuse, pas assez tendre. Ce qui suit reste vrai pour les parcours et
+l'historique des écarts ; **pour les couleurs, les polices, les images et le mouvement, c'est
+[design-system.md](design-system.md) qui fait foi**, et lui seul.
+
 ## Ce qui fait foi
 
 | Question | Réponse |
@@ -31,7 +38,7 @@ Le fichier se scinde en deux à la reprise :
 Deux choses à retirer au passage :
 
 - **L'`@import` Google Fonts.** Les polices se chargent en local et sous-ensemblées
-  (voir [design-system.md](design-system.md#ce-que-ça-impose-au-chargement)).
+  (voir [design-system.md](design-system.md#les-mains)).
 - **La section 7, « le plateau ».** Elle n'existe que pour les planches de documentation.
   Seul E1 en garde `--sable-2`.
 
@@ -40,7 +47,7 @@ Deux choses à retirer au passage :
 | Élément | Dans `pli.css` | À écrire | Pourquoi |
 |---|---|---|---|
 | `--sortie` | `--sortie` | **`--courbe`** | Le jeton nomme une courbe, pas une sortie |
-| `.etiquette--fine` | `opacity: .5` | **`.62`** | 3,5:1 → 5,1:1 ; elle porte « déposé par a. » |
+| `.etiquette--fine` | `opacity: .5` | **`.62`** | 3,5:1 → 5,1:1 ; elle porte « de a. » |
 | `.pli--plein` | une classe de papier | **supprimée** | C'est `.pli--encre` + `.image--pleine` |
 | `.image--pleine` | absente | **à ajouter** | Le pendant de `.image--haute` |
 
@@ -305,7 +312,7 @@ Avant de considérer un écran fini :
 5. Le texte tient-il **aux deux extrêmes** — quatre mots et le maximum autorisé ?
 6. Les étiquettes sont-elles **en minuscules dans le code** ?
 7. Le lexique est-il respecté — aucun « valider », « champ », « erreur », « créer » ?
-8. Aucune icône, aucun SVG — **sauf les deux flèches**, devenues des tracés inline pour
+8. Aucune icône, aucun SVG — **sauf les deux flèches et le sceau**, devenus des tracés inline pour
    retirer Bodoni du premier écran ([ressources.md](ressources.md#les-deux-flèches)). Le
    dessin ne change pas, le moyen change. C'est l'unique exception, et elle est fermée.
 

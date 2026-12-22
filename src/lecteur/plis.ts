@@ -18,10 +18,6 @@ import { depuis, heure, jour, relire } from '../lib/dates.ts'
 import { entrees, type Entree, type Reponse } from '../lib/journal.ts'
 import { ETIQUETTES, numero } from './a1.ts'
 
-// La seule fois où le produit se montre lui-même : le papier froissé porte le journal vide
-// (docs/design-system.md, docs/ressources.md#la-règle-de-définition).
-import froisse from '../textures/papier-froisse-creme.webp'
-
 function element(nom: string, classe: string, texte?: string): HTMLElement {
   const e = document.createElement(nom)
   e.className = classe
@@ -110,6 +106,50 @@ function versLatelier(): HTMLElement {
   return vers
 }
 
+/**
+ * L'ENVELOPPE, côté adresse : son prénom, le mien, et l'aquarelle du pli en guise de timbre.
+ * Elle dit « c'est refermé » partout où un pli l'est — A4, A5, C3 —, et sans nom ni timbre,
+ * « il s'est perdu » sur C4. Un seul dessin pour les quatre (docs/design-system.md).
+ */
+export function lettre(pli: Pli | null): HTMLElement {
+  const e = element('div', 'lettre')
+  e.setAttribute('aria-hidden', 'true')
+  if (!pli) return e
+  const nom = element('p', 'adresse', pli.d ?? 'pour toi')
+  nom.toggleAttribute('data-long', (pli.d ?? '').length > 11)
+  const timbre = element('span', 'timbre')
+  const image = element('span', 'vignette')
+  image.dataset['type'] = pli.t
+  timbre.append(image)
+  e.append(
+    element('span', 'etiquette etiquette--fine', pli.s && `de ${pli.s}`),
+    timbre,
+    nom,
+  )
+  return e
+}
+
+/** L'enveloppe nue des écrans que le document porte lui-même. Sans sa feuille, elle ne vient
+ * pas : le mot suffit. */
+export function perdre(ecran: HTMLElement | null): void {
+  const corps = ecran?.querySelector('.corps')
+  if (!corps || corps.querySelector('.lettre')) return
+  composer().then(() => corps.prepend(lettre(null)), () => {})
+}
+
+/**
+ * Un poème est un fichier public : il ne porte pas son prénom. Il le prend au dernier pli
+ * qu'elle a reçu — rien ne sort de son téléphone (docs/donnees.md#1-le-pli).
+ */
+export async function adresser(pli: Pli): Promise<Pli> {
+  if (pli.t !== 'poe' || pli.d) return pli
+  for (const { c } of entrees()) {
+    const d = (await decoder(c).catch(() => null))?.d
+    if (d) return { ...pli, d }
+  }
+  return pli
+}
+
 /** La feuille du journal, demandée à la volée : le premier texte ne l'attend jamais. */
 let feuille: Promise<unknown> | null = null
 function composer(): Promise<unknown> {
@@ -144,39 +184,19 @@ function ligne(entree: Entree, pli: Pli, maintenant: Date): HTMLElement {
   const le = quand(entree, maintenant)
   const mot = entree.reponse ? ` · tu as répondu ${entree.reponse.mot.toLowerCase()}` : ''
 
-  lien.append(
+  // La vignette dit le type d'un coup d'œil ; son nom reste écrit, la couleur seule ne dit rien
+  // à qui ne la voit pas.
+  const vignette = element('span', 'vignette')
+  vignette.dataset['type'] = pli.t
+  const texte = element('span', 'ligne__texte')
+  texte.append(
     element('span', 'etiquette', `nº ${numero(pli.n)} · ${ETIQUETTES[pli.t]}`),
     element('span', 'voix voix--corps', nommer(pli)),
-    element('span', 'etiquette etiquette--fine', `${le}${mot}`),
+    element('span', 'etiquette etiquette--fine', `${le}${pli.s && ` · de ${pli.s}`}${mot}`),
   )
+  lien.append(vignette, texte)
   item.append(lien)
   return item
-}
-
-/**
- * L'écran vide : le papier froissé, et une phrase qui n'attend rien.
- *
- * Il compose en CRÈME sur l'encre, comme A1 et comme la pensée. Il a longtemps composé en
- * encre sur un `.image__fondu` nu — le voile du papier, qui assombrit son premier tiers de
- * `.5` avant de revenir au crème. Du texte presque noir sur un fond assombri : c'était le
- * seul couple fond/texte du produit qu'aucune mesure ne couvrait, et il ne se lisait pas.
- *
- * Le voile est celui de `.image--pleine` : `.68`, mesuré pour tenir 4,5:1 en crème
- * (pli.css). On ne remesure pas ce qui l'est déjà, on cesse de s'en passer.
- */
-function vide(): HTMLElement {
-  const image = element('div', 'image image--pleine')
-  const toile = new Image()
-  toile.src = froisse
-  toile.alt = ''
-  toile.decoding = 'async'
-  toile.style.objectPosition = '50% 25%'
-  toile.decode().then(
-    () => toile.setAttribute('data-peinte', ''),
-    () => {},
-  )
-  image.append(toile, element('div', 'image__fondu image__fondu--encre'))
-  return image
 }
 
 /**
@@ -188,7 +208,7 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
   await composer()
   const ecran = cadre.querySelector<HTMLElement>('#c1') ?? element('section', 'pli__dessus')
   ecran.id = 'c1'
-  ecran.className = 'pli__dessus'
+  ecran.className = 'pli__dessus pli--aube'
   if (!ecran.isConnected) cadre.append(ecran)
 
   const liste = entrees()
@@ -196,9 +216,7 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
   const corps = element('div', 'corps corps--haut')
 
   if (liste.length === 0) {
-    // La seule branche du journal qui porte une peinture, donc la seule qui compose en
-    // crème. Le sommaire, lui, reste sur le papier.
-    ecran.className = 'pli__dessus pli--encre'
+    // La seule branche du journal qui porte une image. Le sommaire reste sur le papier.
     corps.append(
       element('h1', 'voix', 'Rien encore.'),
       element('p', 'voix voix--corps', 'Ce que je t’enverrai restera ici.'),
@@ -206,7 +224,12 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
     // Le chemin vers l'atelier est là AUSSI quand rien n'est arrivé, et c'est voulu : c'est
     // le seul écran qu'elle verra tant qu'elle n'a rien reçu, et déposer ne demande pas
     // d'avoir reçu.
-    ecran.replaceChildren(vide(), tete('tes plis'), corps, versLatelier())
+    ecran.replaceChildren(tete('tes plis'), corps, versLatelier())
+    // Le ciel arrive derrière les mots : ils ne l'attendent pas, et s'en passent.
+    import('./scene.ts').then(
+      (scene) => ecran.querySelector('.image') ?? ecran.prepend(scene.cielVide()),
+      () => {},
+    )
     return ecran
   }
 
@@ -218,6 +241,7 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
   )
 
   const sommaire = element('ul', 'plis')
+  sommaire.toggleAttribute('data-range', document.documentElement.dataset['traverse'] === 'ranger')
   for (const lue of lues) {
     if (lue) sommaire.append(ligne(lue.entree, lue.pli, maintenant))
   }
@@ -234,7 +258,7 @@ export async function refermer(cadre: HTMLElement, pli: Pli): Promise<HTMLElemen
   await composer()
   const ecran = cadre.querySelector<HTMLElement>('#c3') ?? element('section', 'pli__dessus')
   ecran.id = 'c3'
-  ecran.className = 'pli__dessus pli--encre'
+  ecran.className = 'pli__dessus pli--aube'
   if (!ecran.isConnected) cadre.append(ecran)
 
   const corps = element('div', 'corps')
@@ -243,6 +267,7 @@ export async function refermer(cadre: HTMLElement, pli: Pli): Promise<HTMLElemen
   vers.href = '#/'
   vers.append(element('span', 'etiquette etiquette--forte', 'tes plis'), fleche())
   corps.append(
+    lettre(pli),
     element('h1', 'titre', 'déjà déplié'),
     element('p', 'voix voix--corps', 'Il est rangé, avec les autres.'),
     vers,

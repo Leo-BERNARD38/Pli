@@ -30,8 +30,10 @@ export interface Pli {
   f?: string[]
   /** la griffe */
   g?: string
-  /** la signature */
+  /** la signature : le prénom de qui écrit */
   s: string
+  /** le prénom de qui reçoit — absent des plis d'avant le 22/12/2026, et des poèmes */
+  d?: string
   /** le numéro de réponse — l'invitation seulement, jamais dans le dépôt */
   w?: string
 }
@@ -105,7 +107,7 @@ const TYPES: readonly Type[] = ['inv', 'pen', 'poe', 'sou']
 
 /**
  * Le minimum qui distingue un pli d'un json quelconque qui aurait survécu au trajet.
- * Sans ce garde, un payload à demi lisible tomberait dans l'écran — « déposé par undefined »
+ * Sans ce garde, un payload à demi lisible tomberait dans l'écran — une lettre signée « undefined »
  * plutôt que C4. On vérifie ce qui s'affiche toujours, rien de plus : les clés optionnelles
  * restent optionnelles.
  */
@@ -124,6 +126,7 @@ function estUnPli(relu: unknown): relu is Pli {
     (texte(pli.b) || (Array.isArray(pli.b) && pli.b.every(texte))) &&
     (pli.f === undefined || (Array.isArray(pli.f) && pli.f.every(texte))) &&
     absentOuTexte(pli.g) &&
+    absentOuTexte(pli.d) &&
     absentOuTexte(pli.w)
   )
 }

@@ -23,30 +23,30 @@ const EMPREINTE = '06e905485d3d3745e1fa94bdd0138854a7d2d9f42d8275afa1af9c108966e
 const CHIFFRES = 8
 
 /**
- * Tient la porte. Rend de quoi savoir si elle est déjà franchie ; `franchi` est appelé
- * quand elle vient de l'être.
+ * Tient la porte. `franchi` est appelé quand elle vient de l'être.
+ *
+ * Les barres se posent toutes seules : on ne tape que des chiffres.
  */
 export function tenirLeSeuil(ecran: HTMLElement, franchi: () => void): void {
-  const ligne = ecran.querySelector('input')
-  if (!ligne) return
+  const ligne = ecran.querySelector('input') as HTMLInputElement
+  const dit = ecran.querySelector('#seuil-dit') as HTMLElement
 
-  ligne.addEventListener('input', () => {
-    void relire()
-  })
+  ligne.addEventListener('input', async (e) => {
+    const chiffres = ligne.value.replace(/\D/g, '').slice(0, CHIFFRES)
+    // En effaçant, on ne remet pas la barre qu'on vient d'enlever.
+    if (!(e as InputEvent).inputType?.startsWith('delete')) {
+      ligne.value = chiffres.replace(/^(\d{2})(\d)/, '$1/$2').replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2')
+    }
+    if (chiffres.length < CHIFFRES) return
 
-  const relire = async (): Promise<void> => {
-    const saisie = ligne.value
-    if (saisie.replace(/\D/g, '').length < CHIFFRES) return
-
-    if (EMPREINTE && (await empreinteDuSeuil(saisie)) === EMPREINTE) {
+    if (EMPREINTE && (await empreinteDuSeuil(chiffres)) === EMPREINTE) {
+      ligne.blur()
       noterLeSeuil()
       franchi()
       return
     }
-
-    // Sans rien reprocher : la ligne se vide, et c'est tout ce qui se passe.
+    // Sans rien reprocher : la ligne se vide, et on dit qu'on peut recommencer.
     ligne.value = ''
-  }
-
-  ligne.focus()
+    dit.textContent = 'Pas celle-là. Essaie encore.'
+  })
 }

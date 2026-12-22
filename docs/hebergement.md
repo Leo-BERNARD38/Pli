@@ -11,7 +11,7 @@ dist/
   atelier/index.html      une redirection vers `#/atelier`, pour l'icône déjà posée
   assets/                 js, css, polices, peintures — noms empreintés par Vite
   plis/                   les poèmes encodés + l'index      (copié de public/)
-  icones/                 icônes, manifeste, og.png         (→ installation.md)
+  icones/                 icônes, manifeste, og.jpg         (→ installation.md)
   404.html  .nojekyll
 ```
 

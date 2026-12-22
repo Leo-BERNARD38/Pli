@@ -21,6 +21,8 @@
 // A5, elle, ne note rien : le dépliage est déjà écrit au seuil (src/lecteur/main.ts). Elle
 // referme, elle ne consigne pas.
 
+import '../styles/scelle.css'
+
 import type { Pli } from '../lib/codec.ts'
 
 // Ces deux-là existent aussi dans a2.ts, et c'est **voulu**. Les importer de là ferait de
@@ -41,7 +43,7 @@ function element(nom: string, classe: string, texte?: string): HTMLElement {
   return e
 }
 
-/** La flèche du produit — un `<use>` vers le tracé déjà dans le document, zéro requête. */
+/** La flèche du document — un `<use>`, zéro requête. */
 function fleche(): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('class', 'fleche carmin')
@@ -78,6 +80,11 @@ export interface Fermeture {
   dessous: HTMLElement | null
   /** l'étiquette du type, celle de la tête d'A2 (src/lecteur/a1.ts) */
   etiquette: string
+  pli: Pli
+  /** l'enveloppe à son nom (src/lecteur/plis.ts) : passée, jamais importée — voir plus haut */
+  lettre: HTMLElement
+  /** des pétales, quand le timbre se pose */
+  feter: (oui: boolean) => void
 }
 
 /** Ce dont la réponse a besoin pour vivre. Le retour de WhatsApp par rechargement ne passe
@@ -91,6 +98,10 @@ export interface Attaches {
   pli: Pli
   /** Noter le mot au journal, **avant** de quitter la page. */
   noter: (mot: string) => void
+  /** l'enveloppe à son nom, comme pour la fermeture */
+  lettre: HTMLElement
+  /** des pétales, quand le timbre se pose ; davantage si c'est oui */
+  feter: (oui: boolean) => void
 }
 
 /**
@@ -177,6 +188,63 @@ function couvrir(quoi: HTMLElement | null): void {
   if (quoi) quoi.inert = true
 }
 
+const CALME = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+/** Quand le timbre touche le papier, dans `scelle.css` : c'est là que les pétales partent. */
+const POSE_DU_TIMBRE = 2380
+const FIN = 3000
+
+/**
+ * LE PLI SE REFERME — sa feuille rentre dans l'enveloppe, le rabat descend, le sceau se pose,
+ * l'enveloppe se retourne sur son nom et le timbre se colle. L'exact retour de ce qu'elle a
+ * fait en l'ouvrant ; tout le mouvement est dans `src/styles/scelle.css`.
+ */
+function sceller(lettre: HTMLElement, pli: Pli): HTMLElement {
+  const scene = element('div', 'scelle')
+  scene.setAttribute('aria-hidden', 'true')
+  const dos = element('div', 'scelle__dos')
+  const feuillet = element('div', 'feuillet')
+  const dit = pli.ti.trim() || String(Array.isArray(pli.b) ? (pli.b[0] ?? '') : pli.b)
+  feuillet.append(element('p', pli.ti.trim() ? 'titre' : 'voix', dit), element('p', 'griffe', pli.s))
+  dos.append(element('i', 'rabat rabat--leve'), feuillet, element('i', 'poche'), element('i', 'rabat rabat--clos'))
+  const sceau = document.querySelector('#a1 .cachet')?.cloneNode(true)
+  if (sceau) dos.append(sceau)
+  scene.append(dos, lettre)
+  if (!CALME.matches) scene.dataset['attend'] = ''
+  return scene
+}
+
+/**
+ * Joue la scène, et la joue QUAND ELLE REGARDE. Taper « oui » l'emmène dans WhatsApp dans la
+ * même seconde : la page se scellerait dans son dos. Partie avant la fin, tout se rouvre, et
+ * se rejoue à son retour.
+ */
+function jouer(scene: HTMLElement, fete: () => void): void {
+  if (CALME.matches) return
+  let depart = 0
+  let minuteur = 0
+  const lancer = (): void => {
+    depart = performance.now()
+    delete scene.dataset['attend']
+    scene.dataset['scelle'] = ''
+    minuteur = window.setTimeout(fete, POSE_DU_TIMBRE)
+  }
+  const suivre = (): void => {
+    if (!scene.isConnected) {
+      document.removeEventListener('visibilitychange', suivre)
+    } else if (document.hidden) {
+      window.clearTimeout(minuteur)
+      if (performance.now() - depart > FIN) return
+      delete scene.dataset['scelle']
+      scene.dataset['attend'] = ''
+    } else if (scene.dataset['attend'] !== undefined) {
+      minuteur = window.setTimeout(lancer, 300)
+    }
+  }
+  document.addEventListener('visibilitychange', suivre)
+  if (!document.hidden) lancer()
+}
+
 /** L'unique action d'A2 : c'est elle qui fait monter la couche suivante, quel que soit le
  * type (src/lecteur/a2.ts). */
 function brancher(dessous: HTMLElement | null, quoi: () => void): void {
@@ -191,7 +259,7 @@ export function armerLaReponse(a: Attaches): void {
   // A3 · la réponse. Le titre de la maquette reste ; la voix, elle, était fausse — « elle
   // le saura tout de suite » promettait une remontée automatique qui n'existe pas
   // (docs/integration.md#corrections-de-contenu-dans-les-maquettes).
-  const a3 = couche('a3', 'pli__monte pli--encre')
+  const a3 = couche('a3', 'pli__monte pli--aube')
   const corps3 = element('div', 'corps corps--reparti')
   const haut3 = element('div', 'groupe')
   haut3.append(
@@ -199,7 +267,7 @@ export function armerLaReponse(a: Attaches): void {
     element(
       'p',
       'voix voix--corps',
-      'Le mot s’écrit tout seul. C’est toi qui l’envoies.',
+      `Le mot s’écrit tout seul. C’est toi qui l’envoies${a.pli.s ? ` à ${a.pli.s.replace(/\.$/, '')}` : ''}.`,
     ),
   )
 
@@ -207,18 +275,22 @@ export function armerLaReponse(a: Attaches): void {
   for (const m of MOTS) {
     const lien = document.createElement('a')
     lien.href = adresse(a.pli.w, m.message)
-    lien.append(element('span', 'etiquette', m.etiquette), fleche())
+    lien.append(element('span', 'voix', m.etiquette), fleche())
     lien.addEventListener('click', () => {
       // L'ordre, et il ne change pas : noter, puis A4, puis la sortie — que le navigateur
       // fait tout seul en suivant le lien, une fois cet écouteur revenu.
       a.noter(m.mot)
-      montrerLeMot(m.mot)
+      // Le billet choisi se détache, les deux autres se retirent, puis la page suit.
+      lien.dataset['choisi'] = ''
+      a3.inert = true
+      window.setTimeout(() => montrerLeMot(m.mot), CALME.matches ? 0 : 170)
     })
     trois.append(lien)
   }
 
-  corps3.append(
-    haut3,
+  // Les trois mots et leur note tiennent ensemble, en bas : c'est là qu'est le pouce.
+  const bas3 = element('div', 'groupe')
+  bas3.append(
     trois,
     element(
       'p',
@@ -226,12 +298,13 @@ export function armerLaReponse(a: Attaches): void {
       'un mot suffit · le reste, tu l’écriras toi-même',
     ),
   )
+  corps3.append(haut3, bas3)
   a3.append(tete('la réponse'), corps3)
 
   // A4 · le mot. Elle affiche ce qu'elle a choisi et **n'affirme rien de plus** : rien ne
   // garantit qu'elle a appuyé sur envoyer dans WhatsApp (docs/parcours.md#a4--le-mot).
-  const a4 = couche('a4', 'pli__monte pli__monte--mot pli--carmin', false)
-  const corps4 = element('div', 'corps corps--reparti')
+  const a4 = couche('a4', 'pli__monte pli__monte--mot pli--tendre', false)
+  const corps4 = element('div', 'corps')
   const haut4 = element('div', 'groupe')
   const leMot = element('h1', 'titre titre--geant')
   haut4.append(leMot, element('p', 'voix voix--corps', 'Il se referme derrière toi.'))
@@ -240,7 +313,8 @@ export function armerLaReponse(a: Attaches): void {
   // pourtant depuis le 19/08/2026 — mais il passe par la liste, un tap plus loin : c'est
   // là qu'est la ligne vers l'atelier, et A4 n'a qu'une action
   // (docs/integration.md, docs/parcours.md#le-journal).
-  corps4.append(haut4, versLesPlis())
+  const scene = sceller(a.lettre, a.pli)
+  corps4.append(scene, haut4, versLesPlis())
   a4.append(tete('ton mot'), corps4)
 
   a.cadre.append(a3, a4)
@@ -252,6 +326,7 @@ export function armerLaReponse(a: Attaches): void {
     // répondre une seconde fois. Le mot est dit, il ne se reprend pas.
     delete a3.dataset.glisse
     monter(a4)
+    jouer(scene, () => a.feter(mot === 'Oui'))
   }
 
   brancher(a.dessous, () => {
@@ -276,8 +351,8 @@ export function armerLaReponse(a: Attaches): void {
  * le seuil, et le pli reste relisible. C'est un écran de sortie, pas un état de plus.
  */
 export function armerLaFermeture(a: Fermeture): void {
-  const a5 = couche('a5', 'pli__monte pli--carmin')
-  const corps = element('div', 'corps corps--reparti')
+  const a5 = couche('a5', 'pli__monte pli--tendre')
+  const corps = element('div', 'corps')
   const haut = element('div', 'groupe')
   haut.append(
     // 56px, la taille de base du titre — et NON les 78px d'A4. Mesuré : « REFERMÉ » demande
@@ -285,17 +360,19 @@ export function armerLaFermeture(a: Fermeture): void {
     // par la droite. Le mot d'A4 est court par construction — « Oui », « Non » —, celui-ci
     // ne l'est pas (docs/design-system.md#les-mains).
     element('h1', 'titre', 'refermé'),
-    element('p', 'voix voix--corps', 'Il est à toi maintenant.'),
+    element('p', 'voix voix--corps', a.pli.d ? `Il est à toi, ${a.pli.d}.` : 'Il est à toi maintenant.'),
   )
-  corps.append(haut, versLesPlis())
+  const scene = sceller(a.lettre, a.pli)
+  corps.append(scene, haut, versLesPlis())
   // L'étiquette de la tête est CELLE DU TYPE, comme sur C3 : elle continue A2 au lieu de
   // répéter le titre en petit — la tête écrivait « refermé » à dix centimètres d'un
-  // « REFERMÉ » de 56px. Sur carmin, `.carmin` se repeint en crème (pli.css).
+  // « REFERMÉ » de 56px.
   a5.append(tete(a.etiquette), corps)
   a.cadre.append(a5)
 
   brancher(a.dessous, () => {
     couvrir(a.dessous)
     monter(a5)
+    jouer(scene, () => a.feter(false))
   })
 }

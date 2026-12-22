@@ -23,6 +23,8 @@ const MOIS = [
   'décembre',
 ] as const
 
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'] as const
+
 const LETTRES = ['', '', 'deux', 'trois', 'quatre', 'cinq', 'six'] as const
 
 /**
@@ -75,6 +77,15 @@ export function jour(quand: Date, maintenant: Date): string {
   const quantieme = quand.getDate() === 1 ? '1er' : String(quand.getDate())
   const nomme = `${quantieme} ${MOIS[quand.getMonth()]}`
   return quand.getFullYear() === maintenant.getFullYear() ? nomme : `${nomme} ${quand.getFullYear()}`
+}
+
+/**
+ * Un rendez-vous, tel qu'il s'écrit sur une invitation : « samedi 22 août · 20h00 ». La date
+ * est toujours nommée, jamais relative — un pli se relit, et « demain » y mentirait dès le
+ * lendemain.
+ */
+export function rendezVous(quand: Date, maintenant: Date): string {
+  return `${JOURS[quand.getDay()]} ${jour(quand, maintenant)} · ${heure(quand)}`
 }
 
 /**

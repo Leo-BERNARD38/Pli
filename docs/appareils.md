@@ -66,7 +66,7 @@ donc un seul jeu de réglages, pour les deux côtés :
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,
       user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#E9E2D2">
+<meta name="theme-color" content="#FDEAE1">
 ```
 
 `interactive-widget` ne sert que l'atelier — c'est le seul écran avec un clavier — et chez

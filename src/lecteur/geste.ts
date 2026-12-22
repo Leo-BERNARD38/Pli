@@ -73,6 +73,7 @@ function reglages() {
     caoutchouc: nombre('--caoutchouc'),
     entree: nombre('--entree'),
     ouvre: duree(racine, '--ouvre'),
+    deplie: duree(racine, '--deplie'),
     referme: duree(racine, '--referme'),
   }
 }
@@ -84,6 +85,8 @@ export interface Pieces {
   dessus: HTMLElement
   /** La page qui attend derrière et monte de 9 % — A2. */
   dessous: HTMLElement
+  /** L'enveloppe, enfant du dessus : la lettre en sort, elle retombe. */
+  volet: HTMLElement
   /** Le mouvement décoratif du volet, mis en pause dès que le doigt touche. */
   invite: HTMLElement | null
   /** L'alternative au geste, atteignable au clavier. */
@@ -131,7 +134,7 @@ export interface Geste {
  */
 export function armer(p: Pieces): Geste {
   const r = reglages()
-  const couches = [p.dessus, p.dessous]
+  const couches = [p.dessus, p.dessous, p.volet]
 
   let ouvert = false
   let deplie = false
@@ -185,6 +188,10 @@ export function armer(p: Pieces): Geste {
   function placer(course: number): void {
     p.dessus.style.transform = `translate3d(0,${-course * 100}%,0)`
     p.dessous.style.transform = `translate3d(0,${(1 - course) * r.entree * 100}%,0)`
+    // Le doigt tient la LETTRE. L'enveloppe annule la course de la feuille qui la porte, puis
+    // s'en va vers le bas, au carré : immobile au départ, elle ne contredit jamais le doigt.
+    const chute = course * Math.abs(course)
+    p.volet.style.transform = `translate3d(0,calc(${course * 100}cqh + ${chute * 100}% + ${chute * 90}px),0)`
   }
 
   /**
@@ -246,6 +253,7 @@ export function armer(p: Pieces): Geste {
 
   function finir(): void {
     enVol = null
+    delete p.cadre.dataset['tire']
     for (const couche of couches) couche.style.willChange = ''
     // L'invite ne revient qu'une fois le pli refermé : la faire repartir pendant qu'il
     // retombe, ça se voit (docs/fluidite.md#le-mouvement-décoratif).
@@ -274,11 +282,15 @@ export function armer(p: Pieces): Geste {
     // 62 % de son cycle à zéro, et le doigt entraîne déjà toute la feuille à ce moment-là.
     // Elle ne repart qu'une fois le pli refermé, jamais pendant qu'il retombe.
     if (p.invite) p.invite.style.animation = 'none'
+    p.cadre.dataset['tire'] = ''
   }
 
-  function poser(vers: boolean): void {
-    const duree = CALME.matches ? OUVERTURE_CALME : vers ? r.ouvre : r.referme
-    for (const couche of couches) couche.style.transition = `transform ${duree}ms var(--courbe)`
+  function poser(vers: boolean, seul = false): void {
+    // Au doigt, la feuille garde son élan. Au bouton, personne ne l'a lancée : elle s'arrache
+    // d'abord, puis elle file.
+    const duree = CALME.matches ? OUVERTURE_CALME : seul ? r.deplie * 1.4 : vers ? r.deplie : r.referme
+    const courbe = seul ? 'cubic-bezier(.6,0,.12,1)' : 'var(--courbe)'
+    for (const couche of couches) couche.style.transition = `transform ${duree}ms ${courbe}`
     // La décision se prend ici, l'écriture attend la fin de l'animation : le fil principal
     // n'a rien à faire d'autre que déplacer deux couches jusqu'à `transitionend`.
     if (vers && !ouvert) p.auSeuil()
@@ -360,6 +372,7 @@ export function armer(p: Pieces): Geste {
   /** Le doigt part vraiment : on capture, on coupe les transitions, on lance les images. */
   function partir(e: PointerEvent, quelle: 'pliure' | 'monte'): void {
     piste = quelle
+    aTire = true
     doigt = e.pointerId
     // La seule lecture de géométrie de tout le geste, prise avant la première image.
     hauteur = p.cadre.getBoundingClientRect().height
@@ -385,16 +398,31 @@ export function armer(p: Pieces): Geste {
   /** Le doigt s'est posé mais n'a pas encore dit où il va : son identité, et d'où il part. */
   let pose: { id: number; y: number } | null = null
 
+  /** Un doigt qui a tiré n'a pas touché : le `click` que le navigateur en déduirait se perd. */
+  let aTire = false
+  p.cadre.addEventListener(
+    'click',
+    (e) => {
+      // `detail` vaut 0 au clavier, qui n'a jamais tiré.
+      if (!aTire || e.detail === 0) return
+      aTire = false
+      e.stopPropagation()
+      e.preventDefault()
+    },
+    true,
+  )
+
   p.cadre.addEventListener('pointerdown', (e) => {
-    // Ce qui agit fait son travail tout seul : le geste ne le lui prend pas. Le bouton
-    // « déplier » du clavier, « répondre » et « c'est lu » en bas d'A2, les trois liens
-    // d'A3, la marque — sans le `a`, `touch-action: none` avalait le tap et la réponse ne
-    // partait jamais.
+    aTire = false
+    // Un lien garde son doigt : les trois réponses d'A3, la marque. Un BOUTON, lui, se tire
+    // comme le reste — « déplier » est au milieu du volet, exactement là où le pouce se pose,
+    // et la feuille refusait de partir de là (22/12/2026). Le tap n'y perd rien : rien n'est
+    // capturé avant le sixième pixel.
     // `pose` compte autant que `doigt` : entre le contact et le sixième pixel, un second
     // contact écrasait le premier sans l'avoir capturé — le doigt qui menait le geste
     // devenait orphelin, ses mouvements ne correspondaient plus à rien. Une main qui frôle
     // l'écran suffit.
-    if (doigt !== null || pose !== null || (e.target as Element | null)?.closest('a, button')) {
+    if (doigt !== null || pose !== null || (e.target as Element | null)?.closest('a')) {
       return
     }
     // Un poème ouvert défile, et c'est la seule exception à « un pli = un écran »
@@ -487,7 +515,7 @@ export function armer(p: Pieces): Geste {
     if (ouvert) return
     preparer()
     // Deux images de battement, le temps que la couche existe avant qu'on la déplace.
-    requestAnimationFrame(() => requestAnimationFrame(() => poser(true)))
+    requestAnimationFrame(() => requestAnimationFrame(() => poser(true, true)))
   })
 
   p.dessus.addEventListener('transitionend', (e) => {

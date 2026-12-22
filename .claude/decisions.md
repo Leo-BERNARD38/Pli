@@ -43,7 +43,7 @@ chantier est dans [`chantier.md`](chantier.md), les valeurs dans [`memo.md`](mem
   1536 × 2752, 1296 × 2304 pour le drapé, copiées telles quelles. Régénérer ≥ 1800 aurait
   demandé un nouveau tirage de chaque toile, qui ne serait pas identique — et au-delà de
   1080 de large, rien n'est visible de plus sur son téléphone
-  ([ressources.md](../docs/ressources.md#la-règle-de-définition)).
+  ([ressources.md](../docs/ressources.md#les-aquarelles)).
 - **18/08/2026 — la plage de caractères des sous-ensembles vaut pour les quatre familles.**
   `ressources.md` ne donnait la plage exacte que pour Newsreader. Bodoni porte aussi le titre
   en cours de frappe dans l'atelier, du texte libre en casse normale : le réduire à
@@ -689,3 +689,44 @@ n'était visible dans un diff, aucun relecteur ne les avait vues, et `npm run ve
   Ce qui **n'est pas** réparé, et qui est nommé : Safari ne connaît pas `interactive-widget`,
   et `--vue-h` seule n'y rattrape pas le déplacement. L'atelier ne se voit que sur mon
   Android, et le manque ne se mesure pas d'ici.
+
+### L'établi et la nouvelle direction — 22/12/2026
+
+- **On écrit sur le pli, plus dans des lignes à côté.** Trois questions et un aperçu réduit
+  demandaient d'imaginer le résultat. L'établi remplace D1, D2, D2p et D3
+  ([parcours.md](../docs/parcours.md#létabli)). Sont partis avec eux : la ligne qui donnait la
+  longueur du lien, et la signature pli par pli — elle vit dans les réglages.
+- **La direction carmin, noir et satin est abandonnée.** Le retour de l'auteur : « ça fait pas trop
+  amour », trop sérieux, et une pointe de boudoir. Le rouge profond, le tissu drapé et les
+  capitales didones disaient le désir et la mode ; on voulait la tendresse. D'où le papier clair,
+  la prune au lieu du noir, l'écriture à la main, les fleurs. Cela renverse « aucune figuration »,
+  « pas d'image sur le poème », « on n'anime pas pour animer » et « le cachet numéroté ».
+- **Les images sont peintes par du code.** Pas de banque d'images ni de licence, des couches qui
+  peuvent bouger, et sept fois moins lourd.
+- **Le cachet est un cœur**, et le numéro est sur la lettre.
+- **Deux sources de polices restent sans être servies** : les flèches s'y mesurent.
+- **L'aperçu du lien passe en JPEG et change de nom** : `og.png` devient `og.jpg`. Un aperçu déjà
+  affiché dans une conversation est gardé par WhatsApp.
+
+### Les prénoms, et moins de kitsch — 22/12/2026
+
+- **22/12/2026 — le pli porte les deux prénoms.** Une clé optionnelle `d`, `v` inchangé : les vieux
+  liens restent lisibles. Un poème n'en porte pas, son fichier est public.
+- **22/12/2026 — le cœur de cire et les cœurs volants sont retirés.** Le relief et le symbole
+  faisaient kitsch. À la place : un sceau plat à l'initiale de qui écrit, et une enveloppe à son nom.
+- **22/12/2026 — les flèches didones sont remplacées** par un trait à la main, et `fleches.py`,
+  Bodoni et Space Mono quittent le dépôt.
+- **22/12/2026 — `vivant.css` passe en vague 3.** Rien d'A1 n'en dépend.
+
+### Le mouvement raconte — 22/12/2026
+
+- **La lettre sort de l'enveloppe.** Tout l'écran glissait d'un bloc : rien ne s'ouvrait. Les deux
+  papiers s'écartent, le sceau se rompt entre eux. « Deux couches » devient trois, mesuré à 60 i/s.
+- **La fermeture est l'ouverture à l'envers**, et elle attend qu'elle regarde.
+- **Les scènes sont peintes en plans** : soleil, collines, deux plans par touffe, vague. D'un seul
+  bloc, un bouquet penchait comme un carton et le soleil ne pouvait pas se lever.
+- **`a2.ts`, `vivant.ts` et `bouquet.ts` quittent le document** pour `scene.ts`, en vague 3 : le
+  plafond tient sans être relevé. Si la scène n'arrive pas, c'est « pas de réseau » qui le dit.
+- **C5 bouge**, contre « un chargement n'a pas à être accompagné » : demandé par l'auteur.
+- **Rien ne rebondit.** `--ressort` est retiré : l'auteur trouvait le rebond des fleurs enfantin. Tout
+  ce qui pousse monte lentement et se dépose, sans dépasser ni s'écraser.

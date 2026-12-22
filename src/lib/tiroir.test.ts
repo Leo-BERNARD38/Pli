@@ -6,13 +6,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
+  brouillon,
   calerLeCompteur,
   deposes,
   empreinteDuSeuil,
   fixerLeProchainNumero,
+  noterLeBrouillon,
   noterLeSeuil,
   noterLesReglages,
   noterUnDepot,
+  numeroDeReponse,
   prochainNumero,
   reglages,
   seuilFranchi,
@@ -68,18 +71,18 @@ test('le seuil se pose une fois', () => {
   assert.equal(seuilFranchi(), true)
 })
 
-test('un tiroir neuf rend deux lignes vides, jamais rien', () => {
+test('un tiroir neuf rend trois lignes vides, jamais rien', () => {
   bacNeuf()
-  assert.deepEqual(reglages(), { w: '', s: '' })
-  noterLesReglages({ w: '336XXXXXXXX', s: 'a.' })
-  assert.deepEqual(reglages(), { w: '336XXXXXXXX', s: 'a.' })
+  assert.deepEqual(reglages(), { w: '', s: '', d: '' })
+  noterLesReglages({ w: '336XXXXXXXX', s: 'a.', d: 'b.' })
+  assert.deepEqual(reglages(), { w: '336XXXXXXXX', s: 'a.', d: 'b.' })
 })
 
 test('un tiroir abîmé à la main se lit comme un tiroir neuf', () => {
   const bac = bacNeuf()
   bac.setItem('pli.v1.reglages', '{ceci n’est pas du JSON')
   bac.setItem('pli.v1.deposes', 'null')
-  assert.deepEqual(reglages(), { w: '', s: '' })
+  assert.deepEqual(reglages(), { w: '', s: '', d: '' })
   assert.deepEqual(deposes(), [])
   assert.equal(prochainNumero(), 1)
 })
@@ -134,11 +137,32 @@ test('vider l’historique n’emporte que lui — le compteur ne recule pas', (
   bacNeuf()
   noterUnDepot({ n: 1, t: 'inv', ti: 'la première', c: '2aaa' }, LE_3_SEPTEMBRE)
   noterUnDepot({ n: 2, t: 'pen', ti: '', c: '2bbb' }, PLUS_TARD)
-  noterLesReglages({ w: '33600000000', s: 'l.' })
+  noterLesReglages({ w: '336XXXXXXXX', s: 'l.', d: '' })
   viderLesDeposes()
   assert.deepEqual(deposes(), [])
   // Les nº 1 et 2 sont dans une conversation : le prochain reste le 3.
   assert.equal(prochainNumero(), 3)
-  assert.deepEqual(reglages(), { w: '33600000000', s: 'l.' })
+  assert.deepEqual(reglages(), { w: '336XXXXXXXX', s: 'l.', d: '' })
   assert.equal(seuilFranchi(), false)
+})
+
+test('le numéro de réponse prend la forme que WhatsApp attend', () => {
+  const attendu = '33' + '600000000'
+  assert.equal(numeroDeReponse('06 00 00 00 00'), attendu)
+  assert.equal(numeroDeReponse('+33 6 00 00 00 00'), attendu)
+  assert.equal(numeroDeReponse('0033600000' + '000'), attendu)
+  assert.equal(numeroDeReponse(attendu), attendu)
+  // À moitié tapé, ce n'est pas un numéro : l'invitation n'irait nulle part.
+  assert.equal(numeroDeReponse('06 00'), '')
+  assert.equal(numeroDeReponse(''), '')
+})
+
+test('ce qui est écrit survit, et s’oublie quand le pli est parti', () => {
+  bacNeuf()
+  assert.equal(brouillon(), null)
+  const ecrit = { t: 'sou' as const, ti: 'la mer', b: 'on avait froid', quand: '', ou: '' }
+  noterLeBrouillon(ecrit)
+  assert.deepEqual(brouillon(), ecrit)
+  noterLeBrouillon(null)
+  assert.equal(brouillon(), null)
 })

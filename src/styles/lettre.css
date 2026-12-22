@@ -1,0 +1,69 @@
+@import './vignette.css';
+
+/* L'ENVELOPPE, côté adresse — un pli refermé, vu de l'extérieur : à qui, de qui, et
+   l'aquarelle du pli en guise de timbre. A4, A5 et C3 la portent ; C4 la montre nue. */
+.lettre {
+  position: relative;
+  flex: 0 1 auto;
+  width: min(272px, 88%);
+  aspect-ratio: 272 / 178;
+  margin: auto;
+  padding: 16px 18px;
+  display: flex;
+  background: var(--rose);
+  border-radius: 5px;
+  box-shadow:
+    0 1px 2px rgba(120, 60, 80, 0.18),
+    0 20px 34px -16px rgba(120, 60, 80, 0.42);
+  rotate: -2deg;
+}
+
+/* Nue, on la voit de dos : les plis du papier, et rien d'écrit. */
+.lettre:empty {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.7px), rgba(120, 60, 80, 0.2) 50%, transparent calc(50% + 0.7px)) 0 100% / 50% 58% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 0.7px), rgba(120, 60, 80, 0.2) 50%, transparent calc(50% + 0.7px)) 100% 100% / 50% 58% no-repeat,
+    linear-gradient(to bottom left, var(--rabat) 50%, transparent calc(50% + 0.7px)) 0 0 / 50% 58% no-repeat,
+    linear-gradient(to bottom right, var(--rabat) 50%, transparent calc(50% + 0.7px)) 100% 0 / 50% 58% no-repeat,
+    var(--rose);
+}
+
+.lettre .adresse {
+  position: absolute;
+  inset: 52% 18px auto;
+  text-align: center;
+  font-size: 38px;
+  white-space: nowrap;
+}
+
+
+.lettre .adresse[data-long] {
+  font-size: 27px;
+}
+
+/* Le timbre : un bord dentelé, taillé au masque. */
+.timbre {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px;
+  background: var(--creme);
+  rotate: 2deg;
+  mask:
+    radial-gradient(circle, transparent 1.7px, black 2.1px) -3px -3px / 6px 6px,
+    linear-gradient(black, black) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+}
+
+.timbre .vignette {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@keyframes flotte {
+  from {
+    transform: translate3d(0, 3px, 0) rotate(-0.6deg);
+  }
+  to {
+    transform: translate3d(0, -5px, 0) rotate(1deg);
+  }
+}
