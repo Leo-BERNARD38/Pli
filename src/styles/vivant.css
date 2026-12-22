@@ -20,7 +20,7 @@
 }
 
 .vivant {
-  transition: transform 1500ms var(--ressort) 200ms, opacity 500ms var(--courbe) 200ms;
+  transition: transform 2600ms var(--eclot) 200ms, opacity 1100ms ease-out 200ms;
 }
 
 .image .vivant img {
@@ -43,10 +43,10 @@
 }
 
 .vivant--fond {
-  transition-duration: 1900ms, 500ms;
+  transition-duration: 3000ms, 1300ms;
 }
 
-/* Le soleil se lève derrière les collines, sans rebond : il est lourd, et il a le temps. */
+/* Le soleil se lève derrière les collines : il est lourd, et il a le temps. */
 [data-type='inv'] .plan--soleil,
 [data-type='inv'] .plan--halo {
   transition: transform 3200ms cubic-bezier(0.2, 0.7, 0.2, 1) 160ms, opacity 2600ms ease-out 500ms;
@@ -54,11 +54,11 @@
 
 .mot {
   display: inline-block;
-  transition: transform 900ms var(--ressort), opacity 420ms var(--courbe);
+  transition: transform 900ms var(--eclot), opacity 420ms var(--courbe);
   transition-delay: var(--quand, 0ms);
 }
 
-/* Une pensée ne rebondit pas : elle se pose. Un vers non plus. */
+/* Une pensée arrive plus lentement encore. Un vers aussi. */
 [data-type='pen'] .mot,
 [data-type='poe'] .voix .mot {
   transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1), ease-out;
@@ -97,12 +97,12 @@
 
 .faits,
 .pli__dessous button.action {
-  transition: transform 900ms var(--ressort), opacity 420ms var(--courbe);
+  transition: transform 900ms var(--eclot), opacity 420ms var(--courbe);
   transition-delay: var(--quand, 0ms);
 }
 
 .image--photo {
-  transition: transform 1100ms var(--ressort) 200ms, opacity 300ms var(--courbe) 200ms;
+  transition: transform 1100ms var(--eclot) 200ms, opacity 300ms var(--courbe) 200ms;
 }
 
 .tirage::after {
@@ -118,12 +118,12 @@
   width: 47%;
   aspect-ratio: 620 / 900;
   transform-origin: 62% 100%;
-  transition: transform 1500ms var(--ressort), opacity 300ms var(--courbe);
+  transition: transform 2400ms var(--eclot), opacity 900ms ease-out;
   pointer-events: none;
 }
 
 .bouquet[data-attend] {
-  transform: translate3d(0, 34%, 0) scale(0.6, 0.4) rotate(12deg);
+  transform: translate3d(0, 34%, 0) scale(0.94, 0.86) rotate(3deg);
   opacity: 0;
 }
 
@@ -138,7 +138,7 @@
 /* — replié, avant qu'elle ouvre ————————————————————————————— */
 [data-attend] .mot {
   opacity: 0;
-  transform: translate3d(0, 0.7em, 0) rotate(5deg);
+  transform: translate3d(0, 0.45em, 0);
 }
 
 [data-attend][data-type='pen'] .mot,
@@ -148,7 +148,7 @@
 
 [data-attend] .faits {
   opacity: 0;
-  transform: translate3d(0, 16px, 0) rotate(-7deg);
+  transform: translate3d(0, 14px, 0);
 }
 
 [data-attend] button.action {
@@ -160,15 +160,15 @@
 }
 
 [data-attend] .vivant--gauche {
-  transform: scale(0.72, 0.12) rotate(-14deg);
+  transform: translate3d(-4%, 30%, 0) scale(0.95, 0.86) rotate(-3deg);
 }
 
 [data-attend] .vivant--droite {
-  transform: scale(0.72, 0.12) rotate(14deg);
+  transform: translate3d(4%, 30%, 0) scale(0.95, 0.86) rotate(3deg);
 }
 
 [data-attend] .vivant--fond {
-  transform: scale(0.8, 0.06);
+  transform: translate3d(0, 40%, 0) scale(0.97, 0.84);
 }
 
 [data-attend][data-type='inv'] .plan--soleil,
@@ -191,12 +191,12 @@
 }
 
 [data-attend] .vivant--branche {
-  transform: rotate(-24deg) scale(0.8);
+  transform: rotate(-7deg) scale(0.96);
   opacity: 0;
 }
 
 [data-attend][data-type='sou'] .image--photo {
-  transform: translate3d(0, -46px, 0) rotate(-13deg) scale(1.08);
+  transform: translate3d(0, -30px, 0) rotate(-6deg) scale(1.04);
   opacity: 0;
 }
 
@@ -210,28 +210,16 @@
 @keyframes vent {
   0%,
   100% {
-    transform: rotate(-0.8deg) skewX(0.4deg);
+    transform: rotate(-0.6deg) skewX(0.3deg);
   }
-  17% {
-    transform: rotate(0.9deg) skewX(-0.5deg);
+  26% {
+    transform: rotate(0.5deg) skewX(-0.3deg);
   }
-  31% {
-    transform: rotate(-0.3deg) skewX(0.2deg);
+  58% {
+    transform: rotate(2.2deg) skewX(-1.5deg);
   }
-  46% {
-    transform: rotate(1.3deg) skewX(-0.9deg);
-  }
-  57% {
-    transform: rotate(3.6deg) skewX(-2.6deg);
-  }
-  65% {
-    transform: rotate(1.8deg) skewX(-0.8deg);
-  }
-  74% {
-    transform: rotate(2.7deg) skewX(-1.8deg);
-  }
-  88% {
-    transform: rotate(-0.2deg) skewX(0.3deg);
+  80% {
+    transform: rotate(0.4deg) skewX(-0.2deg);
   }
 }
 
@@ -311,12 +299,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .bouquet img,
   [data-vit] .vivant img {
-    animation: vent 9.5s ease-in-out infinite;
+    animation: vent 10.5s ease-in-out infinite;
   }
 
   .bouquet img:first-child,
   [data-vit] .vivant--fond img {
-    animation-duration: 11s;
+    animation-duration: 12.5s;
     animation-delay: -0.9s;
   }
 
@@ -334,7 +322,7 @@
   }
 
   [data-vit] .vivant--branche img {
-    animation-duration: 12s;
+    animation-duration: 14s;
   }
 
   [data-vit] .vivant--loin img {

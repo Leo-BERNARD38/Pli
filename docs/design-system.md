@@ -126,7 +126,8 @@ au-delà, c'est un autre type de pli.
 ## Le mouvement
 
 **Deux courbes.** `--courbe`, `cubic-bezier(.32,.72,0,1)`, pour les feuilles et l'interface ;
-`--ressort`, un `linear()`, pour ce qui pousse ou se pose *après* le geste — jamais une feuille.
+`--eclot` pour ce qui pousse ou se pose *après* le geste. **Rien ne rebondit** : un dépassement
+fait jouet, pas tendresse.
 
 | Réglage | Valeur | Rôle |
 |---|---|---|
@@ -253,7 +254,7 @@ enveloppe, l'enveloppe se range.
 | elle range | le timbre rejoint sa ligne au journal | `[data-traverse='ranger']` |
 | je plie | l'inverse exact de son geste, puis le sceau | `atelier.css` |
 
-**Chaque type a sa voix** : l'invitation rebondit un peu, la pensée se pose mot à mot, le poème
+**Chaque type a sa voix** : l'invitation arrive d'un pas vif, la pensée se pose mot à mot, le poème
 vers à vers, le souvenir attend que la photo vienne. Au dix-huitième morceau, le reste arrive
 d'un bloc : on lit, on n'attend pas.
 

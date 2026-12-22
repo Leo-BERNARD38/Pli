@@ -14,7 +14,12 @@
 [data-type='inv'] .corps {
   flex: 1 0 auto;
   max-height: 70%;
-  padding-top: 10px;
+  /* Le papier passe 3 px par-dessus le tableau, dont la hauteur tombe entre deux pixels : les
+     fleurs qui poussent y laissaient un filet. */
+  position: relative;
+  margin-top: -3px;
+  padding-top: 13px;
+  background: var(--creme);
   gap: 14px;
 }
 

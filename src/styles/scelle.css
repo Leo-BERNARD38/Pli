@@ -198,7 +198,7 @@
 @keyframes se-colle {
   from {
     opacity: 0;
-    scale: 1.5;
+    scale: 1.2;
   }
   45% {
     opacity: 1;
@@ -210,7 +210,7 @@
   .pli__monte .oui a {
     translate: 0 46px;
     transition:
-      translate 780ms var(--ressort),
+      translate 820ms var(--eclot),
       scale 260ms var(--courbe),
       opacity 160ms var(--courbe);
   }

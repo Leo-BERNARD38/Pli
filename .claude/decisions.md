@@ -728,3 +728,5 @@ n'était visible dans un diff, aucun relecteur ne les avait vues, et `npm run ve
 - **`a2.ts`, `vivant.ts` et `bouquet.ts` quittent le document** pour `scene.ts`, en vague 3 : le
   plafond tient sans être relevé. Si la scène n'arrive pas, c'est « pas de réseau » qui le dit.
 - **C5 bouge**, contre « un chargement n'a pas à être accompagné » : demandé par l'auteur.
+- **Rien ne rebondit.** `--ressort` est retiré : l'auteur trouvait le rebond des fleurs enfantin. Tout
+  ce qui pousse monte lentement et se dépose, sans dépasser ni s'écraser.

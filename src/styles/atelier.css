@@ -198,7 +198,7 @@
 /* Le cachet se pose quand la feuille est rabattue : c'est lui qui dit « c'est fait ». */
 .feuille .cachet {
   opacity: 0;
-  scale: 1.5;
+  scale: 1.2;
 }
 
 .feuille[data-pliee] .cachet {

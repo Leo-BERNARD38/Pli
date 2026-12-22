@@ -86,7 +86,7 @@ Des aquarelles en couches, écrites par `scripts/peintures.mjs`. inv : le pré e
 le ciel et deux nuages · sou : la photo scotchée · poe : la branche. `data-attend` tient replié,
 `data-vit` anime, `data-tire` arrête. Pétales : 4 au repos, 20 à l'ouverture et à
 l'envoi, 30 au « oui », jamais de cœur. **Deux prénoms** : `d` commence la lettre, `s` la signe, le
-sceau porte l'initiale de `s`. Refermé, un pli est une enveloppe à son nom, timbrée. `--ressort` pour ce qui pousse, `--courbe` pour les feuilles.
+sceau porte l'initiale de `s`. Refermé, un pli est une enveloppe à son nom, timbrée. `--eclot` pour ce qui pousse, sans jamais de rebond, `--courbe` pour les feuilles.
 
 **Les quatre types ont une action en bas d'A2** : « répondre ↑ » pour l'invitation, « c'est lu ↑ »
 pour les autres, qui fait monter A5. Sur A1 le titre est commun, la promesse suit le type, et
