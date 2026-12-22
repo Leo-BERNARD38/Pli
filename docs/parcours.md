@@ -59,7 +59,7 @@ qui s'ouvre.
 ## A1 · l'attente
 
 Commune aux quatre types ; seule la promesse change. Numéro, promesse en voix,
-« déposé par a. », et le volet carmin qui invite.
+« déposé par a. », et l'enveloppe rose qui invite, scellée d'un cœur.
 
 **Le fond est le papier crème, et A1 ne porte aucune image** — c'est ce que la maquette
 montre, et c'est la raison d'être de cet écran : il doit se peindre avant tout le reste. Le
@@ -120,10 +120,10 @@ La composition suit le type — le papier, l'image et la présence d'une action 
 
 | Type | Composition | Action en bas |
 |---|---|---|
-| invitation | titre 64px, griffe, jusqu'à 3 faits | « répondre ↑ » |
-| pensée | une phrase, deux lignes au plus, image pleine | « c'est lu ↑ » |
-| poème | le texte entier, encre, sans image — il défile | « c'est lu ↑ » |
-| souvenir | titre haut, une ligne en bas, image pleine | « c'est lu ↑ » |
+| invitation | le pré en haut, titre, voix, et le billet : quand, où | « répondre ↑ » |
+| pensée | une phrase sur le ciel | « c'est lu ↑ » |
+| poème | le texte entier, sous une branche fleurie — il défile | « c'est lu ↑ » |
+| souvenir | une photo scotchée, son titre, une ligne | « c'est lu ↑ » |
 
 **Les quatre types ont une action, depuis le 19/08/2026.** Les trois qui n'appellent pas de
 réponse n'avaient rien : le parcours s'arrêtait là, et la marque en haut à gauche était la
@@ -152,16 +152,12 @@ reste le raccourci discret que le brief demandait ; elle n'est plus le dernier r
 
 Elle monte quand « c'est lu » est touché, du bas, comme A3 et A4 : c'est la même couche.
 
-Carmin, et la composition d'A4 au mot près — la tête porte l'étiquette du type, comme C3,
+Sur l'aube, la composition d'A4 et son grand cachet, qui tombe et fait voler des pétales. La tête porte l'étiquette du type, comme C3,
 puis le titre, une voix, et l'action :
 
 > **refermé**
 > *Il est à toi maintenant.*
 > « tes plis ↑ »
-
-Le titre est à **56px**, la taille de base, et non aux 78px d'A4 : « REFERMÉ » demande 368px
-à 78, pour une colonne qui en fait 308 à 360 de large. Le mot d'A4 est court par
-construction — « Oui », « Non » —, celui-ci ne l'est pas.
 
 **Elle ne note rien et ne ferme rien pour de bon.** Le dépliage est déjà au journal depuis le
 seuil, et le pli reste relisible : c'est un écran de sortie, pas un état de plus. Il n'entre
@@ -196,7 +192,7 @@ L'ordre compte : WhatsApp quitte la page, et A4 doit être là au retour.
 
 ## A4 · le mot
 
-Le mot choisi en 78px, sur carmin. Deux corrections à la maquette :
+Le mot choisi, en très grand, et le cachet qui se pose dessous. Deux corrections à la maquette :
 
 - **La phrase « C'est parti chez a. » est fausse** et doit disparaître : rien ne garantit
   qu'elle a appuyé sur envoyer dans WhatsApp. On affiche son mot, on n'affirme rien.
@@ -206,7 +202,7 @@ Le mot choisi en 78px, sur carmin. Deux corrections à la maquette :
 ## Le journal — `leo-bernard38.github.io/Pli/#/`
 
 La racine mène au journal. Vide au départ : tant qu'elle n'a rien reçu, il n'y a rien —
-et cet écran vide porte le papier froissé, la seule fois où le produit se montre lui-même.
+et cet écran vide montre le ciel de la pensée.
 
 Aucun mot secret, aucun seuil. Il se lit comme un sommaire de revue, pas comme un fil.
 Depuis une entrée, elle relit le pli entier — et c'est le seul chemin vers **C2**, le rappel
@@ -232,7 +228,7 @@ la marque est, et elle est juste au-dessus, avec « tes plis » en face d'elle
 |---|---|---|
 | **C1** | le journal, y compris vide — et il mène à l'atelier | crème |
 | **C2** | relecture d'une invitation déjà répondue — depuis le journal, ou au retour de WhatsApp | crème |
-| **C3** | lien déjà déplié — mène au journal | encre |
+| **C3** | lien déjà déplié — mène au journal | aube |
 | **C4** | payload illisible, ou fichier de poème **introuvable** | crème |
 | **hors ligne** | le réseau a lâché — **poème uniquement** | crème |
 | **C5** | attente du fichier — **poème uniquement** | crème |
@@ -265,143 +261,72 @@ tronqué par l'application de messagerie. Le message le dit et propose de me le 
 # 2. Moi — `leo-bernard38.github.io/Pli/#/atelier`
 
 ```
-        D0  le seuil  ──▶  D4  le tiroir  ──▶  D1  le type  ──┬──▶  D2   les textes  ──▶  D3  le lien
-        (une seule fois)   (au premier passage,               └──▶  D2p  quel poème   ──▶  D3  le lien
-                            puis à la demande)
+  D0  le seuil ──▶ D4  les réglages ──▶  L'ÉTABLI  ◀──▶  D5  les déposés
+  (une seule fois)  (au premier passage,   │
+                     puis à la demande)    écrire ─▶ déposer ─▶ envoyer
 ```
 
-Trois questions, une par écran, comme le design l'impose. Le retour est en haut à gauche,
-l'étape est écrite « 2 sur 3 », l'action unique est en bas.
+**Refait le 22/12/2026.** Les trois questions (D1 le type, D2 les textes, D3 le lien, et D2p pour
+le poème) obligeaient à imaginer le pli pendant qu'on le remplissait. Il n'y a plus qu'un écran,
+et on écrit **directement sur le papier** qu'elle recevra.
 
-**L'atelier est une route de la page unique** — `#/atelier` — depuis le 19/08/2026
-([architecture.md](architecture.md#une-seule-page)). Ses étapes internes, elles, ne sont pas
-dans le hash : aucune ne s'envoie, et un dépôt à moitié écrit n'a pas d'adresse. La
-traversée en a une, parce que c'en est une.
-
-**Il reprend où on l'a laissé.** Sortir vers les plis reçus et revenir ne ramène pas à la
-première question : sous deux documents, revenir rechargeait tout. La traversée glisse — ce
-qu'on quitte part d'un côté, ce qui arrive vient de l'autre, et le retour défait l'aller
-([design-system.md](design-system.md#le-mouvement)).
+L'atelier est une route de la page unique ; son code n'arrive qu'à la première visite
+([architecture.md](architecture.md#une-seule-page)). Ce qui est écrit est gardé à mesure : fermer
+l'onglet au milieu d'une phrase ne la perd pas ([donnees.md](donnees.md#5-mon-historique)).
 
 ## D0 · le seuil
 
-Une seule fois, puis mémorisé. Une question, une ligne, dans la voix du produit :
+Une seule fois, puis mémorisé. Une question, une ligne :
 
 > **Depuis quand ?**
 > `jj/mm/aaaa`
 
-Faux → la ligne se vide, sans rien reprocher. Le lexique interdit « valider », « erreur »
-et « formulaire ». Le contrôle compare une empreinte, jamais la date en clair
-(voir [architecture.md](architecture.md#le-seuil-de-latelier)).
+Faux → la ligne se vide, « Pas celle-là. Essaie encore. » Le contrôle compare une empreinte,
+jamais la date en clair ([architecture.md](architecture.md#le-seuil-de-latelier)).
 
-## D4 · le tiroir
+## L'établi
 
-Ce que je ne veux pas retaper, et qui n'a rien à faire dans le dépôt. Ouvert une fois juste
-après le seuil, puis seulement quand je le demande — la marque, en haut à gauche, y mène.
+Trois temps, dans la même page. Le papier ne quitte jamais l'écran.
 
-| Ce qu'il garde | Pourquoi il le garde |
-|---|---|
-| **le numéro de réponse** (`w`) | il voyage dans le lien d'une invitation ; en clair dans un dépôt public, il se ferait moissonner |
-| **la signature** (`s`, « a. ») | elle est sur chaque pli, je ne la retape pas |
-| **le prochain numéro** (`n`) | affiché, et corrigeable à la main le jour où le stockage a été effacé |
+| Temps | Le papier | Le bas de l'écran |
+|---|---|---|
+| **écrire** | le vrai pli, à l'échelle | les quatre types, « déposer ↑ » |
+| **la plume** | il s'approche, la ligne en cours reste au-dessus du clavier | la ligne, ce qui reste de place, « suivant → » ; pour le jour, trois propositions |
+| **plié** | il se replie en enveloppe et le cachet se pose | « envoyer → », « copier le lien » |
 
-Trois lignes, la même écriture que D2, la même absence de « valider » : ce qui est écrit est
-gardé. Tant que le numéro de réponse est vide, D1 propose les trois autres types et **grise
-l'invitation** — elle est le seul type qui appelle une réponse.
+- **Le pli montré est le sien**, construit par le même code qu'A2 : même titre à la même taille.
+- **Toucher n'importe où prend la plume** sur la ligne la plus proche.
+- **Changer de type garde les mots** qui existent dans les deux.
+- **« déposer » ne se grise jamais.** S'il manque quelque chose, il le dit et y amène la plume.
+- Le compte de signes n'apparaît qu'à l'approche du plafond — ce que le papier peut tenir
+  ([donnees.md](donnees.md#ce-que-le-papier-peut-porter--mesuré-pas-estimé)).
+- **Plié, il se touche pour se relire**, et « ← modifier » rend la plume. Le numéro n'est noté
+  qu'à l'envoi ou à la copie : un pli replié et corrigé n'en consomme pas.
+- **« Il est parti » n'est dit que si le partage a abouti.** Sans partage natif, une seule
+  action : copier.
+- L'invitation demande le numéro de réponse ; s'il manque, l'établi mène aux réglages.
 
-Rien de ce tiroir n'entre dans le dépôt : il vit dans `pli.v1.reglages`, sur mon téléphone
-([donnees.md](donnees.md#5-mon-historique)).
+**Le poème** ne s'écrit pas ici : son papier montre la liste de ceux qui sont déposés, lue dans
+l'index. Trois états — la liste ; « aucun poème encore », qui est un fait ; « pas de réseau »,
+qui passe. Le choisir ne note aucun dépôt et n'avance pas le compteur ; c'est l'index qui le cale
+([donnees.md](donnees.md#lindex)).
 
-## D1 · le type
+## D4 · les réglages
 
-Quatre lignes, chacune avec son nom, sa glose et **le layout vu en petit** — un vrai pli
-360 × 780 réduit par `transform: scale()`, jamais un dessin séparé. Il montre le **gabarit**,
-pas l'écran de celle qui lira : le pli, lui, remplit le sien depuis le 19/08/2026. Le type fixe la mise
-en page : après lui, il n'y a plus que du texte.
+Trois lignes : le numéro de réponse (`w`), la signature (`s`), le prochain numéro (`n`). Elles se
+gardent à mesure. Rien n'entre dans le dépôt : elles vivent dans `pli.v1.reglages`, sur mon
+téléphone.
 
-## D2 · les textes
+## D5 · les déposés
 
-L'aperçu en haut à droite se remplit pendant la frappe. En dessous, les lignes nommées :
-Le titre · Ton mot · Quand · Où · Signé — « Quand » et « Où » n'existant que pour
-l'invitation.
-
-Le compteur de signes du titre s'étend au corps. Il porte sur **ce que le papier peut
-tenir** — mesuré dans un vrai pli déplié
-([donnees.md](donnees.md#ce-que-le-papier-peut-porter--mesuré-pas-estimé)) — et **pas sur la
-longueur du lien**, qui est une des quatre mesures ouvertes et se fait sur les deux
-téléphones ([architecture.md](architecture.md#la-longueur-du-lien)). Les deux se
-confondent facilement : l'une est la place sur la page, l'autre ce qu'une conversation
-transporte. Le bouton reste inactif tant que le texte principal est vide.
-
-## D2p · quel poème
-
-Le poème ne s'écrit pas ici. Cet écran remplace les lignes nommées par **la liste des
-poèmes déjà déposés** — numéro et titre, lus dans l'index encodé. Une ligne, un tap, le
-lien est fabriqué. La liste reprend la grammaire du sommaire de C1 et de D5 : c'est la seule
-grammaire de liste que le produit ait, et un poème se choisit comme un pli déposé se relit.
-
-C'est le seul écran de l'atelier qui demande le réseau, et il en tire **trois états, pas
-deux** : la liste ; « aucun poème encore », qui est un fait ; et « pas de réseau », qui
-passe. C'est la même distinction que « hors ligne ≠ introuvable » côté lecteur, et pour la
-même raison.
-
-**Choisir un poème n'est pas le déposer.** Un poème est poussé par git, pas fabriqué ici :
-son lien se refabrique depuis le nom de son fichier, sans rien réencoder, **sans noter un
-dépôt et sans avancer le compteur** — exactement comme le renvoi d'un pli depuis D5. Ce qui
-cale le compteur, c'est l'index, et c'est sa seconde raison d'être
-([donnees.md](donnees.md#lindex)) : un poème écrit hors atelier consomme un numéro que le
-tiroir ignore. Le calage ne recule jamais, et ne se fait pas sur un index qu'on n'a pas pu
-lire.
-
-## D3 · le lien
-
-Identique pour les quatre types, et il sert **trois fois** : à la fin d'un dépôt, au renvoi
-d'un pli de D5, et au choix d'un poème sur D2p. L'écran ne change pas — seule sa conduite dit
-d'où l'on vient. Un poème ne se modifie pas ici, son texte est à mon bureau : le retour
-ramène à la liste, jamais à des textes qui n'existent pas.
-
-Deux corrections à la maquette :
-
-- **Le lien ne s'affiche pas.** L'adresse d'un poème tient sur une ligne, un vrai payload
-  non — la maquette montrait `pli.re/015-vhtq`, un domaine que le produit n'a pas pris.
-  La ligne de lien est remplacée par les deux actions : **envoyer** (partage natif) et
-  **copier le lien**.
-- **« lien valable 30 jours » disparaît** de E1 : il n'y a plus d'expiration.
-
-## D5 · les plis déposés
-
-**Écrit au jalon 4, jamais dessiné** — la roadmap le demandait en une ligne, « relire et
-renvoyer ce que j'ai déposé », et la maquette qui porte le numéro D5 est l'écran du lien,
-pas celui-là ([integration.md](integration.md#les-maquettes-que-le-handoff-navait-pas-transportées)).
-Sa forme a donc été arrêtée avec son auteur, et la voici :
-
-- **La liste reprend la grammaire du sommaire de C1** — le numéro et le type, ce qui est
-  écrit, depuis quand. C'est la seule grammaire de liste que le produit ait, et un pli
-  déposé se relit comme un pli reçu.
-- **L'accès est une ligne discrète sur D1**, et elle ne se montre que si elle mène quelque
-  part : rien de déposé, rien à afficher.
-- **En bas, « les plis reçus → »**, qui mène à la racine du site — la liste de ce que j'ai
-  reçu, sur mon téléphone. C'est le miroir exact de la ligne vers l'atelier en bas de C1 :
-  chaque liste finit par celle d'en face. La même ligne est **aussi sur D1**, et là elle est
-  toujours visible : sans elle, un atelier où rien n'a été déposé n'aurait aucune sortie,
-  puisque D5 est alors inatteignable.
-- **Une ligne de D5 dit « déposé hier »**, et pas « hier » tout court. Les deux listes
-  partagent la même grammaire et se trouvent désormais à un tap l'une de l'autre : sans le
-  verbe, la même place dit chez elle quand un pli s'est déplié, et ici quand il est parti.
-- **Renvoyer n'est pas déposer.** Le lien se refabrique depuis le payload gardé, sans
-  réencoder, sans noter un dépôt et sans avancer le compteur — c'est le pli qui est parti la
-  première fois, à l'identique. D3 sert les deux fois, seule sa conduite change.
-- Le tiroir range le payload, jamais l'objet décodé, et le décodage se rejoue à l'affichage :
-  une ligne devenue illisible s'en va seule, les autres restent
-  ([donnees.md](donnees.md#5-mon-historique)).
+La grammaire du sommaire de C1 : la vignette, ce qui est écrit, « déposé hier ». En toucher un le
+remet sur l'établi, plié, prêt à repartir **à l'identique** — sans réencoder, sans noter un dépôt,
+sans avancer le compteur. Une ligne devenue illisible s'en va seule.
 
 ## E1 · l'atelier au bureau
 
-Les mêmes questions sur un écran de 1440 × 900 : type et textes en colonne à gauche, le pli
-fermé et le pli ouvert côte à côte au centre. ~~**Le pli ne s'élargit jamais** — 360 de
-large.~~ Depuis le 19/08/2026 le pli remplit l'écran, au bureau comme ailleurs : à
-1440 × 900 il fait 1440 × 900. C'est le cas le plus étrange du plein cadre, et E1 n'est pas
-construit — **sa forme se reprendra le jour où il s'écrira**, pas avant.
+Le même établi : la table prend la largeur, les commandes gardent une colonne de 480. Le pli lu
+au bureau garde, lui, une largeur de téléphone.
 
 ## Le poème, hors atelier
 
@@ -426,12 +351,7 @@ met l'index à jour et m'imprime le lien fini. Je pousse. Le contrat complet est
 
 | Écran | Pourquoi il manque |
 |---|---|
-| **D0 · le seuil** | Nouveau : l'atelier n'était pas protégé dans le design |
-| **D4 · le tiroir** | Nouveau : les constantes n'ont nulle part où vivre en dehors de mon téléphone |
-| **D2p · quel poème** | Nouveau : conséquence du poème-fichier |
-| **C1 à l'état vide** | Le journal existe, son écran vide non |
 | **`#/installer`** | Nouveau, et il porte la survie du journal — voir [architecture.md](architecture.md#le-journal-peut-être-effacé) |
-| **L'historique de l'atelier** | Relire et renvoyer ce que j'ai déposé. La maquette qui porte le numéro D5 est **l'écran du lien** — notre D3 — et pas celui-là |
 
 **Corrigé le 19/08/2026 : quatre lignes sont sorties de ce tableau.** **C2, C3, C4, C5**,
 **B0a-c** et **B2 · B3** y figuraient comme « inventoriés, jamais dessinés » ; ils **sont

@@ -65,8 +65,7 @@
   max-width: none;
 }
 
-/* Le journal vide porte le papier froissé — la seule fois où le produit se montre
-   lui-même (docs/design-system.md). Le corps passe devant l'image, comme partout. */
+/* Le journal vide montre le ciel de la pensée. Le corps passe devant l'image, comme partout. */
 #c1 .corps {
   position: relative;
   z-index: 1;
@@ -77,15 +76,14 @@
 
    Un écran de synthèse, pas le pli réaffiché (design/canevas/, écran C2). Il n'emprunte
    rien à la feuille de l'invitation : celle-là est une vague 3, chargée par le type, et
-   C2 s'ouvre sans elle. Les valeurs des faits sont donc reprises telles quelles — mêmes
-   14px, même interlettrage, même premier fait en carmin ; les recopier est le prix de l'ordre de
+   C2 s'ouvre sans elle. Les valeurs des faits sont donc reprises telles quelles ; les recopier est le prix de l'ordre de
    chargement, et c'est le même arbitrage que `reponse.ts` face à `a2.ts`
    (docs/chargement.md#les-trois-vagues). */
 
 /* 64px, la deuxième taille du titre : « tu as dit peut-être » est le plus long des trois
    mots, et il tient en deux lignes (docs/design-system.md#les-mains). */
 #c2 .titre {
-  font-size: 64px;
+  font-size: 56px;
 }
 
 /* La griffe touche son titre, comme sur A2. */
@@ -100,11 +98,10 @@
 }
 
 #c2 .faits li {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.14em;   /* « samedi 26 décembre · 20h00 » tient sur une ligne à 360 */
-  text-transform: uppercase;
+  font-family: var(--main);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.16;
 }
 
 #c2 .faits li:first-child {
@@ -141,7 +138,7 @@
   text-decoration: none;
   /* .62, la valeur de `.etiquette--fine`, et pour la même raison : à .55 l'encre sur le crème
      du sommaire tombe sous les 4,5:1 d'un texte de cette taille (mémo, « .62, pas .5 »). */
-  opacity: 0.62;
+  opacity: 0.8;
   /* Le cadre coupe tout le toucher pour le geste : sans cette ligne, le tap n'arrive pas. */
   touch-action: manipulation;
 }
@@ -150,12 +147,6 @@
    sans quoi les deux se compteraient et l'écran se creuserait de 30px. */
 .corps:has(~ .passage) {
   padding-bottom: 0;
-}
-
-/* Le journal vide compose en crème sur l'encre : un filet à 16 % de noir n'y existe pas.
-   Même valeur que le filet de `.action` sur les mêmes fonds (pli.css). */
-.pli--encre .passage {
-  border-top-color: rgba(239, 169, 160, 0.5);
 }
 
 /* La flèche droite suit la couleur du texte, comme celle du haut — `fill: currentColor`.

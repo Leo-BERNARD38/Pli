@@ -2,17 +2,14 @@ import { gzipSync } from 'node:zlib'
 
 import { defineConfig, type Plugin } from 'vite'
 
-// Les trois familles du premier écran, et rien d'autre. La liste est fermée :
+// Les deux familles du premier écran, et rien d'autre. La liste est fermée :
 // précharger trop revient à ne rien précharger, les requêtes se disputent la bande
 // passante (docs/chargement.md#vague-2--ce-qui-est-préchargé-et-rien-dautre).
 //
-// Bodoni n'est pas là, et c'est nouveau : le ↑ de la pliure était son seul emploi sur
-// A1, et c'est devenu un tracé. Le premier écran n'appelle plus que trois familles,
-// sans arrangement.
+// Fraunces n'est pas là : A1 n'a pas de titre. Elle arrive avec la vague 3.
 const POLICES_DU_PREMIER_ECRAN = [
-  'pinyon-script',       // le mot « Pli », en haut à gauche
-  'newsreader-italique', // la voix — « Un pli t'attend. »
-  'space-mono-700',      // les étiquettes, « déposé par a. »
+  'caveat-600',          // la marque et les étiquettes, « déposé par a. »
+  'newsreader-italique', // la voix — « Il n'attendait que toi. »
 ]
 
 // Le sous-chemin où le site est servi. Le dépôt s'appelle `Pli` : GitHub Pages en fait un
@@ -124,7 +121,7 @@ function donnerSaCopieALAtelier(): Plugin {
     enforce: 'pre',
     async resolveId(source, depuis) {
       if (!depuis || !(depuis.includes('/src/atelier/') || depuis.endsWith(COPIE))) return null
-      if (!/\.(ts|webp)$/.test(source)) return null
+      if (!/\.(ts|webp|css)$/.test(source)) return null
       const trouve = await this.resolve(source, depuis.replace(COPIE, ''), { skipSelf: true })
       return trouve && !trouve.external ? trouve.id + COPIE : null
     },
@@ -177,6 +174,15 @@ function inlinerLeDocument(): Plugin {
               ` Une entrée = un fichier, sinon le document ne peut plus s'inliner` +
               ` (docs/chargement.md#vague-1--le-document-se-suffit-à-lui-même).`,
           )
+        }
+
+        // Et l'inverse : un morceau demandé à la volée qui réclame l'entrée. Elle est inlinée puis
+        // supprimée, il attendrait un fichier qui n'existe plus. Une feuille CSS partagée a suffi
+        // à le faire, le 22/12/2026, et l'atelier entier n'arrivait plus.
+        for (const f of Object.values(paquet)) {
+          if (f.type === 'chunk' && f !== entree && f.imports.includes(entree.fileName)) {
+            throw new Error(`${f.fileName} importe ${entree.fileName}, qui n'existera plus.`)
+          }
         }
 
         // ~~Son jumeau silencieux~~ — **retiré le 19/08/2026, avec la page unique.** Il

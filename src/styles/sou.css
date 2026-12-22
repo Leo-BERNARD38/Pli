@@ -1,73 +1,77 @@
-/* LE SOUVENIR — titre haut, une ligne en bas, la peinture prend la page, sur crème
-   (docs/parcours.md#a2--la-découverte). Aucune action.
-
-   C'est le seul type dont le corps se répartit vraiment : le titre en haut, la ligne en
-   bas, et la peinture entre les deux. */
-/* Le voile du souvenir, et le seul écran de ce jalon dont aucune maquette n'existe.
-
-   Mesuré sur la toile elle-même, dans la bande 4–32 % où la tête et le titre se posent :
-   `voile-rose-touche` y porte un pixel **quasi blanc**, `#fffffb`. Conséquences, calculées
-   et non estimées — le carmin y est **impossible** quel que soit le voile (il lui faudrait
-   un fond plus clair que la toile n'en a de sombre), le rose demanderait `.93`, le crème
-   demande `.84`.
-
-   Donc : un voile tenu jusqu'au tiers, puis les arrêts de `.image__fondu` repris tels
-   quels — la toile se montre au milieu, le papier revient en bas. `.85` est le chiffre de
-   `.image__fondu--encre`, et il couvre le `.84` mesuré. C'est aussi la forme que le dégradé
-   du handoff cherchait : sombre en haut où l'on écrit, nu au milieu, papier en bas. */
-[data-type='sou'] .image--pleine .image__fondu {
-  background: linear-gradient(
-    180deg,
-    rgba(14, 12, 11, 0.85) 0%,
-    rgba(14, 12, 11, 0.85) 32%,
-    rgba(14, 12, 11, 0) 44%,
-    rgba(247, 242, 232, 0) 52%,
-    rgba(247, 242, 232, 0.86) 66%,
-    var(--creme) 84%
-  );
+/* LE SOUVENIR — une photo collée sur la page, un peu de travers, qui se développe sous ses
+   yeux. Puis son nom, puis la ligne (docs/parcours.md#a2--la-découverte). */
+[data-type='sou'].pli__dessous {
+  background: var(--aube);
 }
 
-/* Le titre est sur le voile, donc sur de l'encre : il passe au crème. Le souvenir n'a
-   aucune action, et « une seule couleur agit » — le carmin n'avait rien à y faire
-   (docs/design-system.md#les-cinq-règles). La ligne du bas, elle, est sur le papier
-   revenu : elle garde l'encre. */
-/* Le corps commence juste sous la tête, et le titre venait toucher la marque. 22px est le
-   retrait que le gabarit donne déjà à `.corps--haut` : aucun chiffre nouveau. */
+[data-type='sou'] .image--photo {
+  flex: 0 1 47%;
+  min-height: 24%;
+  margin: 18px calc(var(--marge-droite) + 6px) 0 calc(var(--marge-gauche) + 6px);
+  overflow: visible;
+  background: var(--creme);
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px rgba(120, 60, 80, 0.2),
+    0 18px 30px -12px rgba(120, 60, 80, 0.36);
+  transform: rotate(-2.4deg);
+}
+
+/* Le tirage : la marge blanche autour, plus large en bas, comme un instantané. */
+[data-type='sou'] .image--photo .tirage {
+  position: absolute;
+  inset: 11px 11px 30px;
+  overflow: hidden;
+  background: linear-gradient(#f9cfc9, #b7aed0);
+}
+
+/* Les reflets du soleil sur l'eau. */
+[data-type='sou'] .vivant--reflets {
+  inset: 0;
+}
+
+/* Le blanc du papier photo, qui s'en va à mesure que l'image vient. */
+[data-type='sou'] .tirage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff3ea;
+  opacity: 0;
+}
+
+/* Le ruban adhésif. */
+[data-type='sou'] .image--photo::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -13px;
+  left: calc(50% - 48px);
+  width: 96px;
+  height: 27px;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 250, 245, 0.5) 0 6px, transparent 6px 13px),
+    rgba(247, 183, 184, 0.86);
+  transform: rotate(1.6deg);
+}
+
 [data-type='sou'] .corps {
-  padding-top: 22px;
+  flex: 1 0 auto;
+  max-height: 72%;
+  padding-top: 20px;
+  gap: 12px;
 }
 
 [data-type='sou'] .titre {
-  font-size: 64px;
-  color: var(--creme);
+  font-size: 46px;
 }
 
-[data-type='sou'] .tete,
-[data-type='sou'] .griffe {
-  color: var(--creme);
-}
-
-/* La voix descend jusqu'à l'action, sur le papier revenu : au milieu, elle se posait sur le
-   trait sombre de la toile et s'y perdait. */
 [data-type='sou'] .voix {
-  margin-top: auto;
-  position: relative;
-  font-size: 23px;
-  line-height: 1.32;
+  font-size: 24px;
+  line-height: 1.3;
   max-width: 24ch;
 }
 
-/* Le papier monte avec les mots. Un souvenir d'une ligne laisse la toile nue ; un long
-   remonte jusqu'au trait sombre, et c'est le papier qui le suit, pas l'encre qui s'y perd. */
-[data-type='sou'] .corps {
-  isolation: isolate;
-}
-
-[data-type='sou'] .voix::before {
-  content: '';
-  position: absolute;
-  inset: -56px -50vw -80px -40px;
-  z-index: -1;
-  background: linear-gradient(rgba(247, 242, 232, 0), rgba(247, 242, 232, 0.88) 56px);
-  pointer-events: none;
+[data-type='sou'] .voix[data-longue] {
+  font-size: 20px;
+  max-width: none;
 }

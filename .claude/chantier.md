@@ -776,6 +776,18 @@ au-dessus du clavier.
       `--vue-h` seule n'y rattrape pas le déplacement de la vue. L'atelier ne se voit que sur
       mon Android ; le manque ne se mesure pas d'ici
 
+## L'établi et la nouvelle direction — 22/12/2026
+
+- [x] l'établi : écrire sur le papier, plier, envoyer, dans un seul écran
+- [x] la nouvelle direction : couleurs, polices, enveloppe, quatre scènes, icônes, aperçu
+- [x] ce qui vit : bouquet, éclosion, pétales, cachet qui tombe
+- [x] traversé dans Chromium à 360, 390 et 1280 de large, textes aux deux extrêmes, mouvement
+      réduit, sans partage natif, partage annulé, reprise du brouillon
+- [ ] **sur les deux téléphones** : la cadence avec les pétales et le balancement, la chauffe, le
+      clavier de l'établi (surtout Safari), le rendu du grain des aquarelles
+- [ ] **dans WhatsApp** : le partage natif, et le nouvel aperçu dans une vraie conversation
+- [ ] après une ouverture au clavier, le focus retombe sur la page — antérieur, pas corrigé
+
 ## Ce qui reste ouvert
 
 - **Un vrai domaine, plus tard ?** L'adresse ne se gèle qu'au **premier pli envoyé**. Tant

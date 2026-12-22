@@ -33,38 +33,22 @@ document ne permet de montrer.
 
 ### Ce que ça coûte, en clair
 
-| | avant | après |
-|---|---|---|
-| le document du premier écran | 13 945 octets gzip | **23 017** |
-| plafond de la vague 1 | 14 336 | **24 576** |
-| requêtes pour traverser | un chargement de page entier | **zéro** |
+**Presque rien, depuis le 22/12/2026.** L'atelier a vécu quatre mois *dans* le document qui part
+chez elle, et pesait 9 ko gzip sur son premier écran. Il est maintenant demandé par `import()` à la
+première visite de `#/atelier`. La page reste unique, la traversée reste un `hashchange`.
 
-L'atelier pèse donc près de **9 ko gzip sur le premier écran d'A1**, qui est ce que ce
-produit défend en premier. C'est le prix, il est écrit, et il est tenu par le même plafond
-qu'avant — le build échoue au-delà ([chargement.md](chargement.md#le-plafond-de-la-vague-1)).
+- **L'atelier garde sa copie de ce qu'il partage** — le codec, la composition d'A2, les feuilles.
+  Un module commun resterait dans l'entrée, qui est inlinée puis supprimée. C'est le greffon
+  `donnerSaCopieALAtelier` ; et le build refuse un morceau qui importerait l'entrée. Conséquence :
+  **pas d'`import()` dans `src/atelier/`**, l'aide de Vite vit dans l'entrée.
+- **Le premier passage demande le réseau**, une fois. Sans lui, l'écran le dit et propose de
+  réessayer.
+- **`public/atelier/index.html` reste**, en redirection : une icône posée sur un écran d'accueil
+  pointe une adresse qui doit rester valable.
 
-Trois choses limitent la casse, et elles ne sont pas des détails :
-
-- **Le code de l'atelier ne s'exécute pas tant qu'on n'y va pas.** L'import est statique —
-  une page, un fichier —, mais le module n'expose qu'une porte, `tenirLAtelier()`. Sans
-  elle, ouvrir un pli sur son téléphone à elle armerait six écrans, poserait un observateur
-  de vue et lirait mon tiroir dans `localStorage`, sur le chemin critique du texte qu'elle
-  attend.
-- **Les quatre feuilles des types restent en vague 3.** L'atelier les importait
-  statiquement pour son aperçu ; elles seraient entrées dans le document sans que personne
-  le demande. La fusion n'a pas le droit de changer ce qu'elle télécharge, ni quand.
-- **`public/atelier/index.html` reste**, en redirection : une icône posée sur un écran
-  d'accueil pointe une adresse qui doit rester valable.
-
-**Ce que la fusion ne change pas.** Il n'y a toujours ni serveur ni synchronisation, deux
-`localStorage` séparés — son journal par `journal.ts`, mon tiroir par `tiroir.ts` —, et le
-seuil tient toujours la porte de l'atelier.
-
-**Ce qu'elle change, et qu'il faut dire :** l'empreinte du seuil voyage désormais dans le
-document qui part chez elle. Elle y était déjà exposée — `/Pli/atelier/` était une adresse
-publique que n'importe qui pouvait charger — et le seuil n'a jamais été qu'un paillasson
-(voir plus bas). Mais la phrase « l'atelier ne se charge jamais sur son téléphone » est
-fausse depuis ce jour, et elle est retirée partout.
+Il n'y a toujours ni serveur ni synchronisation : deux tiroirs séparés dans `localStorage`, son
+journal par `journal.ts`, le mien par `tiroir.ts`. Et le seuil n'a jamais été qu'un paillasson
+(voir plus bas).
 
 ## Routage
 
@@ -75,7 +59,7 @@ URL profonde tomberait en 404.
 leo-bernard38.github.io/Pli/#/            ses plis (vide tant qu'elle n'a rien reçu)
 leo-bernard38.github.io/Pli/#c=<payload>  un pli porté par le lien
 leo-bernard38.github.io/Pli/#p=<nom>      un poème, porté par un fichier
-leo-bernard38.github.io/Pli/#/atelier     l'atelier — D0 → D1 → D2 → D3
+leo-bernard38.github.io/Pli/#/atelier     l'atelier — le seuil, puis l'établi
 leo-bernard38.github.io/Pli/#/installer   la marche à suivre pour l'ajout à l'écran d'accueil
 ```
 
@@ -92,7 +76,7 @@ avec clé publique.
 
 Corollaire à exploiter : **l'aperçu WhatsApp est entièrement sous notre contrôle.** Les
 balises `og:` sont écrites une fois pour toutes et deviennent le teaser — « Un pli
-t'attend » sur le papier froissé. Le spoil n'est pas un risque à couvrir, c'est une carte
+t'attend » et une enveloppe. Le spoil n'est pas un risque à couvrir, c'est une carte
 à jouer. Les balises, l'image et le comportement réel de WhatsApp sont dans
 [partage.md](partage.md).
 
@@ -216,7 +200,7 @@ Budget éclaté, à titre indicatif :
 | Poste | Cible |
 |---|---|
 | document d'A1 (HTML + CSS + JS inline) | < 14 ko gzip, **une seule requête** |
-| polices sous-ensemblées | ~90 ko, **3 familles** au premier écran, Bodoni à partir d'A2 |
+| polices sous-ensemblées | 62 ko, **2 familles** au premier écran, Fraunces à partir d'A2 |
 | texture | la **définition native** de la peinture — 600 ko à 1,15 Mo, **une seule par pli**, jamais avant le texte |
 
 Un pli n'a qu'un type : personne ne télécharge les cinq peintures. C'est ce qui autorise à
@@ -278,12 +262,13 @@ src/
     pli.css                le gabarit et les classes — inline dans le document
     <type>.css             composition par type, chargée en arrière-plan
     plis.css               le journal, C1 · C2 · C3 — demandée à la volée
-    depot.css              l'atelier seul, jamais dans le bundle qui part chez elle
+    atelier.css            l'atelier seul, jamais dans le document qui part chez elle
+    vivant.css             ce qui éclôt et se balance, demandé en vague 3
   textures/                les cinq peintures — importées, donc empreintées
   fonts/                   les woff2 sous-ensemblés — importés par le CSS
 public/                    servi tel quel, noms stables
   plis/                    les poèmes encodés + l'index
-  icones/                  les icônes, le manifeste, og.png — écrits par scripts/icones.py
+  icones/                  les icônes, le manifeste, og.jpg — écrits par scripts/icones.mjs
   404.html
   .nojekyll
 plis-source/               les poèmes en clair — GITIGNORÉ
@@ -291,7 +276,8 @@ polices-source/            les quatre familles, avec leurs OFL — jamais servie
 scripts/plier.mjs          la moulinette
 scripts/polices.py         les sous-ensembles — regénère src/fonts/
 scripts/fleches.py         les deux flèches — regénère src/fleches.html
-scripts/icones.py          la planche des icônes — regénère public/icones/
+scripts/icones.mjs         la planche des icônes — regénère public/icones/
+scripts/peintures.mjs      les aquarelles — regénère src/textures/
 scripts/verifie.mjs        la relecture déterministe — lexique, encres, invariants
 scripts/plier.bat · .sh    les deux enveloppes de la moulinette
 design/                    l'archive du design — jamais dans le build

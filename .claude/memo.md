@@ -11,7 +11,7 @@ dans le même commit.
 
 1. **Un pli = un écran.** Jamais de défilement dans un pli — **sauf le poème**, seul
    contenu long du produit, qui se lit d'un bout à l'autre (exception nommée, 19/08/2026).
-2. **Le carmin est l'action.** Une seule couleur agit.
+2. **Le framboise est l'action** (le jeton reste `--carmin`), et les titres.
 3. **La pliure est physique.** Elle suit le doigt, résiste dans le mauvais sens, retombe.
 4. **Le papier découle du type**, jamais un choix offert au dépôt.
 5. **Rien à signer.** Pas de compte, pas de notification, pas de brouillon nommé.
@@ -35,12 +35,12 @@ un emploi du premier.
 
 La règle vaut **aussi pour les noms du code**. Français, minuscules, tutoiement, phrases
 courtes. Pas d'exclamation, pas d'emoji — seule exception nommée, le cœur du message WhatsApp
-d'A3. Étiquettes en minuscules dans le code, capitales par `text-transform`.
+d'A3. Étiquettes en minuscules, dans le code comme à l'écran.
 
 `scripts/verifie.mjs` contrôle tout ce paragraphe. Ne pas le refaire à la main.
 
 **Une règle de cascade, apprise trois fois** : le calcul de spécificité d'une feuille ne vaut
-qu'à l'intérieur d'elle. `depot.css` charge après `pli.css`, donc à spécificité égale c'est
+qu'à l'intérieur d'elle. `atelier.css` charge après `pli.css`, donc à spécificité égale c'est
 l'ordre qui tranche — et il a déjà mangé le filet de focus de l'atelier, le D3 en crème sur
 crème, et les vignettes de la pensée et du poème. **Deux classes, et l'ordre ne décide plus.**
 
@@ -53,8 +53,8 @@ le cadre         remplit le viewport — 100 % × 100dvh, ni coin ni ombre
 --pliure 34%     hauteur du volet fermé, en bas
 tête    padding 34px + encoche, 26px + encoche, 0
 corps   flex:1, padding 0 26px 30px + encoche, contenu ALIGNÉ EN BAS
-        trois exceptions : réparti (souvenir) · en haut et défilant (poème) · centré (C5)
-volet   34 % de la hauteur, fond carmin
+        deux exceptions : en haut et défilant (poème) · centré (C5)
+volet   34 % de la hauteur, l'enveloppe rose et son rabat en V
 ```
 
 Le fond va jusqu'au bord, seul le texte se retire. Quatre jetons — `--encoche-haut`,
@@ -64,54 +64,32 @@ gabarit, pas un appareil.
 
 Un titre, une voix, jusqu'à trois faits, une action. Au-delà, c'est un autre type de pli.
 
-## Les encres (design-system.md)
+## Les encres (design-system.md) — refaites le 22/12/2026
 
 | Jeton | Valeur |
 |---|---|
-| `--creme` | `#F7F2E8` |
-| `--sable` | `#E9E2D2` (aussi `theme-color`) |
-| `--sable-2` | `#E4DCC9` |
-| `--encre` | `#14100E` — **jamais `#000`** |
-| `--carmin` | `#C81E33` |
-| `--rose` | `#EFA9A0` — le carmin, sur fond sombre uniquement |
-| `--trait` | `rgba(20,16,14,.16)` |
-| `--carmin-pointille` | `rgba(200,30,51,.55)` |
-
-`.etiquette--fine` à **`.62`**, pas `.5` — mais **opacité pleine sur carmin**, où `.62`
-tombe à 2,7:1. **`.passage` est à `.62` des deux côtés** (19/08/2026) : à `.45`, celui de
-l'atelier mesurait 2,98:1 sur ce que le navigateur peint. Restent deux valeurs de l'atelier
-mesurées et **non corrigées** — `.conduite__retour` à 4,06:1 et `.conduite__pas` à 2,98:1. Aplat mesuré du drapé : `#944850` / `#904a53`. Voiles d'image : pleine page
-sur encre `.68`, bandeau `.82`, souvenir `.85`.
+| `--creme` · `--sable` | `#FFFAF5` · `#FDEAE1` (aussi `theme-color`) |
+| `--encre` | `#4A2634`, une prune — **aucun noir nulle part** |
+| `--carmin` | `#B52B50`, framboise |
+| `--rose` · `--peche` · `--lilas` | `#F7B7B8` · `#FFDCCB` · `#E2D3EE` |
+| `--cire` | `#D2486C` |
 
 ## La typographie (design-system.md)
 
-| Rôle | Police | Tailles |
-|---|---|---|
-| marque | Pinyon Script | 52 / 44 / 38, `lh .86` |
-| titre | Bodoni Moda 800 | 78 / 64 / 56 / 52, caps, `-.035em`, `lh .9` |
-| voix | Newsreader ital. 300 | 31 / 29 / 23, `lh 1.28–1.32`, `max-width 15–18ch` |
-| interface | Space Mono 700 | 14 / 12,5 / 11,5 / 10,5 / 10, caps, `ls .24–.30em` |
-| griffe | Pinyon Script | 48, `rotate(-4deg)` |
+Titre **Fraunces 600** (84 / 58 / 54 / 48 / 46), voix **Newsreader ital. 300** (36 / 31 / 29 / 23),
+main **Caveat 600** (la marque 46, les étiquettes 20 à 29). Aucune capitale forcée. A1 n'appelle que
+Caveat et Newsreader. `font-display: block`, jamais `swap`.
 
-A1 n'appelle que **trois familles** — Pinyon, Newsreader, Space Mono. **Bodoni commence à
-A2.** `font-display: block`, jamais `swap`.
+## Les images et ce qui vit
 
-**Les quatre types ont une action en bas d'A2** (19/08/2026) : « répondre ↑ » pour
-l'invitation, **« c'est lu ↑ »** pour les trois autres, qui fait monter **A5 · la
-fermeture** — carmin, la composition d'A4, « refermé » / « Il est à toi maintenant. » /
-« tes plis ↑ ». Son titre est à **56px** et non 78 : « REFERMÉ » demande 368px à 78, la
-colonne en fait 308. La maquette dessinait ce pied de page sur B1, B3 et B4 ; le produit
-l'avait perdu.
+Des aquarelles en couches, écrites par `scripts/peintures.mjs`. inv : le pré et deux bouquets · pen :
+le ciel et deux nuages · sou : la photo scotchée · poe : la branche. `data-attend` tient replié,
+`data-vit` anime, `data-tire` arrête. Pétales : 7 au repos, une bouffée à l'ouverture, des cœurs au
+« oui » et à l'envoi. `--ressort` pour ce qui pousse, `--courbe` pour les feuilles.
 
-Sur A1 le titre est commun — « Il n'attendait que toi. » — et **la promesse suit le type** :
-celle de l'invitation est en dur dans le document, les trois autres la remplacent au
-décodage.
-Aucune ne chiffre quoi que ce soit. Les quatre phrases sont dans
-[parcours.md](../docs/parcours.md#a1--lattente).
-
-**A1 ne porte aucune image** (19/08/2026). Papier crème et grain, texte à l'encre, volet
-carmin avec son fil d'ombre — c'est la maquette. Le rideau y coûtait 614 ko préchargés dans
-la même seconde que les polices que le texte attend.
+**Les quatre types ont une action en bas d'A2** : « répondre ↑ » pour l'invitation, « c'est lu ↑ »
+pour les autres, qui fait monter A5. Sur A1 le titre est commun, la promesse suit le type, et
+**aucune image n'est demandée avant le texte**.
 
 ## Le geste (design-system.md, fluidite.md)
 
@@ -127,13 +105,8 @@ la même seconde que les polices que le texte attend.
 | invite du volet | `translateY(-9px)`, `2,6 s` — **arrêtée** au toucher, pas mise en pause |
 | `prefers-reduced-motion` | pas d'invite, ouverture à `120 ms`, pas de respiration sur C5, aucun écran ne se pose |
 
-**UNE SEULE PAGE depuis le 19/08/2026.** L'atelier est la route `#/atelier` du même
-document : deux documents, c'était deux historiques, et l'on perdait son chemin en
-traversant. Plafond de la vague 1 **24 576** (13 945 → **23 017** mesurés), le code de
-l'atelier ne s'exécute qu'à `tenirLAtelier()`, les quatre feuilles des types restent en
-vague 3, et `/Pli/atelier/` survit en redirection. La traversée **glisse** — l'atelier entre
-par la droite, le retour défait l'aller. **Ce que la fusion coûte en temps est mesuré :
-+16 ms** sur le repère `a1` (4G simulée, CPU ×4, cache vide, médiane de sept tours).
+**Une seule page**, `#/atelier` est une route ; son code est demandé à la première visite
+(22/12/2026). Pas d'`import()` dans `src/atelier/`. La traversée **glisse**.
 
 **Deux gestes depuis le 19/08/2026, et un seul principe** — le sens dit ce que le doigt
 fait. Vers le haut, l'action que l'écran dessine avec sa flèche : A1 se déplie, A2 fait
@@ -144,10 +117,8 @@ n'y est pas connu, et un tap ne doit rien promouvoir. **Le seuil est absolu pour
 relatif pour une couche qu'on rabat** — sinon il aurait fallu la traîner sur 68 % de l'écran
 (mesuré). Une seule couche promue pendant un rabat, deux pendant un dépliage.
 
-**On n'anime pas pour animer.** Trois emplois, et pas un quatrième : les deux couches suivent
-le doigt · l'écran se pose en `160 ms` **quand un tap l'a demandé**, jamais au chargement ·
-ce qui se touche répond en `120 ms` d'opacité. Plus deux mouvements décoratifs nommés,
-l'invite du volet et la respiration de C5.
+**Rien ne bouge avant le premier texte ni sous le doigt ; après, le pli est vivant**
+(22/12/2026). `transform` et `opacity` seuls.
 
 **Une durée CSS relue en JS se convertit, elle ne se `parseFloat` pas.** Le minifieur du
 build réécrit `460ms` en `.46s` : `parseFloat` en tire 0,46, et le dépliage a claqué en une
@@ -171,33 +142,26 @@ de la transition, le fil principal ne fait **rien d'autre** que déplacer **deux
 
 ## Le chargement (chargement.md, hebergement.md)
 
-- **A1 en 4 requêtes** : le document et trois polices préchargées. Le document porte tout le
-  produit depuis la page unique — 23 017 octets gzip, plafond 24 576. **Aucune image** — A1 est
-  sur papier crème depuis le 19/08/2026, et rien d'autre n'est préchargé.
-- Vague 1 **≤ 24 576 octets gzip** — le build échoue au-delà. Mesuré le 19/08/2026 :
-  **23 017 octets**, tout le PRODUIT dedans, l'atelier compris. Il valait 14 336 et portait
-  le lecteur seul : 5 998 au jalon 2, 13 131 avec le journal et C5, 13 945 avec A5, puis la
-  page unique (docs/architecture.md#une-seule-page).
-- Les trois polices d'A1 : **52,6 ko** mesurés, cible 90.
+- **A1 en 3 requêtes** : le document et deux polices préchargées (45,9 ko). **Aucune image.**
+- Vague 1 **≤ 17 408 octets gzip**, le build échoue au-delà. Mesuré le 22/12/2026 : **17 101**.
+
 - Un `#p=` lance son `fetch` **en toute première instruction**.
 - Budgets comptés **en gzip** (Pages ne sert pas de brotli) et **cache vide**
   (`max-age=600` : chaque visite est presque froide).
-- Deux textures décodées vivantes au maximum — une peinture de 1536 × 2752 coûte **17 Mo**
-  décodés, quelle que soit sa taille d'affichage.
+- Un pli ne charge que les images de son type : 69 à 223 ko.
 
 ## Le journal et la réponse (donnees.md, parcours.md)
 
 | Clé | Où | Quoi |
 |---|---|---|
 | `pli.v1.journal` | son téléphone | `{ h, c, deplieLe, reponse? }`, du plus récent au plus ancien |
-| `pli.v1.reglages` · `pli.v1.compteur` · `pli.v1.deposes` · `pli.v1.seuil` | mon téléphone | le tiroir, et rien de commun avec son journal |
+| `pli.v1.reglages` · `pli.v1.compteur` · `pli.v1.deposes` · `pli.v1.brouillon` · `pli.v1.seuil` | mon téléphone | le tiroir, et rien de commun avec son journal |
 
 **Le relais est rouvert** (19/08/2026) : chacun a les deux entrées sur son téléphone. C1
-finit par « l'atelier → », D1 et D5 par « les plis reçus → ». **Rien ne se synchronise pour
+finit par « l'atelier → », l'établi commence par « ← reçus ». **Rien ne se synchronise pour
 autant** — deux `localStorage`, deux bundles, aucun compte, et le seuil tient toujours la
-porte de l'atelier. Le chemin est un `<a href>` vers l'autre entrée, jamais un import.
-
-Le compteur se cale sur l'index des poèmes à l'ouverture de D2p, et **ne recule jamais** : un
+porte de l'atelier. 
+Le compteur se cale sur l'index des poèmes quand on choisit le papier du poème, et **ne recule jamais** : un
 poème écrit hors atelier consomme un numéro que le tiroir ignore.
 
 `h` est un **sha-256 tronqué à 8 octets** du payload — 16 signes hexadécimaux. Le

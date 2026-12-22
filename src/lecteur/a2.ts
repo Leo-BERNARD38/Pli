@@ -11,28 +11,36 @@ import type { Pli, Type } from '../lib/codec.ts'
 
 // Les peintures sont importées, donc empreintées par Vite. Trois seulement : le poème n'en
 // a pas, et c'est délibéré — c'est le seul contenu long, le seul où lire compte plus que
-// regarder (docs/design-system.md#les-trois-textures-de-type).
-import drape from '../textures/drape-carmin-rose.webp'
-import remous from '../textures/remous-encre-carmin.webp'
-import voile from '../textures/voile-rose-touche.webp'
+// regarder (docs/design-system.md#les-images).
+import branche from '../textures/branche.webp'
+import pre from '../textures/pre.webp'
+import ciel from '../textures/ciel.webp'
+import fleursDroite from '../textures/fleurs-droite.webp'
+import fleursGauche from '../textures/fleurs-gauche.webp'
+import mer from '../textures/mer.webp'
+import nuageLoin from '../textures/nuage-loin.webp'
+import nuagePres from '../textures/nuage-pres.webp'
+import reflets from '../textures/reflets.webp'
 
-/** Ce que le type impose : le papier, la toile et son cadrage, l'action. */
 interface Composition {
-  /** Le papier. Absent = le crème du gabarit. */
-  encre?: true
-  toile?: {
-    adresse: string
-    /** `.image--haute` (bandeau 46 %) ou `.image--pleine` (la page entière). */
-    forme: 'haute' | 'pleine'
+  /** La couche se pose sur l'aube plutôt que sur le papier : la pensée et le poème. */
+  aube?: true
+  /**
+   * Le tableau du type, en couches : un fond, et par-dessus ce qui vit — les fleurs, les
+   * nuages, les reflets (src/styles/vivant.css).
+   *
+   * `haute` le haut de la page · `pleine` toute la page · `photo` un tirage collé ·
+   * `coin` rien derrière, seulement ce qui vit.
+   */
+  tableau: {
+    forme: 'haute' | 'pleine' | 'photo' | 'coin'
+    fond?: string
     /** Le cadrage se règle une fois, jamais animé (docs/design-system.md#les-images). */
-    cadrage: string
-    /** Le dégradé qui la ramène au papier, ou à l'encre. Jamais une peinture nue. */
-    fondu: 'papier' | 'encre'
+    cadrage?: string
+    vivants: readonly (readonly [nom: string, adresse: string])[]
   }
   /** L'unique action du pli, en bas. Les quatre types en ont une. */
-  action?: string
-  /** Le corps se répartit — titre en haut, ligne en bas. Le souvenir, et lui seul. */
-  reparti?: true
+  action: string
   /** La pensée ne montre pas de titre : sa phrase EST le pli (docs/parcours.md). */
   sansTitre?: true
   /** Le corps se lit d'un bout à l'autre et défile. Le poème, et lui seul. */
@@ -41,30 +49,53 @@ interface Composition {
 
 const COMPOSITIONS: Record<Type, Composition> = {
   inv: {
-    toile: { adresse: drape, forme: 'haute', cadrage: '50% 46%', fondu: 'papier' },
+    tableau: {
+      forme: 'haute',
+      fond: pre,
+      cadrage: '62% 64%',
+      vivants: [
+        ['gauche', fleursGauche],
+        ['droite', fleursDroite],
+      ],
+    },
     action: 'répondre',
   },
   pen: {
-    encre: true,
-    toile: { adresse: remous, forme: 'pleine', cadrage: '50% 70%', fondu: 'encre' },
+    aube: true,
+    tableau: {
+      forme: 'pleine',
+      fond: ciel,
+      cadrage: '60% 0%',
+      vivants: [
+        ['loin', nuageLoin],
+        ['pres', nuagePres],
+      ],
+    },
     sansTitre: true,
     action: 'c’est lu',
   },
   sou: {
-    toile: { adresse: voile, forme: 'pleine', cadrage: '50% 50%', fondu: 'papier' },
-    reparti: true,
+    tableau: { forme: 'photo', fond: mer, cadrage: '50% 72%', vivants: [['reflets', reflets]] },
     action: 'c’est lu',
   },
-  // Le poème n'a pas d'image : il se lit d'un bout à l'autre, et son corps défile s'il le
-  // faut (src/styles/poe.css). Son action arrive donc AU BOUT du texte, sous la dernière
-  // strophe — c'est exactement ce que la maquette B3 dessine (« fin · nº 011 · tes plis ↑ »).
-  poe: { encre: true, defile: true, action: 'c’est lu' },
+  // Son corps défile s'il le faut (src/styles/poe.css). Son action arrive donc AU BOUT du
+  // texte, sous la dernière strophe.
+  poe: {
+    aube: true,
+    tableau: { forme: 'coin', vivants: [['branche', branche]] },
+    defile: true,
+    action: 'c’est lu',
+  },
 }
 
-/** L'adresse de la toile d'un type, pour que la vague 3 sache quoi charger avant A2. */
-export function toileDe(type: Type): string | null {
-  return COMPOSITIONS[type].toile?.adresse ?? null
+/** Tout ce qu'un type a de peint, pour que la vague 3 le décode avant A2. */
+export function imagesDe(type: Type): string[] {
+  const { fond, vivants } = COMPOSITIONS[type].tableau
+  return [...(fond ? [fond] : []), ...vivants.map(([, adresse]) => adresse)]
 }
+
+/** Au-delà, une phrase descend d'un cran : elle remplirait la page (src/styles/pen.css). */
+const LONGUE = 110
 
 /**
  * L'identifiant du titre d'un poème. Il ne sert qu'à nommer la zone qui défile, et il est
@@ -102,8 +133,8 @@ function tete(etiquette: string): HTMLElement {
 }
 
 /**
- * LE TITRE TIENT TOUJOURS. Bodoni en capitales est large : à 64px, « NOVEMBRE » ou
- * « ANNIVERSAIRE » demandent plus que la colonne, et le mot sortait de l'écran par la droite.
+ * LE TITRE TIENT TOUJOURS. À sa taille, « anniversaire » demande plus que la colonne, et le
+ * mot sortait de l'écran par la droite.
  * Un mot ne se coupe pas ; c'est la taille qui cède, juste ce qu'il faut.
  *
  * Une lecture de géométrie, pendant qu'elle regarde le volet — jamais pendant le geste.
@@ -113,8 +144,7 @@ export function ajusterLeTitre(titre: HTMLElement, texte: string): void {
   const mots = element('span', '', texte.trim().split(/\s+/).join('\n'))
   mots.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'
   titre.append(mots)
-  // Deux tours : l'axe optique de Bodoni change le dessin avec la taille, donc la largeur
-  // ne suit pas tout à fait la règle de trois.
+  // Deux tours : les approches s'arrondissent au pixel, la règle de trois tombe à côté.
   for (let tour = 0; tour < 2; tour += 1) {
     const place = titre.clientWidth
     const demande = mots.offsetWidth
@@ -129,62 +159,72 @@ export function ajusterLeTitre(titre: HTMLElement, texte: string): void {
   // cède encore, par petits crans. Le poème défile : rien ne le borne.
   const corps = titre.closest<HTMLElement>('.corps')
   if (!corps || corps.hasAttribute('role')) return
-  // Sur un corps réparti, le titre est écrit sur le voile : il ne descend pas sous lui.
-  const voile = corps.classList.contains('corps--reparti')
-    ? corps.parentElement!.clientHeight * 0.35 - corps.offsetTop
-    : Infinity
   for (let cran = 0; cran < 10; cran += 1) {
     const taille = Number.parseFloat(getComputedStyle(titre).fontSize)
     // Un cinquième de plus au-dessus : l'accent d'une capitale dépasse de sa ligne.
     const deborde =
       titre.offsetTop < taille / 5 ||
-      titre.offsetTop + titre.offsetHeight > voile ||
       corps.scrollHeight > corps.clientHeight + 1
     if (!deborde || taille <= 28) break
     titre.style.fontSize = `${taille - 4}px`
   }
 }
 
+/** Une peinture qui n'arrive pas ne laisse pas d'icône cassée : l'aplat de sa feuille suffit. */
+function peindre(adresse: string): HTMLImageElement {
+  const image = new Image()
+  image.alt = ''
+  image.decoding = 'sync'
+  image.addEventListener('load', () => image.setAttribute('data-peinte', ''), { once: true })
+  image.src = adresse
+  if (image.complete) image.setAttribute('data-peinte', '')
+  return image
+}
+
+function tableauDe({ tableau: t }: Composition): HTMLElement {
+  const image = element('div', `image image--${t.forme}`)
+  // Sur la photo, tout vit dans le tirage : c'est lui qui a une marge et qui se développe.
+  const cadre = t.forme === 'photo' ? element('div', 'tirage') : image
+  if (cadre !== image) image.append(cadre)
+  if (t.fond) {
+    const fond = peindre(t.fond)
+    if (t.cadrage) fond.style.objectPosition = t.cadrage
+    cadre.append(fond)
+  }
+  for (const [nom, adresse] of t.vivants) {
+    const vivant = element('div', `vivant vivant--${nom}`)
+    vivant.append(peindre(adresse))
+    cadre.append(vivant)
+  }
+  if (t.forme === 'haute') image.append(element('div', 'image__fondu'))
+  return image
+}
+
 /**
- * Construit A2 dans la couche du dessous, à partir d'une peinture **déjà décodée** : un
- * décodage coûte 30 à 60 ms de fil principal, et il n'a pas le droit de les prendre pendant
- * le geste (docs/ressources.md#ce-quune-grande-image-coûte).
+ * Construit A2 dans la couche du dessous. Ses images sont **déjà décodées** quand on arrive
+ * ici : un décodage coûte 30 à 60 ms de fil principal, et il n'a pas le droit de les prendre
+ * pendant le geste (docs/ressources.md#ce-quune-grande-image-coûte).
  */
-export function construire(
-  dessous: HTMLElement,
-  pli: Pli,
-  etiquette: string,
-  peinture: HTMLImageElement | null,
-): void {
+export function construire(dessous: HTMLElement, pli: Pli, etiquette: string): void {
   const c = COMPOSITIONS[pli.t]
-  dessous.className = `pli__dessous${c.encre ? ' pli--encre' : ''}`
+  dessous.className = `pli__dessous${c.aube ? ' pli--aube' : ''}`
+  delete dessous.dataset['attend']
+  delete dessous.dataset['vit']
   // Le type se lit dans le balisage : c'est par là que sa feuille de style compose, et c'est ce qui
   // permet à une feuille par type d'exister sans que le module en sache rien.
   dessous.dataset.type = pli.t
+
+  const tableau = tableauDe(c)
+  const entete = tete(etiquette)
   const morceaux: HTMLElement[] = []
+  // En haut, la tête se pose DANS le ciel. Une photo, elle, vient après la tête ; et sur une
+  // page entière, le tableau est une couche de fond.
+  if (c.tableau.forme === 'haute') tableau.append(entete)
+  if (c.tableau.forme === 'photo') morceaux.push(entete, tableau)
+  else morceaux.push(tableau)
+  if (!entete.parentElement && c.tableau.forme !== 'photo') morceaux.push(entete)
 
-  if (c.toile) {
-    // Le cadre se pose même quand la peinture manque : c'est lui qui porte la tête d'une
-    // invitation. Sans lui, un réseau capricieux rendait un pli sans marque ni étiquette.
-    const image = element('div', `image image--${c.toile.forme}`)
-    if (peinture) {
-      peinture.style.objectPosition = c.toile.cadrage
-      peinture.alt = ''
-      peinture.setAttribute('data-peinte', '')
-      image.append(peinture)
-    }
-    image.append(
-      element('div', c.toile.fondu === 'encre' ? 'image__fondu image__fondu--encre' : 'image__fondu'),
-    )
-    // Sur un bandeau, la tête se pose DANS l'image, comme la maquette la montre ; sur une
-    // page entière, l'image est une couche de fond et la tête reste dans le flux.
-    if (c.toile.forme === 'haute') image.append(tete(etiquette))
-    morceaux.push(image)
-  }
-
-  if (!c.toile || c.toile.forme === 'pleine') morceaux.push(tete(etiquette))
-
-  const corps = element('div', `corps${c.reparti ? ' corps--reparti' : ''}`)
+  const corps = element('div', 'corps')
 
   // Un titre, une griffe — un seul de chaque par pli. Ils voyagent ensemble : sur un corps
   // réparti, c'est ce groupe qui monte en haut. La pensée n'en montre aucun, et son titre
@@ -207,6 +247,7 @@ export function construire(
   // défile (docs/design-system.md#les-cinq-règles). Une strophe par paragraphe — le blanc
   // entre deux vient de la feuille, jamais d'une ligne vide de plus dans le texte.
   const voix = element('div', 'voix')
+  if (typeof pli.b === 'string' && pli.b.length > LONGUE) voix.dataset['longue'] = ''
   for (const strophe of Array.isArray(pli.b) ? pli.b : [pli.b]) {
     voix.append(element('p', '', strophe))
   }

@@ -66,5 +66,4 @@ export function ecrire(pli: Pli, ou: ParentNode | null = ecran): void {
   poser(ou, '[data-promesse]', PROMESSES[pli.t])
   poser(ou, '[data-numero]', `nº ${numero(pli.n)} — pour toi seule`)
   poser(ou, '[data-signature]', `déposé par ${pli.s}`)
-  poser(ou, '[data-cachet]', numero(pli.n))
 }

@@ -1,6 +1,6 @@
 // Quel poème — la liste de ceux que la moulinette a pliés, écrite sur le papier lui-même.
 //
-// Un poème s'écrit à mon bureau : ici on le CHOISIT (docs/parcours.md#d2p--quel-poème).
+// Un poème s'écrit à mon bureau : ici on le CHOISIT (docs/parcours.md#létabli).
 // C'est le seul moment de l'atelier qui demande le réseau — l'index est un fichier du dépôt,
 // encodé comme les poèmes.
 
@@ -52,7 +52,8 @@ export async function poserLesPoemes(
   papier: HTMLElement,
   choisir: (quoi: Entree, nom: string) => void,
 ): Promise<void> {
-  papier.className = 'pli__dessous pli--encre'
+  papier.className = 'pli__dessous pli--aube'
+  delete papier.dataset['attend']
   papier.dataset['type'] = 'poe'
   const tete = document.createElement('header')
   tete.className = 'tete'

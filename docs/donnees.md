@@ -88,8 +88,8 @@ Le titre est le levier : à 64px, 22 signes font une troisième ligne de capital
 92px d'un coup, là où le paragraphe ci-dessus n'en veut que deux. D'où **16** — et « Tu es
 invitée » en fait 13.
 
-Ces plafonds sont ceux du **dépôt**, et c'est l'atelier qui les tient — D2 compte les signes
-qui restent, et refuse le dépôt au-delà ([parcours.md](parcours.md#d2--les-textes)). Le
+Ces plafonds sont ceux du **dépôt**, et c'est l'atelier qui les tient — l'établi compte les signes
+qui restent, et refuse le dépôt au-delà ([parcours.md](parcours.md#létabli)). Le
 lecteur, lui, ne fait confiance à personne — le corps coupe chez lui plutôt que de recouvrir la
 marque ([integration.md](integration.md)).
 
@@ -199,7 +199,7 @@ matières. Chargé **uniquement par l'atelier**, jamais par elle.
 [{ "n": 15, "j": "vhtq", "ti": "Nuit de juin" }]
 ```
 
-Il sert à deux choses : peupler l'écran D2p, et caler mon compteur de numéros sur le
+Il sert à deux choses : montrer la liste des poèmes sur l'établi, et caler mon compteur de numéros sur le
 maximum réel — sinon un poème écrit hors atelier consommerait un numéro que le compteur
 ignore, et deux plis finiraient par porter le nº 015.
 
@@ -254,7 +254,8 @@ La présence de `deplieLe` est ce qui déclenche C3 sur un lien rouvert.
 | `pli.v1.seuil` | `true` une fois la date d'officialisation saisie |
 | `pli.v1.reglages` | le tiroir : numéro de réponse `w`, signature `s`, rien d'autre |
 | `pli.v1.compteur` | dernier numéro attribué |
-| `pli.v1.deposes` | les plis déposés, pour relire et renvoyer |
+| `pli.v1.deposes` | les plis déposés, pour relire et renvoyer. Noté **à l'envoi ou à la copie**, juste avant : replier et corriger n'en laisse aucun |
+| `pli.v1.brouillon` | ce qui est en train de s'écrire, à mesure ; vidé dès que le pli part |
 
 ```json
 { "w": "336XXXXXXXX", "s": "a." }
@@ -265,8 +266,8 @@ Sur mon téléphone uniquement. Il n'a rien à voir avec son journal et ne se sy
 **Le numéro de réponse ne connaît que deux endroits** : ce tiroir, et le lien d'une
 invitation déjà envoyée. Jamais le dépôt, jamais un fichier de configuration, jamais une
 variable de build — tout ce qui est buildé est public
-([hebergement.md](hebergement.md#ce-que-pages-ne-donne-pas)). Il se saisit dans **D4 · le
-tiroir** ([parcours.md](parcours.md#d4--le-tiroir)).
+([hebergement.md](hebergement.md#ce-que-pages-ne-donne-pas)). Il se saisit dans **D4 · les
+réglages** ([parcours.md](parcours.md#d4--les-réglages)).
 
 ## 6. La réponse WhatsApp
 

@@ -12,7 +12,13 @@
 import type { Pli, Type } from '../lib/codec.ts'
 import type { Brouillon } from '../lib/tiroir.ts'
 import { ecrire, ETIQUETTES } from '../lecteur/a1.ts'
-import { ajusterLeTitre, construire, toileDe } from '../lecteur/a2.ts'
+import { ajusterLeTitre, construire } from '../lecteur/a2.ts'
+
+import { fleurir } from '../lecteur/bouquet.ts'
+// Importés, jamais demandés par `import()` : l'aide de Vite vit dans l'entrée, qui est inlinée.
+import { semer, type Petales } from '../lecteur/petales.ts'
+import { attendre, vivre } from '../lecteur/vivant.ts'
+import '../styles/vivant.css'
 
 import { ORDRE, PAPIERS, type Ligne } from './papiers.ts'
 
@@ -29,6 +35,8 @@ export interface Feuille {
   montrer(pli: Pli): void
   /** La couche du dessous, pour la liste des poèmes. */
   dessous: HTMLElement
+  /** Il est parti : des pétales et des cœurs. */
+  feter(): void
   /** Replie la feuille sur ce pli. */
   plier(pli: Pli): void
   /** Rabat la feuille, ou la relève pour relire. */
@@ -82,26 +90,11 @@ export function poserLaFeuille(
     if (h1 && titre) ajusterLeTitre(h1, titre.value || titre.placeholder)
   }
 
-  /** La peinture se fond quand elle est décodée ; le papier, lui, n'attend personne. */
-  function toile(type: Type): HTMLImageElement | null {
-    const adresse = toileDe(type)
-    if (!adresse) return null
-    const image = new Image()
-    image.decoding = 'async'
-    image.src = adresse
-    return image
-  }
-
   function poserLePli(pli: Pli): void {
-    const image = toile(pli.t)
-    construire(dessous, pli, ETIQUETTES[pli.t], image)
-    if (image) {
-      image.removeAttribute('data-peinte')
-      image.decode().then(
-        () => image.setAttribute('data-peinte', ''),
-        () => {},
-      )
-    }
+    construire(dessous, pli, ETIQUETTES[pli.t])
+    // Ce qui vit chez elle vit ici aussi : c'est son pli que je tiens.
+    attendre(dessous, false)
+    requestAnimationFrame(() => requestAnimationFrame(() => vivre(dessous)))
     // Son action à elle se montre, elle ne se touche pas d'ici.
     const action = dessous.querySelector<HTMLElement>('button.action')
     if (action) action.inert = true
@@ -156,8 +149,8 @@ export function poserLaFeuille(
       lignes.set(ligne, plume)
     }
     ajuster()
-    // Bodoni peut arriver après la première composition : le titre se remesure avec elle.
-    void document.fonts.load('800 64px "Bodoni Moda"').then(ajuster)
+    // Fraunces peut arriver après la première composition : le titre se remesure avec elle.
+    void document.fonts.load('600 58px Fraunces').then(ajuster)
   }
 
   /**
@@ -204,12 +197,19 @@ export function poserLaFeuille(
     cadre.toggleAttribute('data-pliee', pliee)
   }
 
+  let petales: Petales | null = null
+
   return {
+    feter() {
+      petales ??= semer(table)
+      petales.envol(0.6, 40, true)
+    },
     composer,
     montrer: poserLePli,
     dessous,
     plier(pli) {
       ecrire(pli, dessus)
+      fleurir(dessus)
       // Plié, il se relit et ne se retouche pas : même relevé, la plume n'y prend plus.
       dessous.inert = true
       retourner(true)

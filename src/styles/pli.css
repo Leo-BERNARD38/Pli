@@ -6,7 +6,7 @@
    Ce qui est resté dehors, et pourquoi (docs/integration.md#reprendre-plicss) :
    - l'@import Google Fonts — aucun tiers, et un @import sérialise ce qu'il charge ;
    - la section 7, « le plateau » — elle n'existe que pour les planches de doc ;
-   - .pli--plein — c'est .pli--encre + .image--pleine ;
+   - .pli--plein — c'est .pli--aube + .image--pleine ;
    - .rembobine, .scene, .couche, .cartouche, .mesure, .pas, .cadre, .fenetre,
      .chrome — l'échafaudage des prototypes.
    ========================================================================== */
@@ -32,7 +32,7 @@ body {
    une bande d'une autre couleur. --sable ne quitte pas le produit pour autant : c'est
    theme-color, la teinte des barres du navigateur, et non celle d'un écran. */
 body {
-  font-family: var(--mono);
+  font-family: var(--main);
   color: var(--encre);
   min-height: 100dvh;
   -webkit-text-size-adjust: 100%;
@@ -274,39 +274,9 @@ a:not(.marque, .action):hover {
   -webkit-user-select: text;
 }
 
-.pli--encre {
-  background: var(--encre);
-  background-image: none;
-  color: var(--creme);
-}
-
-.pli--carmin {
-  background: var(--carmin);
-  background-image: none;
-  color: var(--creme);
-}
-
-/* sur fond sombre, le carmin devient rose */
-.pli--encre .carmin,
-.pli--carmin .carmin {
-  color: var(--rose);
-}
-
-/* Le titre porte le carmin dans sa propre règle, pas par la classe `.carmin` : sur encre,
-   il lui faut la même bascule. Mesuré : carmin sur encre vaut 3,2:1, rose 9,7:1
-   (docs/design-system.md#encres). */
-/* Et sur carmin, crème : le carmin sur carmin ne se voit pas. Vu, capturé — A4 affichait
-   son mot en 78px, entièrement invisible. */
-.pli--carmin .titre {
-  color: var(--creme);
-}
-
-.pli--encre .titre {
-  color: var(--rose);
-}
-
-.pli--carmin .carmin {
-  color: var(--creme);
+.pli--aube,
+.pli--tendre {
+  background: var(--aube);
 }
 
 /* ==========================================================================
@@ -328,46 +298,39 @@ a:not(.marque, .action):hover {
    16px dans design/handoff/lecteur.html, le seul chiffre écrit pour A1. pli.css était
    muet ; c'est une valeur reprise, pas estimée. */
 .tete .etiquette {
-  padding-top: 16px;
+  padding-top: 13px;
 }
 
 .marque {
   font-family: var(--main);
-  font-size: 52px;
-  line-height: 0.86;
-}
-
-.marque--petite {
-  font-size: 44px;
+  font-weight: 600;
+  font-size: 46px;
+  line-height: 0.9;
+  transform: rotate(-4deg);
+  transform-origin: 0 100%;
+  color: var(--carmin);
 }
 
 /* ==========================================================================
    3. TYPOGRAPHIE — quatre voix, aucune autre.
    ========================================================================== */
-.titre {                     /* Bodoni 800, capitales, très serré */
+.titre {                     /* rond, en minuscules : une voix, pas une affiche */
   font-family: var(--serif);
-  font-weight: 800;
-  text-transform: uppercase;
-  font-size: 56px;
-  line-height: 1.04;         /* « déjà déplié » : à .9, l'accent du bas touchait le J du haut */
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-size: 54px;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   color: var(--carmin);
+  text-wrap: balance;
+}
+.titre::first-letter,
+.titre .mot:first-child::first-letter {
+  text-transform: uppercase;
 }
 
 .titre--geant {
-  font-size: 78px;
-  line-height: 0.92;         /* les capitales accentuées ont besoin d'air */
-  letter-spacing: -0.04em;
-}
-
-.titre--section {            /* titres de documentation, casse normale */
-  font-family: var(--serif);
-  font-weight: 700;
-  text-transform: none;
-  font-size: 34px;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  color: var(--encre);
+  font-size: 84px;
+  line-height: 1;
 }
 
 .voix {                      /* ce que la personne a écrit */
@@ -396,130 +359,116 @@ a:not(.marque, .action):hover {
 
 .griffe {                    /* la ligne manuscrite, une seule par pli */
   font-family: var(--main);
-  font-size: 48px;
-  line-height: 1;
-  transform: rotate(-4deg);
-  white-space: nowrap;
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1.1;
+  transform: rotate(-3deg);
 }
 
-.etiquette {                 /* toute étiquette d'interface */
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 11.5px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
+.etiquette {                 /* toute étiquette d'interface : annotée à la main */
+  font-family: var(--main);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.1;
 }
 
-/* .62 et non .5 : elle porte « déposé par a. », et passe de 3,5:1 à 5,1:1
-   (docs/integration.md#corrections-à-appliquer). */
 .etiquette--fine {
-  font-weight: 400;
-  font-size: 10.5px;
-  letter-spacing: 0.24em;
-  opacity: 0.62;
+  font-size: 20px;
+  opacity: 0.8;
 }
 
-/* Sur carmin, la même atténuation détruit ce qu'elle protégeait ailleurs : crème sur carmin
-   vaut déjà 5,1:1, exactement la cible — mesuré à .62, il tombe à 2,7:1. Le .62 avait été
-   calculé pour de l'encre sur crème, pas pour ça. */
-.pli--carmin .etiquette--fine,
 .volet .etiquette--fine {
   opacity: 1;
 }
 
 .etiquette--forte {
-  font-size: 14px;
-  letter-spacing: 0.3em;
+  font-size: 27px;
 }
 
 .carmin {
   color: var(--carmin);
 }
 
-.attenue {
-  opacity: 0.5;
-}
-
 /* ==========================================================================
    4. LA PLIURE — le volet fermé, la pastille, le trait d'action.
    ========================================================================== */
-/* Le volet est un pan de papier, pas un aplat : le grain, et l'ombre qui le creuse vers le
-   bas. On assombrit seulement, jamais l'inverse — crème sur carmin vaut 5,1:1, et une
-   lumière le ferait passer sous le seuil. */
+/* LE VOLET EST UNE ENVELOPPE, et la lettre en dépasse. Le rabat est un tracé posé au-dessus
+   du volet, pas un `clip-path` : la feuille entière bouge pendant le geste, et un tracé dans
+   sa couche ne coûte rien de plus. */
 .volet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: var(--pliure);
-  background:
-    var(--grain),
-    linear-gradient(180deg, rgba(20, 16, 14, 0.2) 0, rgba(20, 16, 14, 0) 12px),
-    linear-gradient(180deg, rgba(20, 16, 14, 0) 40%, rgba(20, 16, 14, 0.2) 100%),
-    var(--carmin);
-  color: var(--creme);
+  background: linear-gradient(180deg, var(--rose), #f3a3ab);
+  color: var(--encre);
 }
 
-.volet__ombre {              /* le papier qui passe devant projette un fil d'ombre */
+.enveloppe {
   position: absolute;
   left: 0;
-  right: 0;
-  bottom: var(--pliure);
-  height: 34px;
-  background: linear-gradient(0deg, rgba(20, 16, 14, 0.16), rgba(20, 16, 14, 0));
+  bottom: calc(100% - 1px);
+  width: 100%;
+  height: 54px;
+  overflow: visible;
   pointer-events: none;
+  filter: drop-shadow(0 -5px 7px rgba(120, 60, 80, 0.16));
 }
 
 /* Le bord de la feuille qu'on tire porte son ombre sur la page qu'elle découvre. Il fait
    partie de la couche : il bouge avec elle, sans rien coûter de plus au geste. */
 #a1::after {
+  opacity: 1;
+  transition: opacity var(--ouvre) var(--courbe);
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   top: 100%;
   height: 40px;
-  background: linear-gradient(180deg, rgba(20, 16, 14, 0.34), rgba(20, 16, 14, 0));
+  background: linear-gradient(180deg, rgba(74, 38, 52, 0.34), rgba(74, 38, 52, 0));
   pointer-events: none;
 }
 
-/* LE CACHET — de la cire, et un numéro gravé dedans. Une seule lumière, d'en haut à gauche.
-   Le contour n'est pas tout à fait rond : de la cire coulée ne l'est jamais. */
+/* L'ombre du bord ne reste pas sur la page une fois la feuille partie. */
+#a1[inert]::after {
+  opacity: 0;
+}
+
+/* LE CACHET — un cœur pressé dans la cire. Une seule lumière, d'en haut à gauche. Le contour
+   n'est pas tout à fait rond : de la cire coulée ne l'est jamais. */
 .cachet {
   width: var(--cachet);
   height: var(--cachet);
   border-radius: 51% 49% 47% 53% / 48% 52% 49% 51%;
   background:
-    radial-gradient(circle at 34% 26%, rgba(247, 242, 232, 0.3), rgba(247, 242, 232, 0) 34%),
-    radial-gradient(circle, var(--cire) 54%, rgba(20, 16, 14, 0.26) 57%, rgba(20, 16, 14, 0) 62%),
+    radial-gradient(circle at 32% 24%, rgba(255, 250, 245, 0.5), rgba(255, 250, 245, 0) 36%),
+    radial-gradient(circle, var(--cire) 56%, rgba(74, 38, 52, 0.16) 59%, rgba(74, 38, 52, 0) 64%),
     var(--cire);
   box-shadow:
-    inset 0 2px 2px rgba(247, 242, 232, 0.26),
-    inset 0 -4px 7px rgba(20, 16, 14, 0.4),
-    0 2px 3px rgba(20, 16, 14, 0.4),
-    0 12px 20px -5px rgba(20, 16, 14, 0.46);
+    inset 0 2px 2px rgba(255, 250, 245, 0.45),
+    inset 0 -4px 7px rgba(74, 38, 52, 0.24),
+    0 2px 3px rgba(120, 60, 80, 0.3),
+    0 12px 20px -5px rgba(120, 60, 80, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: calc(var(--cachet) * 0.2);
-  letter-spacing: 0.04em;
-  text-shadow: 0 -1px 1px rgba(20, 16, 14, 0.5);
   color: var(--creme);
 }
 
-/* Le numéro arrive avec le décodage : un cachet vierge sauterait en se gravant. */
-.cachet:empty {
-  visibility: hidden;
+.cachet svg {
+  width: 46%;
+  height: 46%;
+  fill: currentColor;
+  filter: drop-shadow(0 -1px 0.5px rgba(74, 38, 52, 0.45));
 }
 
 /* Sur A1 il tient la pliure fermée. */
-.volet__ombre ~ .cachet,
 .cachet:has(~ .volet) {
   position: absolute;
   left: calc(50% - var(--cachet) / 2);
-  bottom: calc(var(--pliure) - var(--cachet) / 2);
+  bottom: calc(var(--pliure) - var(--cachet) / 2 + 4px);
   z-index: 3;
 }
 
@@ -531,7 +480,7 @@ a:not(.marque, .action):hover {
 
 .action {                    /* « répondre », « déplier », « déposer » */
   border-top: 2px dashed var(--carmin-pointille);
-  padding-top: 18px;
+  padding-top: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -557,15 +506,6 @@ button.action {
 .action .fleche {
   font-size: 22px;
   line-height: 1;
-}
-
-.pli--encre .action,
-.pli--carmin .action {
-  border-top-color: rgba(239, 169, 160, 0.5);
-}
-
-.pli--carmin .action {
-  border-top-color: rgba(247, 242, 232, 0.6);
 }
 
 /* L'invite du volet, le seul mouvement décoratif du produit — remontée de
@@ -618,11 +558,6 @@ button.action {
   font-size: 26px;
 }
 
-/* `.3em` d'interlettrage après la dernière lettre : centré, le mot penchait à gauche. */
-.deplier .etiquette {
-  margin-right: -0.3em;
-}
-
 /* ==========================================================================
    5. CORPS — la zone de contenu entre tête et pliure.
    ========================================================================== */
@@ -672,7 +607,7 @@ button.action {
 
    L'encoche du bas n'y est pas : sous un volet, c'est le volet qui touche le bord. */
 .corps:has(~ .volet) {
-  padding-bottom: calc(var(--pliure-part) * 100cqh + var(--corps-pied));
+  padding-bottom: calc(var(--pliure-part) * 100cqh + 62px);
 }
 
 .corps--haut {
@@ -722,8 +657,8 @@ button.action {
   height: 46%;
 }
 
-/* le pendant de .image--haute : la peinture prend la page — la pensée sur encre, le
-   souvenir sur crème (docs/design-system.md#les-trois-textures-de-type).
+/* le pendant de .image--haute : la peinture prend la page — la pensée, et le journal
+   vide (docs/design-system.md#les-images).
 
    Tranché au jalon 2 : c'est une **couche de fond**, pas un frère du corps en flux. Le
    texte se compose par-dessus, le fondu entre les deux. `z-index: 0` la range au fond de
@@ -745,15 +680,6 @@ button.action {
   bottom: var(--pliure);
 }
 
-/* L'aplat, sous la peinture. Un dégradé de deux couleurs **prélevées sur la toile** — la
-   moyenne des pixels du cadrage que le pli affiche vraiment, mesurée le 18/08/2026 — et
-   non deux couleurs choisies. Il ne coûte pas un octet, il est peint dès la première image,
-   et il rend une peinture manquante sans conséquence
-   (docs/ressources.md#le-fondu-darrivée). La peinture se fond par-dessus en 240 ms. */
-.image--rideau {
-  background: linear-gradient(180deg, #743c3b 0%, #440b10 100%);
-}
-
 .image img {
   opacity: 0;
   transition: opacity 240ms var(--courbe);
@@ -763,51 +689,12 @@ button.action {
   opacity: 1;
 }
 
+/* Une aquarelle se fond dans son papier, en bas, et ne porte aucun voile : ce sont les encres
+   qui se lisent sur elle, pas l'inverse. */
 .image__fondu {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(14, 12, 11, 0.5) 0%,
-    rgba(14, 12, 11, 0) 34%,
-    rgba(247, 242, 232, 0.05) 72%,
-    var(--creme) 100%
-  );
-}
-
-/* Le voile d'une peinture PLEINE PAGE.
-
-   `.image__fondu--encre` a été dessiné pour un bandeau : son alpha retombe à .38 au tiers,
-   là où un bandeau n'a pas de texte. Sous une page entière de texte, ce creux tombe
-   exactement sous la tête et sous le numéro. Mesuré sur ce que le navigateur peint : 3,1 %
-   de la marque et 2,6 % de la ligne du numéro passaient sous 4,5:1, sur les stries claires
-   du rideau.
-
-   Ce n'est pas un écart au design : `.image--pleine` était **absente** de pli.css
-   (docs/integration.md#corrections-à-appliquer), et le voile qui va avec ne l'était pas
-   moins. Le voile d'un bandeau ne pouvait pas décider pour une page entière.
-
-   Trois nombres, aucun estimé : **.68** est l'alpha qui ramène le pire pixel de la strie la
-   plus claire à 4,5:1 pour du crème (mesuré le 18/08/2026) ; **.85** et **66 %** sont ceux
-   de `.image__fondu--encre`, repris tels quels — le voile finit sur l'encre, comme le veut
-   docs/design-system.md#les-images. */
-.image--pleine .image__fondu--encre {
-  background: linear-gradient(
-    180deg,
-    rgba(14, 12, 11, 0.68) 0%,
-    rgba(14, 12, 11, 0.68) 66%,
-    rgba(14, 12, 11, 0.85) 100%
-  );
-}
-
-.image__fondu--encre {
-  background: linear-gradient(
-    180deg,
-    rgba(14, 12, 11, 0.62) 0%,
-    rgba(14, 12, 11, 0.38) 34%,
-    rgba(14, 12, 11, 0.55) 66%,
-    rgba(14, 12, 11, 0.85) 100%
-  );
+  inset: 0 0 -2px;   /* un demi-pixel de fleurs dépassait, feuille réduite */
+  background: linear-gradient(180deg, rgba(255, 250, 245, 0) 76%, var(--creme) 97%);
 }
 
 /* ==========================================================================
@@ -819,22 +706,36 @@ button.action {
 .oui {
   display: flex;
   flex-direction: column;
+  gap: 12px;
 }
 
-.oui a,
-.oui button {
+/* Trois petits billets, posés chacun un peu à sa façon. */
+.oui a {
   all: unset;
-  padding: 20px 0;
-  border-top: 1px solid var(--trait);
+  padding: 15px 20px 16px;
+  border-radius: 16px 20px 15px 22px;
+  background: var(--creme);
+  box-shadow: 0 8px 18px -10px rgba(120, 60, 80, 0.4);
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
 }
 
-.pli--encre .oui a,
-.pli--encre .oui button {
-  border-top-color: rgba(247, 242, 232, 0.22);
+.oui a:nth-child(1) {
+  transform: rotate(-1.1deg);
+}
+
+.oui a:nth-child(2) {
+  transform: rotate(0.8deg);
+}
+
+.oui a:nth-child(3) {
+  transform: rotate(-0.5deg);
+}
+
+.oui .voix {
+  max-width: none;
 }
 
 /* ==========================================================================
@@ -881,27 +782,6 @@ button.action {
    LES ÉCRANS DU LECTEUR — ce que le gabarit seul ne dit pas.
    ========================================================================== */
 
-/* « lien abîmé » tient sur deux lignes, et le circonflexe d'ABÎMÉ touchait la ligne du
-   dessus. C'est exactement le cas que .titre--geant nomme — « les capitales accentuées ont
-   besoin d'air » — et .92 est son chiffre (docs/design-system.md#les-mains). On l'applique
-   pour sa raison, à la taille où la raison vaut. */
-#c4 .titre {
-  line-height: 0.92;
-}
-
-/* A3 · la réponse. 52px est la quatrième taille du titre, celle de la maquette : « Tu
-   réponds » tient sur deux lignes, et les trois mots ont besoin de la place du bas
-   (docs/design-system.md#les-mains). */
-#a3 .titre {
-  font-size: 52px;
-}
-
-/* À 78px sur deux lignes, le circonflexe de « PEUT-ÊTRE » se faisait couper par le trait
-   d'union du dessus. */
-#a4 .titre {
-  line-height: 1.02;
-}
-
 /* ==========================================================================
    CE QUI SE TOUCHE RÉPOND AU DOIGT.
 
@@ -942,22 +822,6 @@ a.ligne:active {
 :focus-visible {
   outline: none;
   box-shadow: inset 2px 0 0 var(--carmin);
-}
-
-/* Sur encre, ce qui serait carmin devient rose ; sur carmin, il devient crème
-   (docs/design-system.md#encres). Un filet carmin sur fond carmin ne se voit pas. */
-.pli--encre :focus-visible {
-  box-shadow: inset 2px 0 0 var(--rose);
-}
-
-/* Le volet est carmin même quand sa couche est en encre : `.pli--encre :focus-visible`
-   y posait un filet ROSE, à 2,9:1 — sous les 3:1 d'un élément d'interface, et c'est le
-   seul élément atteignable au clavier du premier écran. Écrit après lui, à spécificité
-   égale : à égalité c'est l'ordre qui tranche. */
-.pli--carmin :focus-visible,
-.volet :focus-visible,
-.bouton:focus-visible {
-  box-shadow: inset 2px 0 0 var(--creme);
 }
 
 /* ==========================================================================

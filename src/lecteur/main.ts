@@ -25,6 +25,9 @@ import {
 import { lire, suivre, type Route } from '../lib/routeur.ts'
 import { ecrire, ETIQUETTES } from './a1.ts'
 import { FEUILLES, preparer, rechargerUneFois } from './fond.ts'
+import { fleurir } from './bouquet.ts'
+import type { Petales } from './petales.ts'
+import { vivre } from './vivant.ts'
 import { armer, type Geste } from './geste.ts'
 import { chemin, journal, rappel, rappeler, refermer } from './plis.ts'
 
@@ -295,6 +298,20 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') rangerAuJournal()
 })
 
+// ── les pétales ──────────────────────────────────────────────────────────────────────
+
+let petales: Petales | null = null
+/** Le cachet se pose : une bouffée part de dessous. Des cœurs, quand elle dit oui. */
+const feter = (coeurs: boolean): void => petales?.envol(0.62, coeurs ? 44 : 22, coeurs)
+/** Un canevas pour toute la session. Sans lui, il manque des pétales et rien d'autre. */
+async function lesPetales(): Promise<Petales | null> {
+  if (!petales && cadre) {
+    const quoi = await import('./petales.ts').catch(() => null)
+    if (quoi) petales ??= quoi.semer(cadre)
+  }
+  return petales
+}
+
 // Seule la dernière route écrit. Sans ce jeton, un poème lent suivi d'un lien valide
 // masquerait, en arrivant en retard, un pli parfaitement décodé.
 let generation = 0
@@ -330,7 +347,7 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
   if (mienne !== generation) return mienne
   entreeDuPli = { h, c: payload }
 
-  await preparer(dessous, pli, ETIQUETTES[pli.t])
+  await preparer(dessous, pli, ETIQUETTES[pli.t], true)
   if (mienne !== generation) return mienne
 
   // La marque d'A2 mène au journal, comme sur tous les écrans du lecteur. Elle a longtemps
@@ -356,6 +373,13 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
   // si elle quitte avant de déplier, personne n'attend plus cette promesse.
   couches.catch(() => {})
 
+  // Quelques pétales passent devant l'enveloppe. Ils n'arrivent qu'ici : le texte est lu, A2
+  // est peinte, il ne reste rien à disputer au réseau ni au fil principal.
+  fleurir(a1)
+  void lesPetales().then((p) => {
+    if (mienne === generation && a1 && !a1.hidden && !a1.inert) p?.flaner(7)
+  })
+
   geste ??= armer({
     cadre,
     dessus: a1,
@@ -366,6 +390,10 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
     // lisent l'entrée du pli à l'écran, elles ne la capturent pas.
     auSeuil: () => {
       aRanger = entreeDuPli
+      // L'enveloppe cède : ce qui attendait dedans éclôt, et des pétales s'en échappent.
+      vivre(dessous)
+      petales?.laisser()
+      petales?.envol(0.7)
     },
     // Le pli est déplié : l'entrée s'écrit, et le poème reprend son doigt. A1 n'a plus
     // de peinture à rendre depuis qu'il n'en porte plus (src/lecteur/a1.ts).
@@ -387,9 +415,10 @@ async function preparerLeGeste(pli: Pli, payload: string): Promise<number> {
           dessous,
           pli,
           noter: (mot) => noterLaReponse(h, payload, mot),
+          feter,
         })
       } else {
-        quoi.armerLaFermeture({ cadre, dessous, etiquette: ETIQUETTES[pli.t], n: pli.n })
+        quoi.armerLaFermeture({ cadre, dessous, etiquette: ETIQUETTES[pli.t], feter })
       }
     })
   }
@@ -408,8 +437,9 @@ async function relireLePli(pli: Pli, mot: string | null): Promise<void> {
   const mienne = generation
   // La même vague 3 que le dépliage, et le même A2 au bout : un pli relu est le pli, pas
   // un résumé. Il n'y a simplement plus de feuille à tirer par-dessus.
-  await preparer(dessous, pli, ETIQUETTES[pli.t])
+  await preparer(dessous, pli, ETIQUETTES[pli.t], false)
   if (mienne !== generation) return
+  vivre(dessous)
   rappeler(dessous, mot)
   montrer(null)
   // La couche du dessous vit d'habitude sous une feuille qu'on tire : le geste la pose 9 %
@@ -517,6 +547,7 @@ let cote: 'lecteur' | 'atelier' = 'lecteur'
 function afficherLeLecteur(route: Route): Promise<unknown> | void {
   rangerAuJournal()
   reprendreLeDefilement()
+  petales?.laisser()
   // Une adresse qu'on quitte emporte ses couches qui montent : A3, A4 et A5 appartiennent
   // au pli qu'on vient de lire, pas à l'écran qui arrive.
   retirerLesCouchesQuiMontent()

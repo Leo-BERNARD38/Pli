@@ -18,9 +18,8 @@ import { depuis, heure, jour, relire } from '../lib/dates.ts'
 import { entrees, type Entree, type Reponse } from '../lib/journal.ts'
 import { ETIQUETTES, numero } from './a1.ts'
 
-// La seule fois où le produit se montre lui-même : le papier froissé porte le journal vide
-// (docs/design-system.md, docs/ressources.md#la-règle-de-définition).
-import froisse from '../textures/papier-froisse-creme.webp'
+// Le journal vide regarde le même ciel que la pensée.
+import ciel from '../textures/ciel.webp'
 
 function element(nom: string, classe: string, texte?: string): HTMLElement {
   const e = document.createElement(nom)
@@ -159,29 +158,19 @@ function ligne(entree: Entree, pli: Pli, maintenant: Date): HTMLElement {
   return item
 }
 
-/**
- * L'écran vide : le papier froissé, et une phrase qui n'attend rien.
- *
- * Il compose en CRÈME sur l'encre, comme A1 et comme la pensée. Il a longtemps composé en
- * encre sur un `.image__fondu` nu — le voile du papier, qui assombrit son premier tiers de
- * `.5` avant de revenir au crème. Du texte presque noir sur un fond assombri : c'était le
- * seul couple fond/texte du produit qu'aucune mesure ne couvrait, et il ne se lisait pas.
- *
- * Le voile est celui de `.image--pleine` : `.68`, mesuré pour tenir 4,5:1 en crème
- * (pli.css). On ne remesure pas ce qui l'est déjà, on cesse de s'en passer.
- */
+/** Le journal vide : un ciel, et rien dedans encore. */
 function vide(): HTMLElement {
   const image = element('div', 'image image--pleine')
   const toile = new Image()
-  toile.src = froisse
   toile.alt = ''
+  toile.style.objectPosition = '60% 0%'
   toile.decoding = 'async'
-  toile.style.objectPosition = '50% 25%'
+  toile.src = ciel
   toile.decode().then(
     () => toile.setAttribute('data-peinte', ''),
     () => {},
   )
-  image.append(toile, element('div', 'image__fondu image__fondu--encre'))
+  image.append(toile)
   return image
 }
 
@@ -194,7 +183,7 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
   await composer()
   const ecran = cadre.querySelector<HTMLElement>('#c1') ?? element('section', 'pli__dessus')
   ecran.id = 'c1'
-  ecran.className = 'pli__dessus'
+  ecran.className = 'pli__dessus pli--aube'
   if (!ecran.isConnected) cadre.append(ecran)
 
   const liste = entrees()
@@ -202,9 +191,7 @@ export async function journal(cadre: HTMLElement): Promise<HTMLElement> {
   const corps = element('div', 'corps corps--haut')
 
   if (liste.length === 0) {
-    // La seule branche du journal qui porte une peinture, donc la seule qui compose en
-    // crème. Le sommaire, lui, reste sur le papier.
-    ecran.className = 'pli__dessus pli--encre'
+    // La seule branche du journal qui porte une image. Le sommaire reste sur le papier.
     corps.append(
       element('h1', 'voix', 'Rien encore.'),
       element('p', 'voix voix--corps', 'Ce que je t’enverrai restera ici.'),
@@ -240,7 +227,7 @@ export async function refermer(cadre: HTMLElement, pli: Pli): Promise<HTMLElemen
   await composer()
   const ecran = cadre.querySelector<HTMLElement>('#c3') ?? element('section', 'pli__dessus')
   ecran.id = 'c3'
-  ecran.className = 'pli__dessus pli--encre'
+  ecran.className = 'pli__dessus pli--aube'
   if (!ecran.isConnected) cadre.append(ecran)
 
   const corps = element('div', 'corps')

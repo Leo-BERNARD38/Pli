@@ -1,10 +1,29 @@
-/* LA PENSÉE — une phrase, deux lignes au plus, sur encre, la peinture prend la page
-   (docs/parcours.md#a2--la-découverte). Aucune action : le parcours s'arrête là, et la
-   marque mène au journal.
+/* LA PENSÉE — un ciel où deux nuages passent, et une phrase. Rien d'autre à lire : elle prend
+   la place (docs/parcours.md#a2--la-découverte). */
+[data-type='pen'] .vivant--loin {
+  top: 25%;
+  left: -34%;
+  width: 104%;
+  aspect-ratio: 900 / 420;
+}
 
-   La phrase est la seule chose à lire : elle garde la grande voix, 31px. */
+[data-type='pen'] .vivant--pres {
+  top: 37%;
+  left: 8%;
+  width: 142%;
+  aspect-ratio: 1100 / 560;
+}
+
 [data-type='pen'] .voix {
-  font-size: 31px;
-  line-height: 1.28;
-  max-width: 15ch;
+  font-size: 36px;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  max-width: 14ch;
+}
+
+/* Une phrase longue passe d'un cran plus bas plutôt que de mordre sur les nuages. */
+[data-type='pen'] .voix[data-longue] {
+  font-size: 29px;
+  line-height: 1.24;
+  max-width: 19ch;
 }

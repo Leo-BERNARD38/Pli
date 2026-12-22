@@ -1,49 +1,61 @@
-/* LA VIGNETTE — un papier vu de loin, partout où une liste ou un choix nomme un type : le
-   choix de l'établi, les plis déposés, le journal. Un même besoin, un même dessin.
+/* LA VIGNETTE — un pli vu de loin, partout où une liste ou un choix nomme un type : le choix de
+   l'établi, les plis déposés, le journal. Un même besoin, un même dessin.
 
-   Des dégradés, et pas une image : les peintures pèsent de 600 ko à 1 Mo pièce. */
+   Des dégradés, et pas une image : à cette taille, une couleur et une forme suffisent. Les
+   teintes sont celles des aquarelles (scripts/peintures.mjs). */
 .vignette {
   flex: 0 0 auto;
   display: block;
-  width: 28px;
-  height: 40px;
-  border-radius: 3px;
+  width: 32px;
+  height: 44px;
+  border-radius: 5px;
   background: var(--creme);
   box-shadow:
-    0 0 0 1px rgba(20, 16, 14, 0.14),
-    0 3px 7px -2px rgba(20, 16, 14, 0.3);
+    0 0 0 1px rgba(120, 60, 80, 0.12),
+    0 4px 9px -3px rgba(120, 60, 80, 0.34);
 }
 
-/* Le drapé en haut, le titre carmin dessous. `#944850` et `#5f1a24` sont mesurés sur la toile. */
+/* Le soleil, les collines, et le titre dessous. */
 .vignette[data-type='inv'] {
   background:
-    linear-gradient(var(--carmin), var(--carmin)) 5px 24px / 15px 4px no-repeat,
-    linear-gradient(var(--carmin), var(--carmin)) 5px 30px / 10px 4px no-repeat,
-    linear-gradient(115deg, #5f1a24, #944850 45%, var(--rose)) 0 0 / 100% 18px no-repeat,
+    linear-gradient(var(--carmin), var(--carmin)) 6px 29px / 18px 3px no-repeat,
+    linear-gradient(var(--carmin), var(--carmin)) 6px 35px / 11px 3px no-repeat,
+    radial-gradient(ellipse 20px 9px at 26% 25px, #a9bd93 97%, transparent) 0 0 / 100% 24px no-repeat,
+    radial-gradient(ellipse 22px 9px at 84% 25px, #dcb1bf 97%, transparent) 0 0 / 100% 24px no-repeat,
+    radial-gradient(circle at 21px 13px, #f98f78 5px, transparent 5.5px),
+    linear-gradient(#f7c3bb, #fee3c9) 0 0 / 100% 24px no-repeat,
     var(--creme);
 }
 
-/* L'encre, les remous, et deux lignes de voix. */
+/* La lune, un nuage, une phrase. */
 .vignette[data-type='pen'] {
   background:
-    linear-gradient(var(--creme), var(--creme)) 5px 27px / 16px 1.5px no-repeat,
-    linear-gradient(var(--creme), var(--creme)) 5px 31px / 11px 1.5px no-repeat,
-    radial-gradient(circle at 78% 22%, rgba(200, 30, 51, 0.65), transparent 58%),
-    var(--encre);
+    linear-gradient(var(--encre), var(--encre)) 6px 32px / 18px 1.5px no-repeat,
+    linear-gradient(var(--encre), var(--encre)) 6px 36px / 12px 1.5px no-repeat,
+    radial-gradient(ellipse 9px 4px at 12px 21px, var(--creme) 96%, transparent),
+    radial-gradient(ellipse 7px 5px at 18px 19px, var(--creme) 96%, transparent),
+    radial-gradient(circle at 22px 10px, var(--creme) 3.5px, transparent 4px),
+    linear-gradient(#c9c3ea, #f3cfd9 55%, #fff1e3);
 }
 
-/* L'ombre en haut où l'on écrit, le voile rose, le papier qui revient. */
+/* La photo collée, avec sa mer. */
 .vignette[data-type='sou'] {
   background:
-    linear-gradient(var(--creme), var(--creme)) 5px 7px / 14px 4px no-repeat,
-    linear-gradient(var(--encre), var(--encre)) 5px 33px / 15px 1.5px no-repeat,
-    linear-gradient(165deg, var(--encre) 26%, var(--rose) 56%, var(--creme) 82%);
+    linear-gradient(var(--carmin), var(--carmin)) 6px 34px / 16px 3px no-repeat,
+    radial-gradient(circle at 16px 16px, #f98f78 3.5px, transparent 4px) 0 0 / 100% 17px no-repeat,
+    linear-gradient(#a9a7cb, #a9a7cb) 6px 17px / 20px 8px no-repeat,
+    linear-gradient(#f6c9cd, #fdd3b6) 6px 6px / 20px 12px no-repeat,
+    linear-gradient(var(--creme), var(--creme)) 4px 4px / 24px 25px no-repeat,
+    linear-gradient(170deg, var(--peche), var(--lilas));
 }
 
-/* L'encre seule, et des vers. */
+/* Des vers, et la branche dans le coin. */
 .vignette[data-type='poe'] {
   background:
-    repeating-linear-gradient(var(--creme) 0 1.5px, transparent 1.5px 5px) 5px 8px / 14px 12px no-repeat,
-    repeating-linear-gradient(var(--creme) 0 1.5px, transparent 1.5px 5px) 5px 24px / 17px 11px no-repeat,
-    var(--encre);
+    repeating-linear-gradient(var(--encre) 0 1.5px, transparent 1.5px 5px) 6px 17px / 15px 9px no-repeat,
+    repeating-linear-gradient(var(--encre) 0 1.5px, transparent 1.5px 5px) 6px 30px / 18px 9px no-repeat,
+    radial-gradient(circle at 25px 6px, #f08fa6 3px, transparent 3.5px),
+    radial-gradient(circle at 18px 8px, #f7b3c0 3px, transparent 3.5px),
+    radial-gradient(circle at 28px 13px, #f7b3c0 2.6px, transparent 3px),
+    linear-gradient(170deg, #ffe9e4, var(--lilas));
 }

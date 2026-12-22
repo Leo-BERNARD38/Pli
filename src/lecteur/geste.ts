@@ -246,6 +246,7 @@ export function armer(p: Pieces): Geste {
 
   function finir(): void {
     enVol = null
+    delete p.cadre.dataset['tire']
     for (const couche of couches) couche.style.willChange = ''
     // L'invite ne revient qu'une fois le pli refermé : la faire repartir pendant qu'il
     // retombe, ça se voit (docs/fluidite.md#le-mouvement-décoratif).
@@ -274,6 +275,7 @@ export function armer(p: Pieces): Geste {
     // 62 % de son cycle à zéro, et le doigt entraîne déjà toute la feuille à ce moment-là.
     // Elle ne repart qu'une fois le pli refermé, jamais pendant qu'il retombe.
     if (p.invite) p.invite.style.animation = 'none'
+    p.cadre.dataset['tire'] = ''
   }
 
   function poser(vers: boolean): void {

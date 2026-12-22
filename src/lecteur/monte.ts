@@ -41,21 +41,29 @@ function element(nom: string, classe: string, texte?: string): HTMLElement {
   return e
 }
 
-/** La flèche du produit — un `<use>` vers le tracé déjà dans le document, zéro requête. */
-function fleche(): SVGSVGElement {
+/** Un tracé déjà dans le document — un `<use>`, zéro requête. */
+function trace(lequel: '#fleche-haut' | '#coeur'): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-  svg.setAttribute('class', 'fleche carmin')
   svg.setAttribute('aria-hidden', 'true')
   svg.setAttribute('focusable', 'false')
   const use = document.createElementNS('http://www.w3.org/2000/svg', 'use')
-  use.setAttribute('href', '#fleche-haut')
+  use.setAttribute('href', lequel)
   svg.append(use)
   return svg
 }
 
+function fleche(): SVGSVGElement {
+  const svg = trace('#fleche-haut')
+  svg.setAttribute('class', 'fleche carmin')
+  return svg
+}
+
 /** Le cachet d'A1, seul et grand : il fermait le pli, il ferme maintenant l'histoire. */
-function cachet(n: number): HTMLElement {
-  return element('p', 'cachet cachet--seul', String(n).padStart(3, '0'))
+function cachet(): HTMLElement {
+  const cire = element('div', 'cachet cachet--seul')
+  cire.setAttribute('aria-hidden', 'true')
+  cire.append(trace('#coeur'))
+  return cire
 }
 
 /** Ce qu'un mot porte : ce qu'elle tape, ce qui est noté, ce qui part dans la conversation. */
@@ -83,8 +91,8 @@ export interface Fermeture {
   dessous: HTMLElement | null
   /** l'étiquette du type, celle de la tête d'A2 (src/lecteur/a1.ts) */
   etiquette: string
-  /** le numéro du cachet */
-  n: number
+  /** des pétales, quand le cachet se pose */
+  feter: (coeurs: boolean) => void
 }
 
 /** Ce dont la réponse a besoin pour vivre. Le retour de WhatsApp par rechargement ne passe
@@ -98,6 +106,8 @@ export interface Attaches {
   pli: Pli
   /** Noter le mot au journal, **avant** de quitter la page. */
   noter: (mot: string) => void
+  /** des pétales, quand le cachet se pose ; des cœurs si c'est oui */
+  feter: (coeurs: boolean) => void
 }
 
 /**
@@ -184,6 +194,9 @@ function couvrir(quoi: HTMLElement | null): void {
   if (quoi) quoi.inert = true
 }
 
+/** Quand la cire touche le papier, dans `pli.css` : c'est là que les pétales partent. */
+const POSE_DU_CACHET = 520
+
 /** L'unique action d'A2 : c'est elle qui fait monter la couche suivante, quel que soit le
  * type (src/lecteur/a2.ts). */
 function brancher(dessous: HTMLElement | null, quoi: () => void): void {
@@ -198,7 +211,7 @@ export function armerLaReponse(a: Attaches): void {
   // A3 · la réponse. Le titre de la maquette reste ; la voix, elle, était fausse — « elle
   // le saura tout de suite » promettait une remontée automatique qui n'existe pas
   // (docs/integration.md#corrections-de-contenu-dans-les-maquettes).
-  const a3 = couche('a3', 'pli__monte pli--encre')
+  const a3 = couche('a3', 'pli__monte pli--aube')
   const corps3 = element('div', 'corps corps--reparti')
   const haut3 = element('div', 'groupe')
   haut3.append(
@@ -239,7 +252,7 @@ export function armerLaReponse(a: Attaches): void {
 
   // A4 · le mot. Elle affiche ce qu'elle a choisi et **n'affirme rien de plus** : rien ne
   // garantit qu'elle a appuyé sur envoyer dans WhatsApp (docs/parcours.md#a4--le-mot).
-  const a4 = couche('a4', 'pli__monte pli__monte--mot pli--carmin', false)
+  const a4 = couche('a4', 'pli__monte pli__monte--mot pli--tendre', false)
   const corps4 = element('div', 'corps corps--reparti')
   const haut4 = element('div', 'groupe')
   const leMot = element('h1', 'titre titre--geant')
@@ -249,7 +262,7 @@ export function armerLaReponse(a: Attaches): void {
   // pourtant depuis le 19/08/2026 — mais il passe par la liste, un tap plus loin : c'est
   // là qu'est la ligne vers l'atelier, et A4 n'a qu'une action
   // (docs/integration.md, docs/parcours.md#le-journal).
-  corps4.append(haut4, cachet(a.pli.n), versLesPlis())
+  corps4.append(haut4, cachet(), versLesPlis())
   a4.append(tete('ton mot'), corps4)
 
   a.cadre.append(a3, a4)
@@ -261,6 +274,7 @@ export function armerLaReponse(a: Attaches): void {
     // répondre une seconde fois. Le mot est dit, il ne se reprend pas.
     delete a3.dataset.glisse
     monter(a4)
+    window.setTimeout(() => a.feter(mot === 'Oui'), POSE_DU_CACHET)
   }
 
   brancher(a.dessous, () => {
@@ -285,7 +299,7 @@ export function armerLaReponse(a: Attaches): void {
  * le seuil, et le pli reste relisible. C'est un écran de sortie, pas un état de plus.
  */
 export function armerLaFermeture(a: Fermeture): void {
-  const a5 = couche('a5', 'pli__monte pli--carmin')
+  const a5 = couche('a5', 'pli__monte pli--tendre')
   const corps = element('div', 'corps corps--reparti')
   const haut = element('div', 'groupe')
   haut.append(
@@ -296,15 +310,16 @@ export function armerLaFermeture(a: Fermeture): void {
     element('h1', 'titre', 'refermé'),
     element('p', 'voix voix--corps', 'Il est à toi maintenant.'),
   )
-  corps.append(haut, cachet(a.n), versLesPlis())
+  corps.append(haut, cachet(), versLesPlis())
   // L'étiquette de la tête est CELLE DU TYPE, comme sur C3 : elle continue A2 au lieu de
   // répéter le titre en petit — la tête écrivait « refermé » à dix centimètres d'un
-  // « REFERMÉ » de 56px. Sur carmin, `.carmin` se repeint en crème (pli.css).
+  // « REFERMÉ » de 56px.
   a5.append(tete(a.etiquette), corps)
   a.cadre.append(a5)
 
   brancher(a.dessous, () => {
     couvrir(a.dessous)
     monter(a5)
+    window.setTimeout(() => a.feter(false), POSE_DU_CACHET)
   })
 }

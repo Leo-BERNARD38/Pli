@@ -1,0 +1,244 @@
+/* ==========================================================================
+   CE QUI VIT — tout le mouvement qui n'est pas une feuille qu'on tire.
+
+   Trois temps, et chacun a sa raison :
+     · ÉCLORE — au moment où le pli s'ouvre, une fois : les fleurs poussent, la photo se
+       développe, les mots arrivent l'un après l'autre. `data-attend` les tient repliés ; le
+       retirer lance tout (src/lecteur/vivant.ts) ;
+     · SE BALANCER — ensuite, tant qu'elle regarde : lent, petit, jamais synchronisé ;
+     · RIEN — sous `prefers-reduced-motion`, tout est déjà là, posé.
+
+   `transform` et `opacity` seuls. Le balancement ne tourne pas pendant le geste : il
+   commence quand le pli est ouvert (docs/fluidite.md#ce-qui-vit).
+   ========================================================================== */
+.vivant {
+  position: absolute;
+  pointer-events: none;
+  transition: transform 1500ms var(--ressort), opacity 500ms var(--courbe);
+}
+
+.image .vivant img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  opacity: 1;
+  transform-origin: inherit;
+}
+
+.vivant--droite {
+  transition-delay: 130ms;
+}
+
+.mot {
+  display: inline-block;
+  transition: transform 900ms var(--ressort), opacity 420ms var(--courbe);
+  transition-delay: calc(var(--rang) * 46ms + 120ms);
+}
+
+.faits,
+.action {
+  transition: transform 900ms var(--ressort), opacity 420ms var(--courbe);
+}
+
+.pli__dessous .faits {
+  transition-delay: 620ms;
+}
+
+.pli__dessous button.action {
+  transition-delay: 760ms, 760ms;
+}
+
+.image--photo {
+  transition: transform 1100ms var(--ressort), opacity 300ms var(--courbe);
+}
+
+.tirage::after {
+  transition: opacity 2600ms ease-out 260ms;
+}
+
+/* LE BOUQUET — il sort de l'enveloppe quand tout est prêt derrière : c'est lui qui dit
+   « tu peux ». Il n'est pas dans le document, `fond.ts` le pose. */
+.bouquet {
+  position: absolute;
+  right: -5%;
+  bottom: calc(var(--pliure) - 8px);
+  width: 47%;
+  aspect-ratio: 620 / 900;
+  transform-origin: 62% 100%;
+  transition: transform 1500ms var(--ressort), opacity 300ms var(--courbe);
+  pointer-events: none;
+}
+
+.bouquet[data-attend] {
+  transform: translate3d(0, 34%, 0) scale(0.6, 0.4) rotate(12deg);
+  opacity: 0;
+}
+
+.bouquet img {
+  width: 100%;
+  height: 100%;
+  transform-origin: inherit;
+}
+
+/* — replié, avant qu'elle ouvre ————————————————————————————— */
+[data-attend] .mot {
+  opacity: 0;
+  transform: translate3d(0, 0.7em, 0) rotate(5deg);
+}
+
+[data-attend] .faits {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) rotate(-7deg);
+}
+
+[data-attend] button.action {
+  opacity: 0;
+}
+
+[data-attend] .vivant--gauche {
+  transform: scale(0.72, 0.12) rotate(-14deg);
+}
+
+[data-attend] .vivant--droite {
+  transform: scale(0.72, 0.12) rotate(14deg);
+}
+
+[data-attend] .vivant--loin {
+  transform: translate3d(-16%, 0, 0);
+  opacity: 0;
+}
+
+[data-attend] .vivant--pres {
+  transform: translate3d(22%, 0, 0);
+  opacity: 0;
+}
+
+[data-attend] .vivant--branche {
+  transform: rotate(-24deg) scale(0.8);
+  opacity: 0;
+}
+
+[data-attend][data-type='sou'] .image--photo {
+  transform: translate3d(0, -46px, 0) rotate(-13deg) scale(1.08);
+  opacity: 0;
+}
+
+[data-attend] .tirage::after {
+  opacity: 1 !important;
+}
+
+/* — et ensuite, tant qu'elle regarde ———————————————————————————— */
+@keyframes balance {
+  from {
+    transform: rotate(-1.3deg);
+  }
+  to {
+    transform: rotate(1.7deg);
+  }
+}
+
+@keyframes derive {
+  from {
+    transform: translate3d(-3%, 0, 0);
+  }
+  to {
+    transform: translate3d(7%, 1.5%, 0);
+  }
+}
+
+@keyframes scintille {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(-1.2%, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(1.2%, 0.5%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bouquet img {
+    animation: balance 5.2s ease-in-out infinite alternate;
+  }
+
+  /* Pendant qu'elle tire, rien ne bouge que la feuille. */
+  [data-tire] .bouquet img {
+    animation: none;
+  }
+
+  [data-vit] .vivant img {
+    animation: balance 4.6s ease-in-out infinite alternate;
+  }
+
+  [data-vit] .vivant--droite img {
+    animation-duration: 5.7s;
+    animation-delay: -2.1s;
+  }
+
+  [data-vit] .vivant--branche img {
+    animation-duration: 6.4s;
+  }
+
+  [data-vit] .vivant--loin img {
+    animation: derive 23s ease-in-out infinite alternate;
+  }
+
+  [data-vit] .vivant--pres img {
+    animation: derive 17s ease-in-out infinite alternate-reverse;
+  }
+
+  [data-vit] .vivant--reflets img {
+    animation: scintille 3.8s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vivant,
+  .bouquet,
+  .mot,
+  .faits,
+  .action,
+  .image--photo,
+  .tirage::after {
+    transition: none !important;
+  }
+}
+
+/* Les pétales passent devant tout, et ne se touchent pas. */
+.petales {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A4 et A5 : la cire tombe sur le papier une fois la feuille arrivée. */
+.cachet--seul {
+  opacity: 0;
+  scale: 1.9;
+  rotate: -16deg;
+}
+
+.pli__monte[data-posee] .cachet--seul {
+  opacity: 1;
+  scale: 1;
+  rotate: -5deg;
+  transition:
+    opacity 140ms var(--courbe) 340ms,
+    scale 620ms var(--ressort) 340ms,
+    rotate 620ms var(--ressort) 340ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cachet--seul {
+    opacity: 1;
+    scale: 1;
+    transition: none !important;
+  }
+}

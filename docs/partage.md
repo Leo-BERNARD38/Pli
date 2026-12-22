@@ -11,14 +11,14 @@ pas une précaution. Le fabricant d'aperçu ne voit donc que `https://leo-bernar
 
 Conséquence : **tous les plis ont exactement le même aperçu**. Rien à filtrer, rien à
 masquer, rien à tester par type. L'aperçu n'est pas un risque à couvrir, c'est le teaser du
-produit — le papier froissé, et deux phrases qui n'en disent pas plus qu'A1.
+produit — une enveloppe, et deux phrases qui n'en disent pas plus qu'A1.
 
 ## Les balises, écrites une fois pour toutes
 
 ```html
 <meta property="og:title"       content="Un pli t'attend.">
 <meta property="og:description" content="Il ne s'ouvre qu'une fois.">
-<meta property="og:image"       content="https://leo-bernard38.github.io/Pli/icones/og.png">
+<meta property="og:image"       content="https://leo-bernard38.github.io/Pli/icones/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url"         content="https://leo-bernard38.github.io/Pli/">
@@ -45,30 +45,17 @@ contenu.
 
 ## L'image d'aperçu
 
-Elle est dessinée, et elle est bien meilleure que le recadrage de peinture prévu au départ :
-le papier crème et son grain, la marque carmin, « Un pli t'attend. » en Bodoni, la pliure en
-pointillé carmin. **Le produit se présente lui-même, dans sa propre voix.**
+Le ciel, le bouquet, l'enveloppe et son cœur, et « Un pli t'attend. » dans la voix du produit.
 
 | Réglage | Valeur |
 |---|---|
-| Fichier | `public/icones/og.png`, regénéré par [`scripts/icones.py`](../scripts/icones.py) |
-| Format | **1200 × 630**, PNG |
-| Poids | **30 ko** — très loin du plafond des messageries |
-| Servi depuis | `/Pli/icones/og.png`, nom stable, jamais empreinté |
+| Fichier | `public/icones/og.jpg`, regénéré par [`scripts/icones.mjs`](../scripts/icones.mjs) |
+| Format | **1200 × 630**, JPEG — le même en PNG pesait 521 ko |
+| Poids | **60 ko** — très loin du plafond des messageries |
+| Servi depuis | `/Pli/icones/og.jpg`, nom stable, jamais empreinté |
 
-PNG et non JPEG, et c'est le bon choix ici : des aplats et de la typographie, pas une
-photographie. Le JPEG salirait les bords des lettres pour le même poids.
-
-**Une phrase a été corrigée.** Le bas de l'image livrée portait
-« PLI.RE · UNE SEULE LECTURE · PAS DE COMPTE » : « une seule lecture » est exactement la
-promesse que le produit ne tient pas — le refermement est une convention locale, et le pli
-reste lisible dans son journal
-([integration.md](integration.md#corrections-de-contenu-dans-les-maquettes)). Le pied dit
-désormais **« PLI.RE · POUR TOI SEULE »**, qui est du lexique et qui est vrai. Seule cette
-bande de treize pixels a bougé ; le reste de l'image est intact, au pixel près.
-
-La même phrase était dans `og:description` — c'est « Il ne s'ouvre qu'une fois. » qui fait
-foi — la liste des balises est ci-dessus, celle du `<head>` est dans
+L'image ne dit rien du contenu, et `og:description` dit la même chose qu'A1. La liste des balises
+est ci-dessus, celle du `<head>` est dans
 [installation.md](installation.md#le-manifeste-et-les-icônes).
 
 `twitter:card` est écarté : personne ne partage un pli ailleurs que dans une conversation, et
@@ -150,7 +137,7 @@ Corollaire : **aucun état d'écran ne vit uniquement en mémoire.** Tout ce qui
 
 ## Partager depuis l'atelier
 
-D3 fabrique le lien ; il ne l'affiche pas ([integration.md](integration.md)).
+L'établi fabrique le lien ; il ne l'affiche pas ([integration.md](integration.md)).
 
 - **Partage natif** — `navigator.share({ text, url })`, qui ouvre la feuille de partage du
   système et met WhatsApp en premier. Il exige un geste utilisateur direct : l'appel doit

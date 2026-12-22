@@ -10,7 +10,9 @@
 //     fabrique rien (docs/fluidite.md#la-file-dattente-principale).
 
 import type { Pli, Type } from '../lib/codec.ts'
-import { construire, toileDe } from './a2.ts'
+import { construire, imagesDe } from './a2.ts'
+import { attendre } from './vivant.ts'
+import '../styles/vivant.css'
 
 // Un pli n'a qu'un type : une seule de ces quatre feuilles est jamais demandée. Elles sont
 // écrites en clair, une par une — un `import()` calculé n'est pas analysable au build.
@@ -63,36 +65,38 @@ function auRepos(): Promise<void> {
 }
 
 /**
- * La peinture du type, décodée. Les 30 à 60 ms de fil principal que coûte un décodage se
- * paient ici, pendant qu'elle regarde le volet — jamais pendant le geste
+ * Les images du type, décodées. Les 30 à 60 ms de fil principal que coûte un décodage se
+ * paient ici, pendant qu'elle regarde l'enveloppe — jamais pendant le geste
  * (docs/ressources.md#ce-quune-grande-image-coûte).
  *
- * Une peinture qui n'arrive pas laisse le cadre sur son aplat : c'est le bon échec, et
- * A2 se compose quand même.
+ * On les garde sous la main jusqu'à ce qu'A2 soit construite, sinon le navigateur est libre
+ * de jeter ce qu'il vient de décoder. Une image qui n'arrive pas laisse son aplat.
  */
-async function peinture(type: Type): Promise<HTMLImageElement | null> {
-  const adresse = toileDe(type)
-  if (!adresse) return null
-  const toile = new Image()
-  toile.decoding = 'async'
-  toile.src = adresse
-  try {
-    await toile.decode()
-    return toile
-  } catch {
-    return null
-  }
+function peintures(type: Type): Promise<unknown> {
+  return Promise.allSettled(
+    imagesDe(type).map((adresse) => {
+      const image = new Image()
+      image.src = adresse
+      return image.decode().then(() => image)
+    }),
+  )
 }
 
 /**
  * Prépare A2 dans la couche du dessous. Rend la main quand elle est **construite et
  * peinte** — c'est à ce moment, et pas avant, que le geste peut s'armer.
  */
-export async function preparer(dessous: HTMLElement, pli: Pli, etiquette: string): Promise<void> {
+export async function preparer(
+  dessous: HTMLElement,
+  pli: Pli,
+  etiquette: string,
+  /** Le pli est encore fermé : ce qui doit éclore attend, replié. */
+  ferme: boolean,
+): Promise<void> {
   await auRepos()
 
-  // 1 · la texture du type, d'abord, et décodée.
-  const toile = await peinture(pli.t)
+  // 1 · les images du type, d'abord, et décodées.
+  const peintes = await peintures(pli.t)
 
   // 2 · la composition du type. C'est le seul fichier empreinté du parcours, donc le seul
   // qui puisse manquer sur un document périmé.
@@ -103,16 +107,18 @@ export async function preparer(dessous: HTMLElement, pli: Pli, etiquette: string
     return
   }
 
-  // 3 · Bodoni, pour que le titre d'A2 ne saute pas au moment où il s'affiche. Elle n'est
+  // 3 · Fraunces, pour que le titre d'A2 ne saute pas au moment où il s'affiche. Elle n'est
   // pas préchargée : la liste de la vague 2 est fermée, et A1 n'a pas de titre.
   try {
-    await document.fonts.load('800 64px "Bodoni Moda"')
+    await document.fonts.load('600 58px Fraunces')
   } catch {
     // Une police qui n'arrive pas donne du texte en police de secours, rien de plus.
   }
 
-  // 4 · le DOM d'A2, construit d'un coup, avec la peinture déjà décodée.
-  construire(dessous, pli, etiquette, toile)
+  // 4 · le DOM d'A2, construit d'un coup, avec ses images déjà décodées.
+  construire(dessous, pli, etiquette)
+  if (ferme) attendre(dessous)
+  void peintes
 
   // 5 · et peint : deux images, le temps que la disposition et la peinture soient faites.
   await new Promise<void>((suite) =>

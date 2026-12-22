@@ -30,7 +30,7 @@ const BROUILLON = 'pli.v1.brouillon'
 /** Ce que le préfixe du seuil hache avec la saisie (docs/architecture.md#le-seuil-de-latelier). */
 const PREFIXE = 'pli.seuil.'
 
-/** Le tiroir : ce que je ne veux pas retaper (docs/parcours.md#d4--le-tiroir). */
+/** Le tiroir : ce que je ne veux pas retaper (docs/parcours.md#d4--les-réglages). */
 export interface Reglages {
   /** le numéro de réponse — il voyage dans le lien d'une invitation */
   w: string
@@ -120,7 +120,7 @@ export function reglages(): Reglages {
   return { w: typeof r.w === 'string' ? r.w : '', s: typeof r.s === 'string' ? r.s : '' }
 }
 
-/** Ce qui est écrit est gardé — il n'y a rien à valider (docs/parcours.md#d4--le-tiroir). */
+/** Ce qui est écrit est gardé — il n'y a rien à valider (docs/parcours.md#d4--les-réglages). */
 export function noterLesReglages(quoi: Reglages): void {
   ranger(REGLAGES, { w: quoi.w, s: quoi.s })
 }
@@ -172,7 +172,7 @@ export function fixerLeProchainNumero(n: number): void {
  *
  * **Un poème écrit hors atelier consomme un numéro que le compteur ignore** : il vient d'un
  * `.md` de mon bureau, pas d'ici. Sans ce calage, deux plis finiraient par porter le nº 015
- * (docs/donnees.md#lindex). C'est l'index qui l'apporte, à l'ouverture de D2p.
+ * (docs/donnees.md#lindex). C'est l'index qui l'apporte, quand je choisis le papier du poème.
  *
  * Il ne recule jamais : un index en retard sur le tiroir ne doit pas rendre un numéro déjà
  * parti dans une conversation.
@@ -189,7 +189,7 @@ export function calerLeCompteur(dernierPris: number): void {
  *
  * Le compteur reste où il est : les numéros déjà partis sont dans une conversation, et un
  * compteur ramené à 1 les ferait porter deux fois. C'est D4 qui le reprend à la main, quand
- * c'est vraiment ce qu'on veut (docs/parcours.md#d4--le-tiroir).
+ * c'est vraiment ce qu'on veut (docs/parcours.md#d4--les-réglages).
  */
 export function viderLesDeposes(): void {
   ranger(DEPOSES, [])

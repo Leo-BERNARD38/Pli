@@ -1,5 +1,5 @@
-/* LE POÈME — sur encre, sans image. C'est le seul contenu long, et le seul où lire compte
-   plus que regarder (docs/design-system.md#les-trois-textures-de-type).
+/* LE POÈME — sur l'aube, une branche fleurie dans le coin. C'est le seul contenu long, et le
+   seul où lire compte plus que regarder (docs/design-system.md#les-images).
 
    **C'est aussi le seul pli qui défile**, et c'est l'exception nommée à la première des cinq
    règles (docs/design-system.md#les-cinq-règles). Un poème ne se découpe pas en pages : il
@@ -26,16 +26,14 @@
 [data-type='poe'] .voix {
   font-size: 23px;
   line-height: 1.32;
-  max-width: 18ch;
+  max-width: 24ch;
   white-space: pre-line;
 }
 
 [data-type='poe'] .corps {
   justify-content: flex-start;
-  /* Le contenu part du haut du corps, et non contre la tête : 22px, l'écart que
-     `.corps--haut` et `.pli__monte .corps` posent déjà pour la même raison. Sans lui, le
-     titre en 52px s'imprime par-dessus la marque — vu, capturé. */
-  padding-top: 22px;
+  /* Le titre commence sous la branche, qui tient dans le coin. */
+  padding-top: 27cqh;
 }
 
 /* LE DÉFILEMENT N'ARRIVE QU'UNE FOIS LE PLI OUVERT, et c'est une précaution de fluidité,
@@ -60,5 +58,26 @@
 }
 
 [data-type='poe'] .titre {
-  font-size: 52px;
+  font-size: 48px;
+}
+
+/* La branche reste au mur : le poème défile devant elle, et s'efface en passant dessous la
+   tête. */
+[data-type='poe'] .image--coin {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+[data-type='poe'] .vivant--branche {
+  top: 8.5%;   /* sous l'étiquette du type, qui doit rester lisible */
+  right: -9%;
+  width: 78%;
+  aspect-ratio: 820 / 760;
+  transform-origin: 100% 6%;
+}
+
+.pli[data-defile] [data-type='poe'] .corps {
+  mask-image: linear-gradient(transparent, black 34px);
 }

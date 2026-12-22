@@ -11,7 +11,7 @@
          est écrit une fois, pour les deux côtés : chez elle aucun clavier ne monte, la
          valeur ne se voit donc jamais. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#E9E2D2" />
+    <meta name="theme-color" content="#FDEAE1" />
     <meta name="color-scheme" content="light" />
     <title>Pli</title>
 
@@ -30,7 +30,7 @@
          (docs/partage.md#les-balises-écrites-une-fois-pour-toutes). -->
     <meta property="og:title" content="Un pli t'attend." />
     <meta property="og:description" content="Il ne s'ouvre qu'une fois." />
-    <meta property="og:image" content="https://leo-bernard38.github.io/Pli/icones/og.png" />
+    <meta property="og:image" content="https://leo-bernard38.github.io/Pli/icones/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:url" content="https://leo-bernard38.github.io/Pli/" />
@@ -41,7 +41,7 @@
     <meta name="robots" content="noindex, nofollow" />
   </head>
   <body>
-    <!-- Les deux flèches du produit, écrites par scripts/fleches.py.
+    <!-- Les deux flèches du produit, écrites par scripts/fleches.py, et le cœur du cachet.
          L'unique exception au « pas de SVG », nommée et fermée
          (docs/design-system.md#ton-et-vocabulaire). On ne les retouche pas : on regénère.
          width et height à zéro sur le conteneur : un <svg> sans dimension occupe 300 × 150
@@ -49,6 +49,7 @@
     <svg class="fleches" width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <symbol id="fleche-haut" viewBox="0 0 1000 1000"><path d="M500.0 125.0L839.8 440.2L578.0 340.4L578.0 865.0L693.0 865.0L693.0 875.0L307.0 875.0L307.0 865.0L422.0 865.0L422.0 340.4L160.2 440.2Z"/></symbol>
       <symbol id="fleche-droite" viewBox="0 0 1000 1000"><path d="M875.0 500.0L559.8 839.8L659.6 578.0L135.0 578.0L135.0 693.0L125.0 693.0L125.0 307.0L135.0 307.0L135.0 422.0L659.6 422.0L559.8 160.2Z"/></symbol>
+      <symbol id="coeur" viewBox="0 0 100 100"><path d="M50 91C16 67 5 49 7 31C9 13 32 6 44 19C47 22 49 26 51 30C53 25 57 20 62 17C76 8 95 18 94 36C93 55 77 71 50 91Z"/></symbol>
     </defs></svg>
 
     <!-- Les deux écrans que le document porte lui-même, parce qu'ils sont la vague 1 :
@@ -95,16 +96,16 @@
           <p class="etiquette etiquette--fine" data-signature></p>
         </div>
 
-        <p class="cachet" data-cachet></p>
-
-        <!-- Le fil d'ombre du papier devant le volet : `pli.css` le portait sans que
-             rien ne l'écrive, la maquette le dessine. -->
-        <div class="volet__ombre"></div>
+        <div class="cachet" aria-hidden="true"><svg><use href="#coeur" /></svg></div>
 
         <!-- Le volet, et la seule action de l'écran. Le bouton est l'alternative au geste,
              jamais un second chemin caché : il pose p = 1 directement
              (docs/design-system.md#accessibilité). -->
         <div class="volet">
+          <!-- Le rabat de l'enveloppe, d'où la lettre dépasse. -->
+          <svg class="enveloppe" viewBox="0 0 360 54" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#f7b7b8" d="M0 0C6 0 10 2 16 5L163 48C174 52 186 52 197 48L344 5C350 2 354 0 360 0V56H0Z" />
+          </svg>
           <div class="invite">
             <button class="deplier" type="button">
               <svg class="fleche" aria-hidden="true" focusable="false"><use href="#fleche-haut" /></svg>

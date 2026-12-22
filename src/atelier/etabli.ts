@@ -317,6 +317,7 @@ export function tenirLEtabli(
     if (plie !== mien) return
     mien.parti = true
     raconter()
+    papier.feter()
     bouton.textContent = 'copié'
     window.setTimeout(() => {
       bouton.textContent = dit
@@ -334,6 +335,7 @@ export function tenirLEtabli(
     if ((await partager(mien.adresse)) && plie === mien) {
       mien.parti = true
       raconter()
+      papier.feter()
     }
   })
   copie.addEventListener('click', () => void copierLeLien(copie))
