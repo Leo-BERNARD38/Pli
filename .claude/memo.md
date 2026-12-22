@@ -143,7 +143,7 @@ de la transition, le fil principal ne fait **rien d'autre** que déplacer **deux
 ## Le chargement (chargement.md, hebergement.md)
 
 - **A1 en 3 requêtes** : le document et deux polices préchargées (45,9 ko). **Aucune image.**
-- Vague 1 **≤ 17 408 octets gzip**, le build échoue au-delà. Mesuré le 22/12/2026 : **17 101**.
+- Vague 1 **≤ 17 408 octets gzip**, le build échoue au-delà. Mesuré le 22/12/2026 : **17 150**.
 
 - Un `#p=` lance son `fetch` **en toute première instruction**.
 - Budgets comptés **en gzip** (Pages ne sert pas de brotli) et **cache vide**

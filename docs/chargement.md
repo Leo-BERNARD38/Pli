@@ -29,7 +29,7 @@ parce qu'il n'y a rien à charger.
 
 ## Le plafond de la vague 1
 
-**17 408 octets gzip**, et le build échoue au-delà. Mesuré le 22/12/2026 : **17 101**. Il valait
+**17 408 octets gzip**, et le build échoue au-delà. Mesuré le 22/12/2026 : **17 150**. Il valait
 14 336 pour le lecteur seul, puis 24 576 quand la page unique y a fait entrer l'atelier ; celui-ci
 est redevenu un morceau demandé à la volée, et le document a maigri d'autant
 ([architecture.md](architecture.md#une-seule-page)). Un plafond qui ne serre jamais ne tient rien :
@@ -146,7 +146,7 @@ Un réseau coupé ne mène pas à C4 : il a son propre écran, avec « réessaye
 
 | Poste | Cible | Mesuré | Le |
 |---|---|---|---|
-| document d'A1 (HTML + CSS + JS, gzip) | **≤ 17 408 o** | **17 101 o** | 22/12/2026, en local |
+| document d'A1 (HTML + CSS + JS, gzip) | **≤ 17 408 o** | **17 150 o** | 22/12/2026, en local |
 | les deux polices d'A1 | **≤ 90 ko** | **45,9 ko** | 22/12/2026, en local |
 | les images d'un type | **≤ 250 ko** | inv 223 · pen 174 · sou 69 · poe 74 ko ; plus 85 ko de bouquet, commun avec l'invitation | 22/12/2026, en local |
 | requêtes bloquantes avant le premier rendu | **1** | **1** — le document | 22/12/2026, en local |

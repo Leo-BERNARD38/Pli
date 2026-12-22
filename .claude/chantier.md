@@ -786,6 +786,8 @@ au-dessus du clavier.
 - [ ] **sur les deux téléphones** : la cadence avec les pétales et le balancement, la chauffe, le
       clavier de l'établi (surtout Safari), le rendu du grain des aquarelles
 - [ ] **dans WhatsApp** : le partage natif, et le nouvel aperçu dans une vraie conversation
+- [x] la feuille se tire aussi depuis le mot « déplier », et A2 depuis « répondre » : le geste
+      ignorait tout doigt posé sur un bouton
 - [ ] après une ouverture au clavier, le focus retombe sur la page — antérieur, pas corrigé
 
 ## Ce qui reste ouvert

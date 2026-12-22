@@ -362,6 +362,7 @@ export function armer(p: Pieces): Geste {
   /** Le doigt part vraiment : on capture, on coupe les transitions, on lance les images. */
   function partir(e: PointerEvent, quelle: 'pliure' | 'monte'): void {
     piste = quelle
+    aTire = true
     doigt = e.pointerId
     // La seule lecture de géométrie de tout le geste, prise avant la première image.
     hauteur = p.cadre.getBoundingClientRect().height
@@ -387,16 +388,31 @@ export function armer(p: Pieces): Geste {
   /** Le doigt s'est posé mais n'a pas encore dit où il va : son identité, et d'où il part. */
   let pose: { id: number; y: number } | null = null
 
+  /** Un doigt qui a tiré n'a pas touché : le `click` que le navigateur en déduirait se perd. */
+  let aTire = false
+  p.cadre.addEventListener(
+    'click',
+    (e) => {
+      // `detail` vaut 0 au clavier, qui n'a jamais tiré.
+      if (!aTire || e.detail === 0) return
+      aTire = false
+      e.stopPropagation()
+      e.preventDefault()
+    },
+    true,
+  )
+
   p.cadre.addEventListener('pointerdown', (e) => {
-    // Ce qui agit fait son travail tout seul : le geste ne le lui prend pas. Le bouton
-    // « déplier » du clavier, « répondre » et « c'est lu » en bas d'A2, les trois liens
-    // d'A3, la marque — sans le `a`, `touch-action: none` avalait le tap et la réponse ne
-    // partait jamais.
+    aTire = false
+    // Un lien garde son doigt : les trois réponses d'A3, la marque. Un BOUTON, lui, se tire
+    // comme le reste — « déplier » est au milieu du volet, exactement là où le pouce se pose,
+    // et la feuille refusait de partir de là (22/12/2026). Le tap n'y perd rien : rien n'est
+    // capturé avant le sixième pixel.
     // `pose` compte autant que `doigt` : entre le contact et le sixième pixel, un second
     // contact écrasait le premier sans l'avoir capturé — le doigt qui menait le geste
     // devenait orphelin, ses mouvements ne correspondaient plus à rien. Une main qui frôle
     // l'écran suffit.
-    if (doigt !== null || pose !== null || (e.target as Element | null)?.closest('a, button')) {
+    if (doigt !== null || pose !== null || (e.target as Element | null)?.closest('a')) {
       return
     }
     // Un poème ouvert défile, et c'est la seule exception à « un pli = un écran »
